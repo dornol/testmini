@@ -169,6 +169,15 @@
 	}
 }
 
+/*
+ * @tailwindcss/forms draws a select's arrow inside its right padding. Utilities such as `px-2`
+ * would shrink that room and put the arrow on top of the text, so this stays outside the layers
+ * to win over them.
+ */
+select:not([multiple]):not([size]) {
+	padding-right: 2rem;
+}
+
 @media (pointer: coarse) {
 	[data-slot='button'],
 	[data-slot='input'],

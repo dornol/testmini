@@ -6,9 +6,11 @@ import { test, expect } from '../fixtures/auth.fixture';
 /**
  * Sweeps the main screens in dark mode and at 200% zoom (1280px → 640 CSS px) and fails on
  * serious/critical axe findings (which include colour contrast) or horizontal overflow.
+ * The English modes also fail on Korean text left on screen; run against a database without
+ * Korean data (an empty one), or user content is reported as untranslated.
  * Slow, so it only runs with E2E_SWEEP=1 (`pnpm test:e2e:sweep`).
  * Set SWEEP_SHOTS=<dir> to also save a screenshot of every visit for manual review, and
- * SWEEP_ONLY=<regex> to visit only matching paths (full run: about 25 min).
+ * SWEEP_ONLY=<regex> to visit only matching paths (full run: about 43 min).
  */
 
 const MODES = [
@@ -17,8 +19,56 @@ const MODES = [
 	{ name: 'dark-zoom200', viewport: { width: 640, height: 1800 }, colorScheme: 'dark' as const },
 	// In-between widths, where a table may be shown before it has room for its columns.
 	{ name: 'light-768', viewport: { width: 768, height: 1500 }, colorScheme: 'light' as const },
-	{ name: 'light-1024', viewport: { width: 1024, height: 1500 }, colorScheme: 'light' as const }
+	{ name: 'light-1024', viewport: { width: 1024, height: 1500 }, colorScheme: 'light' as const },
+	// English strings are usually longer, so check them where space is tightest.
+	{
+		name: 'en-light-375',
+		viewport: { width: 375, height: 1500 },
+		colorScheme: 'light' as const,
+		locale: 'en'
+	},
+	{
+		name: 'en-light-zoom200',
+		viewport: { width: 640, height: 1800 },
+		colorScheme: 'light' as const,
+		locale: 'en'
+	},
+	{
+		name: 'en-dark-1440',
+		viewport: { width: 1440, height: 1500 },
+		colorScheme: 'dark' as const,
+		locale: 'en'
+	}
 ];
+
+const localeCookie = (locale: string, baseURL: string) => ({
+	name: 'PARAGLIDE_LOCALE',
+	value: locale,
+	url: baseURL
+});
+
+/** Korean text a user would see or hear under `scope`. The language switcher's own name is fine. */
+async function koreanTextIn(page: Page, scope: string) {
+	return page.evaluate((scope) => {
+		const hangul = /[\u3131-\u318e\uac00-\ud7a3]/;
+		const out = new Set<string>();
+		const add = (value: string | null | undefined, where: string) => {
+			const text = value?.replace(/\s+/g, ' ').trim() ?? '';
+			if (hangul.test(text) && text !== '한국어') out.add(`${where} "${text.slice(0, 40)}"`);
+		};
+		const roots = Array.from(document.querySelectorAll(scope));
+		for (const el of roots.flatMap((root) => [root, ...root.querySelectorAll('*')])) {
+			if (el.closest('script, style, template')) continue;
+			const cs = getComputedStyle(el);
+			if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+			for (const node of el.childNodes) if (node.nodeType === 3) add(node.textContent, 'text');
+			for (const attr of ['aria-label', 'placeholder', 'title', 'alt'])
+				add(el.getAttribute(attr), attr);
+		}
+		if (scope === 'body') add(document.title, 'document title');
+		return [...out];
+	}, scope);
+}
 
 type Finding = { mode: string; path: string; issue: string };
 
@@ -60,11 +110,12 @@ async function smallTextIn(page: Page, scope: string) {
 }
 
 test.describe.serial('Dark mode and 200% zoom sweep', () => {
-	test.skip(!process.env.E2E_SWEEP, 'Slow (about 5 min). Run it with `pnpm test:e2e:sweep`.');
+	test.skip(!process.env.E2E_SWEEP, 'Slow (about 43 min). Run it with `pnpm test:e2e:sweep`.');
 	const key = randomUUID().slice(0, 8);
 	const ids: Record<string, number> = {};
 	let headers: Record<string, string>;
 	let paths: string[] = [];
+	let otherUserId: string | undefined;
 	const findings: Finding[] = [];
 	const smallText = new Map<string, string[]>();
 	const providerName = `Sweep provider ${key}`;
@@ -201,6 +252,26 @@ test.describe.serial('Dark mode and 200% zoom sweep', () => {
 				.match(/\/admin\/oidc-providers\/(\d+)(?!.*\/admin\/oidc-providers\/\d+)/s)?.[1]
 		);
 
+		const shared = await request.post(`${base}/reports/share`, {
+			data: { name: `Shared ${key}`, config: { preset: 'all_time' }, expiresInDays: 1 },
+			headers
+		});
+		expect(shared.ok(), `share report: ${shared.status()}`).toBe(true);
+		const shareToken = (await shared.json()).token as string;
+
+		// Someone other than the signed-in admin, so the admin user actions exist to be opened.
+		const other = await request.post('/api/auth/admin/create-user', {
+			data: {
+				email: `sweep-${key}@example.com`,
+				password: randomUUID(),
+				name: `Sweep user ${key}`,
+				role: 'user'
+			},
+			headers
+		});
+		expect(other.ok(), `create user: ${other.status()}`).toBe(true);
+		otherUserId = (await other.json()).user.id;
+
 		const P = `/projects/${p}`;
 		paths = [
 			'/projects',
@@ -215,7 +286,9 @@ test.describe.serial('Dark mode and 200% zoom sweep', () => {
 			'/admin/branding',
 			'/admin/oidc-providers',
 			'/admin/oidc-providers/new',
+			`/admin/oidc-providers/${ids.provider}`,
 			'/admin/audit-logs',
+			`/shared/${shareToken}`,
 			`/teams/${ids.team}`,
 			`/teams/${ids.team}/settings`,
 			`/teams/${ids.team}/settings/members`,
@@ -253,6 +326,11 @@ test.describe.serial('Dark mode and 200% zoom sweep', () => {
 	});
 
 	test.afterAll(async ({ request }) => {
+		if (otherUserId)
+			await request.post('/api/auth/admin/remove-user', {
+				data: { userId: otherUserId },
+				headers
+			});
 		if (ids.provider)
 			await request.post(`/admin/oidc-providers/${ids.provider}?/deleteProvider`, {
 				form: {},
@@ -270,7 +348,12 @@ test.describe.serial('Dark mode and 200% zoom sweep', () => {
 			});
 	});
 
+	// The full run takes many minutes; say where it is, so a stuck screen can be told from a slow one.
+	const progress = (message: string) =>
+		process.stdout.write(`SWEEP ${new Date().toISOString().slice(11, 19)} ${message}\n`);
+
 	async function check(page: Page, mode: string, path: string) {
+		progress(`${mode} ${path}`);
 		await page.goto(path, { waitUntil: 'load' });
 		// Some screens keep a live (SSE) connection open, so "networkidle" never arrives.
 		// Auth pages have no <main>, so wait for any heading instead.
@@ -304,12 +387,25 @@ test.describe.serial('Dark mode and 200% zoom sweep', () => {
 				if (cs.display === 'none' || cs.visibility === 'hidden' || !box.width || !box.height)
 					continue;
 				if (typeof el.className === 'string' && el.className.includes('sr-only')) continue;
+				// Visually hidden on purpose (a table header kept for screen readers).
+				if (box.width <= 1 && box.height <= 1) continue;
 				if (
+					// A single-line field scrolls a long value by design.
+					el.tagName !== 'INPUT' &&
 					(cs.overflowX === 'hidden' || cs.overflowX === 'clip') &&
 					cs.textOverflow !== 'ellipsis' &&
 					el.scrollWidth > el.clientWidth + 2
 				)
 					out.push(`clipped ${name(el)} (${el.scrollWidth}px of ${el.clientWidth}px)`);
+				// The forms plugin draws a select's arrow inside its right padding. Without that room
+				// the arrow sits on top of the selected text.
+				if (
+					el.tagName === 'SELECT' &&
+					cs.appearance === 'none' &&
+					cs.backgroundImage !== 'none' &&
+					parseFloat(cs.paddingRight) < 28
+				)
+					out.push(`arrow over text ${name(el)} (padding-right ${cs.paddingRight})`);
 				const own = Array.from(el.childNodes)
 					.filter((n) => n.nodeType === 3)
 					.map((n) => n.textContent?.trim() ?? '')
@@ -334,6 +430,15 @@ test.describe.serial('Dark mode and 200% zoom sweep', () => {
 				path,
 				issue: `layout x${layout.length}: ${layout.slice(0, 3).join(' | ')}`
 			});
+		if (mode.startsWith('en-')) {
+			const korean = await koreanTextIn(page, 'body');
+			if (korean.length)
+				findings.push({
+					mode,
+					path,
+					issue: `untranslated Korean x${korean.length}: ${korean.slice(0, 4).join(' | ')}`
+				});
+		}
 		// Font size does not change between the modes, so measure once.
 		if (mode === 'dark-1440') {
 			const small = await smallTextIn(page, 'body');
@@ -354,6 +459,9 @@ test.describe.serial('Dark mode and 200% zoom sweep', () => {
 	for (const mode of MODES) {
 		test.describe(mode.name, () => {
 			test.use({ viewport: mode.viewport, colorScheme: mode.colorScheme });
+			test.beforeEach(async ({ context, baseURL }) => {
+				if ('locale' in mode) await context.addCookies([localeCookie(mode.locale!, baseURL!)]);
+			});
 			test(`sweep ${mode.name}`, async ({ page }) => {
 				test.setTimeout(900_000);
 				const only = process.env.SWEEP_ONLY ? new RegExp(process.env.SWEEP_ONLY) : null;
@@ -366,11 +474,18 @@ test.describe.serial('Dark mode and 200% zoom sweep', () => {
 	const OVERLAY =
 		'[role=dialog], [role=alertdialog], [role=menu], [data-slot=sheet-content], [data-slot=popover-content]';
 	// Buttons that would change or remove data. The admin ones are opened explicitly below.
-	const SKIP = /삭제|제거|비활성화|차단|초기화|로그아웃|완료/;
+	const SKIP =
+		/삭제|제거|비활성화|차단|초기화|로그아웃|완료|\b(delete|remove|deactivate|disable|ban|reset|clear|revoke|sign ?out|log ?out|complete)\b/i;
 	// 200% zoom of a 1280x900 window is 640x450 CSS px, so overlays must fit that height too.
 	const OVERLAY_MODES = [
 		{ name: 'dark-1440', viewport: { width: 1440, height: 900 }, colorScheme: 'dark' as const },
-		{ name: 'dark-zoom200', viewport: { width: 640, height: 450 }, colorScheme: 'dark' as const }
+		{ name: 'dark-zoom200', viewport: { width: 640, height: 450 }, colorScheme: 'dark' as const },
+		{
+			name: 'en-light-375',
+			viewport: { width: 375, height: 812 },
+			colorScheme: 'light' as const,
+			locale: 'en'
+		}
 	];
 
 	async function settle(page: Page, path: string) {
@@ -412,6 +527,12 @@ test.describe.serial('Dark mode and 200% zoom sweep', () => {
 		}, OVERLAY);
 		for (const o of outside) add(o);
 
+		if (mode.startsWith('en-')) {
+			const korean = await koreanTextIn(page, OVERLAY);
+			if (korean.length)
+				add(`untranslated Korean x${korean.length}: ${korean.slice(0, 4).join(' | ')}`);
+		}
+
 		if (SMALL_TEXT_ENFORCED.some((re) => re.test(path))) {
 			const small = await smallTextIn(page, OVERLAY);
 			if (small.length) add(`text under 12px x${small.length}: ${small.slice(0, 3).join(' | ')}`);
@@ -447,6 +568,7 @@ test.describe.serial('Dark mode and 200% zoom sweep', () => {
 			await tab.click();
 			await page.waitForTimeout(450);
 			const trigger = `${label} tab ${name}`;
+			progress(`  ${mode} ${trigger}`);
 			const axe = await new AxeBuilder({ page })
 				.include(scope)
 				.withTags(['wcag2a', 'wcag2aa'])
@@ -458,6 +580,15 @@ test.describe.serial('Dark mode and 200% zoom sweep', () => {
 						path,
 						issue: `[${trigger}] ${v.id} x${v.nodes.length}: ${v.nodes[0]?.target.join(' ')} | ${v.nodes[0]?.failureSummary?.split('\n')[1]?.trim() ?? ''}`
 					});
+			if (mode.startsWith('en-')) {
+				const korean = await koreanTextIn(page, scope);
+				if (korean.length)
+					findings.push({
+						mode,
+						path,
+						issue: `[${trigger}] untranslated Korean x${korean.length}: ${korean.slice(0, 4).join(' | ')}`
+					});
+			}
 			if (SMALL_TEXT_ENFORCED.some((re) => re.test(path))) {
 				const small = await smallTextIn(page, scope);
 				if (small.length)
@@ -472,6 +603,7 @@ test.describe.serial('Dark mode and 200% zoom sweep', () => {
 
 	// Presses each visible, non-destructive button once and inspects whatever opens.
 	async function sweepButtons(page: Page, mode: string, path: string) {
+		progress(`overlays ${mode} ${path}`);
 		await settle(page, path);
 		const names = await page.getByRole('button').evaluateAll((els) => {
 			const seen = new Set<string>();
@@ -487,6 +619,7 @@ test.describe.serial('Dark mode and 200% zoom sweep', () => {
 		});
 		for (const name of names.slice(0, 30)) {
 			if (SKIP.test(name)) continue;
+			progress(`  button "${name}"`);
 			const button = page.getByRole('button', { name }).filter({ visible: true }).first();
 			if (!(await button.count())) continue;
 			const before = page.url();
@@ -510,9 +643,14 @@ test.describe.serial('Dark mode and 200% zoom sweep', () => {
 	for (const mode of OVERLAY_MODES) {
 		test.describe(`overlays ${mode.name}`, () => {
 			test.use({ viewport: mode.viewport, colorScheme: mode.colorScheme });
+			test.beforeEach(async ({ context, baseURL }) => {
+				if ('locale' in mode) await context.addCookies([localeCookie(mode.locale!, baseURL!)]);
+			});
 
 			test(`overlays ${mode.name}`, async ({ page }) => {
 				test.setTimeout(2_400_000);
+				// Without a limit, one click that cannot happen waits for the whole test timeout.
+				page.setDefaultTimeout(30_000);
 				const pages = [
 					'/projects',
 					'/my-work',
@@ -532,6 +670,10 @@ test.describe.serial('Dark mode and 200% zoom sweep', () => {
 				const list = `/projects/${ids.project}/test-cases`;
 				if (!only || only.test(list)) {
 					await settle(page, list);
+					// The button pass above may have collapsed the group, and that is remembered.
+					await page.evaluate(() => localStorage.clear());
+					await settle(page, list);
+					progress(`  ${mode.name} case sheet`);
 					await page.getByText(`Login ${key}`).filter({ visible: true }).first().click();
 					const sheet = page.locator('[data-slot=sheet-content]').first();
 					const opened = await sheet.waitFor({ timeout: 8000 }).then(
@@ -558,8 +700,10 @@ test.describe.serial('Dark mode and 200% zoom sweep', () => {
 					['/admin/oidc-providers', new RegExp(`${providerName} 삭제$`), 'delete provider'],
 					[`/admin/oidc-providers/${ids.provider}`, '삭제', 'delete on provider page']
 				];
-				for (const [path, trigger, label] of admin) {
+				// The triggers above are Korean labels; the admin dialogs are covered in Korean only.
+				for (const [path, trigger, label] of 'locale' in mode ? [] : admin) {
 					if (only && !only.test(path)) continue;
+					progress(`  ${mode.name} admin ${label}`);
 					await settle(page, path);
 					const button = page
 						.getByRole('button', { name: trigger })
@@ -578,13 +722,14 @@ test.describe.serial('Dark mode and 200% zoom sweep', () => {
 		});
 	}
 
-	test('the login page too (signed out)', async ({ browser }) => {
+	test('the login page too (signed out)', async ({ browser, baseURL }) => {
 		for (const mode of MODES) {
 			const context = await browser.newContext({
 				viewport: mode.viewport,
 				colorScheme: mode.colorScheme,
 				storageState: undefined
 			});
+			if ('locale' in mode) await context.addCookies([localeCookie(mode.locale!, baseURL!)]);
 			const page = await context.newPage();
 			await check(page, mode.name, '/auth/login');
 			await context.close();

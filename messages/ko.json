@@ -336,6 +336,7 @@
 	"tc_view_grouped": "그룹",
 	"steps_editor_title": "단계",
 	"steps_editor_add": "단계 추가",
+	"steps_editor_empty": "아직 단계가 없습니다. 단계를 추가하세요.",
 	"steps_editor_step_n": "단계 {n}",
 	"steps_editor_action": "동작",
 	"steps_editor_action_placeholder": "수행할 작업을 입력하세요",
@@ -1179,7 +1180,7 @@
 	"tp_no_cases": "아직 테스트 케이스가 없습니다.",
 	"tp_no_runs": "아직 이 계획에서 생성된 실행이 없습니다.",
 	"tp_items_count": "{count}건",
-	"tp_select_cases": "테스트 케이스 선택",
+	"tp_cases_title": "테스트 케이스",
 
 	"nav_teams": "팀",
 	"team_title": "팀",

@@ -141,7 +141,7 @@
 	</div>
 	<div class="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
 		<p>{m.ui_case_results({ count: filtered.length, total: cases.length })}</p>
-		<p role="status" aria-atomic="true">{m.tr_select_cases({ count: selected.size })}</p>
+		<p role="status" aria-atomic="true">{m.tc_bulk_selected({ count: selected.size })}</p>
 		{#if hasFilters}<Button type="button" variant="ghost" size="sm" onclick={clearFilters}
 				>{m.ui_clear_filters()}</Button
 			>{/if}

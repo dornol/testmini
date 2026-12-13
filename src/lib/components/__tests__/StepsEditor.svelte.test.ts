@@ -7,7 +7,7 @@ describe('StepsEditor', () => {
 		render(StepsEditor, {
 			props: { value: [], onchange: vi.fn() }
 		});
-		expect(screen.getByText('결과가 없습니다.')).toBeTruthy();
+		expect(screen.getByText('아직 단계가 없습니다. 단계를 추가하세요.')).toBeTruthy();
 	});
 
 	it('renders the title label', () => {

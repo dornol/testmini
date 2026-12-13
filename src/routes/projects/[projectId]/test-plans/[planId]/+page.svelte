@@ -394,7 +394,7 @@
 	<!-- Test Cases Section -->
 	<div class="space-y-2">
 		<div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-			<h3 class="font-semibold">{m.tp_select_cases()} ({data.items.length})</h3>
+			<h3 class="font-semibold">{m.tp_cases_title()} ({data.items.length})</h3>
 			<div class="flex flex-col gap-2 sm:flex-row">
 				{#if canManage}
 					<Button variant="outline" size="sm" class="w-full sm:w-auto" onclick={openAddCases}>

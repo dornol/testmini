@@ -55,7 +55,7 @@
 	</div>
 
 	{#if value.length === 0}
-		<p class="text-muted-foreground text-sm">{m.common_no_results()}</p>
+		<p class="text-muted-foreground text-sm">{m.steps_editor_empty()}</p>
 	{:else}
 		<div class="space-y-3">
 			{#each value as step, i (i)}

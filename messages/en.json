@@ -206,7 +206,7 @@
 	"members_removed": "Member removed",
 	"tc_title": "Test Cases",
 	"tc_new": "New Test Case",
-	"tc_search_placeholder": "Search by title or key...",
+	"tc_search_placeholder": "Title or key...",
 	"tc_empty_title": "No test cases found",
 	"tc_empty_search": "No test cases match your filters. Try adjusting your search.",
 	"tc_empty_create": "Get started by creating your first test case.",
@@ -1337,7 +1337,7 @@
 
 	"nav_teams": "Teams",
 	"team_title": "Teams",
-	"team_search": "Search team names or descriptions",
+	"team_search": "Search teams",
 	"team_results_count": "Teams found: {count}",
 	"team_no_search_results": "Try another team name or clear the search.",
 	"team_new": "New Team",

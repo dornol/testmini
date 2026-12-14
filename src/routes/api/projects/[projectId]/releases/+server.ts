@@ -1,11 +1,11 @@
 import { json, error } from '@sveltejs/kit';
-import { db, col } from '$lib/server/db';
-import { release, testPlan, testRun, testExecution, user } from '$lib/server/db/schema';
+import { db, col } from '#lib/server/db/index.ts';
+import { release, testPlan, testRun, testExecution, user } from '#lib/server/db/schema.ts';
 import { eq, and, sql, count } from 'drizzle-orm';
-import { parseJsonObjectBody } from '$lib/server/auth-utils';
-import { withProjectAccess, withProjectRole } from '$lib/server/api-handler';
-import { createReleaseSchema } from '$lib/schemas/release.schema';
-import { validationError } from '$lib/server/errors';
+import { parseJsonObjectBody } from '#lib/server/auth-utils.ts';
+import { withProjectAccess, withProjectRole } from '#lib/server/api-handler.ts';
+import { createReleaseSchema } from '#lib/schemas/release.schema.ts';
+import { validationError } from '#lib/server/errors.ts';
 
 export const GET = withProjectAccess(async ({ projectId, url }) => {
 	const statusFilter = url.searchParams.get('status');

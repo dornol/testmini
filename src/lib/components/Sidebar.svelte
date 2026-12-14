@@ -2,14 +2,16 @@
 	import { page } from '$app/state';
 	import { MediaQuery, SvelteSet } from 'svelte/reactivity';
 	import { afterNavigate } from '$app/navigation';
-	import { cn } from '$lib/utils';
-	import * as m from '$lib/paraglide/messages.js';
-	import { Input } from '$lib/components/ui/input/index.js';
+	import { cn } from '#lib/utils.ts';
+	import * as m from '#lib/paraglide/messages.js';
+	import { Input } from '#lib/components/ui/input/index.js';
 
 	let { open = $bindable(true) }: { open: boolean } = $props();
 	const desktop = new MediaQuery('(min-width: 1024px)');
 
-	afterNavigate(() => {
+	afterNavigate(({ shallow, type }) => {
+		if (shallow && type === 'goto') return;
+
 		open = false;
 	});
 
@@ -29,7 +31,6 @@
 	const sidebarProjects = $derived(
 		((page.data as Record<string, unknown>).sidebarProjects as SidebarProject[] | undefined) ?? []
 	);
-
 	const isAdmin = $derived(
 		(page.data as Record<string, unknown>).user &&
 			((page.data as Record<string, unknown>).user as Record<string, unknown>)?.role === 'admin'
@@ -129,9 +130,9 @@
 				stroke-width="2"
 				aria-hidden="true"
 			>
-				<path d="M9 11l3 3L22 4" /><path
+				<path d="M9 11l3 3L22 4"></path><path
 					d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"
-				/>
+				></path>
 			</svg>
 			{m.my_work_title()}
 		</a>
@@ -158,10 +159,10 @@
 				stroke-linecap="round"
 				stroke-linejoin="round"
 			>
-				<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-				<circle cx="9" cy="7" r="4" />
-				<path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-				<path d="M16 3.13a4 4 0 0 1 0 7.75" />
+				<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+				<circle cx="9" cy="7" r="4"></circle>
+				<path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+				<path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
 			</svg>
 			{m.nav_teams()}
 		</a>
@@ -190,7 +191,7 @@
 			>
 				<path
 					d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
-				/>
+				></path>
 			</svg>
 			{m.nav_projects()}
 		</a>
@@ -231,9 +232,9 @@
 					stroke-linecap="round"
 					stroke-linejoin="round"
 					class={cn('shrink-0 transition-transform', expandedProjects.has(proj.id) && 'rotate-90')}
+					><path d="m9 18 6-6-6-6"></path></svg
 				>
-					<path d="m9 18 6-6-6-6" />
-				</svg>
+
 				<span class="truncate">{proj.name}</span>
 			</button>
 
@@ -261,10 +262,11 @@
 							stroke-linecap="round"
 							stroke-linejoin="round"
 						>
-							<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
-							<path d="M14 2v4a2 2 0 0 0 2 2h4" />
-							<path d="M9 15h6" />
-							<path d="M9 11h6" />
+							<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path>
+
+							<path d="M14 2v4a2 2 0 0 0 2 2h4"></path>
+							<path d="M9 15h6"></path>
+							<path d="M9 11h6"></path>
 						</svg>
 						{m.nav_test_cases()}
 					</a>
@@ -293,7 +295,7 @@
 							>
 								<path
 									d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
-								/>
+								></path>
 							</svg>
 							{#if group.color}
 								<span
@@ -326,9 +328,10 @@
 							stroke-linecap="round"
 							stroke-linejoin="round"
 						>
-							<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-							<path d="M3 3v5h5" />
-							<path d="M12 7v5l4 2" />
+							<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+
+							<path d="M3 3v5h5"></path>
+							<path d="M12 7v5l4 2"></path>
 						</svg>
 						{m.nav_test_runs()}
 					</a>
@@ -354,8 +357,8 @@
 							stroke-linecap="round"
 							stroke-linejoin="round"
 						>
-							<path d="M3 3v16a2 2 0 0 0 2 2h16" />
-							<path d="M7 16l4-8 4 4 4-6" />
+							<path d="M3 3v16a2 2 0 0 0 2 2h16"></path>
+							<path d="M7 16l4-8 4 4 4-6"></path>
 						</svg>
 						{m.nav_reports()}
 					</a>
@@ -399,8 +402,8 @@
 				>
 					<path
 						d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
-					/>
-					<circle cx="12" cy="12" r="3" />
+					></path>
+					<circle cx="12" cy="12" r="3"></circle>
 				</svg>
 				{m.nav_admin()}
 			</a>

@@ -1,5 +1,5 @@
-import { db } from '$lib/server/db';
-import { projectWebhook, webhookDeliveryLog } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { projectWebhook, webhookDeliveryLog } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
 import { childLogger } from './logger';
 import crypto from 'node:crypto';

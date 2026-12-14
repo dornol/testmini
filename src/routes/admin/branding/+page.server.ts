@@ -1,13 +1,13 @@
 import type { PageServerLoad, Actions } from './$types';
 import { fail } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { appConfig } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { appConfig } from '#lib/server/db/schema.ts';
 import { eq } from 'drizzle-orm';
-import { requireAuth, isGlobalAdmin } from '$lib/server/auth-utils';
-import { saveFile, deleteFile } from '$lib/server/storage';
-import { cacheDelete } from '$lib/server/cache';
+import { requireAuth, isGlobalAdmin } from '#lib/server/auth-utils.ts';
+import { saveFile, deleteFile } from '#lib/server/storage.ts';
+import { cacheDelete } from '#lib/server/cache.ts';
 import { randomUUID } from 'node:crypto';
-import { assertMultipartContentLength } from '$lib/server/multipart-limits';
+import { assertMultipartContentLength } from '#lib/server/multipart-limits.ts';
 
 const MAX_IMAGE_SIZE = 2 * 1024 * 1024; // 2MB
 const MAX_BRANDING_UPLOAD_SIZE = MAX_IMAGE_SIZE * 2;

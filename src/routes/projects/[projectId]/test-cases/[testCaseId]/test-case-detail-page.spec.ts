@@ -1,17 +1,17 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createMockDb } from '$lib/server/test-helpers/mock-db';
-import { createMockEvent } from '$lib/server/test-helpers/mock-event';
-import { testUser } from '$lib/server/test-helpers/fixtures';
+import { createMockDb } from '#lib/server/test-helpers/mock-db.ts';
+import { createMockEvent } from '#lib/server/test-helpers/mock-event.ts';
+import { testUser } from '#lib/server/test-helpers/fixtures.ts';
 
 const mockDb = createMockDb();
 
-vi.mock('$lib/server/db', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({
 	db: mockDb,
 	col: mockDb.col,
 	sql: mockDb.sql,
 	findTestCaseWithLatestVersion: vi.fn()
 }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/schema.ts', () => ({
 	customField: { id: 'id', projectId: 'project_id', sortOrder: 'sort_order' },
 	issueLink: { id: 'id', testCaseId: 'test_case_id', createdAt: 'created_at' },
 	issueTrackerConfig: { projectId: 'project_id', enabled: 'enabled' },
@@ -39,22 +39,23 @@ vi.mock('drizzle-orm', () => ({
 	desc: vi.fn((a: unknown) => a),
 	eq: vi.fn((a: unknown, b: unknown) => [a, b])
 }));
-vi.mock('$lib/server/auth-utils', async () => {
-	const actual =
-		await vi.importActual<typeof import('$lib/server/auth-utils')>('$lib/server/auth-utils');
+vi.mock('#lib/server/auth-utils.ts', async () => {
+	const actual = await vi.importActual<typeof import('#lib/server/auth-utils.ts')>(
+		'#lib/server/auth-utils.ts'
+	);
 	return {
 		...actual,
 		requireProjectRole: vi.fn().mockResolvedValue({ role: 'DEV' })
 	};
 });
-vi.mock('$lib/server/queries', () => ({ loadTestCaseMetadata: vi.fn() }));
-vi.mock('$lib/server/cache', () => ({
+vi.mock('#lib/server/queries.ts', () => ({ loadTestCaseMetadata: vi.fn() }));
+vi.mock('#lib/server/cache.ts', () => ({
 	cacheDelete: vi.fn(),
 	cacheDeleteProjectAnalytics: vi.fn()
 }));
 
 const { actions } = await import('./+page.server');
-const authUtils = await import('$lib/server/auth-utils');
+const authUtils = await import('#lib/server/auth-utils.ts');
 
 const PARAMS = { projectId: '1', testCaseId: '10' };
 const MAX_TEST_CASE_EDIT_FORM_BODY_SIZE = 256 * 1024;

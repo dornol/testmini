@@ -1,14 +1,14 @@
 import { error, json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { user, projectMember, teamMember } from '$lib/server/db/schema';
-import { withAuth } from '$lib/server/api-handler';
-import { isGlobalAdmin, requireProjectRole } from '$lib/server/auth-utils';
+import { db } from '#lib/server/db/index.ts';
+import { user, projectMember, teamMember } from '#lib/server/db/schema.ts';
+import { withAuth } from '#lib/server/api-handler.ts';
+import { isGlobalAdmin, requireProjectRole } from '#lib/server/auth-utils.ts';
 import { ilike, or, notInArray, and, eq } from 'drizzle-orm';
-import { badRequest } from '$lib/server/errors';
+import { badRequest } from '#lib/server/errors.ts';
 import {
 	parseNonNegativeIntegerSearchParam,
 	parseOptionalPositiveIntegerSearchParam
-} from '$lib/server/search-param-validation';
+} from '#lib/server/search-param-validation.ts';
 
 const MAX_OFFSET = 10_000;
 const MAX_QUERY_LENGTH = 100;

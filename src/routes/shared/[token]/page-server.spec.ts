@@ -5,7 +5,7 @@ const mockProjectFindFirst = vi.fn();
 const mockParseDateRange = vi.fn();
 const mockLoadReportData = vi.fn();
 
-vi.mock('$lib/server/db', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({
 	db: {
 		query: {
 			sharedReport: { findFirst: mockSharedReportFindFirst },
@@ -14,7 +14,7 @@ vi.mock('$lib/server/db', () => ({
 	}
 }));
 
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/schema.ts', () => ({
 	sharedReport: { token: 'token' },
 	project: { id: 'project_id' }
 }));
@@ -23,7 +23,7 @@ vi.mock('drizzle-orm', () => ({
 	eq: vi.fn((a: unknown, b: unknown) => [a, b])
 }));
 
-vi.mock('$lib/server/report-data', () => ({
+vi.mock('#lib/server/report-data.ts', () => ({
 	parseDateRange: (...args: unknown[]) => mockParseDateRange(...args),
 	loadReportData: (...args: unknown[]) => mockLoadReportData(...args)
 }));

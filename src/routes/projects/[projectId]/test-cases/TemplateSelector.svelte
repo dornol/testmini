@@ -1,9 +1,9 @@
 <script lang="ts">
-	import * as Select from '$lib/components/ui/select/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
+	import * as Select from '#lib/components/ui/select/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import { toast } from 'svelte-sonner';
-	import * as m from '$lib/paraglide/messages.js';
-	import { apiFetch } from '$lib/api-client';
+	import * as m from '#lib/paraglide/messages.js';
+	import { apiFetch } from '#lib/api-client.ts';
 
 	interface Template {
 		id: number;

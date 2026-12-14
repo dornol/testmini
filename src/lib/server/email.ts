@@ -1,6 +1,6 @@
 import nodemailer from 'nodemailer';
 import { childLogger } from './logger';
-import { env } from '$env/dynamic/private';
+import { SMTP_HOST, SMTP_USER, SMTP_PASS, SMTP_PORT, SMTP_FROM } from '$app/env/private';
 import { redactSecrets } from './secret-redaction';
 
 const log = childLogger('email');
@@ -19,13 +19,14 @@ function resolveSmtpPort(value: string | undefined): number | null {
 
 // Warn at startup if SMTP is partially configured
 {
-	const smtpVars = { SMTP_HOST: env.SMTP_HOST, SMTP_USER: env.SMTP_USER, SMTP_PASS: env.SMTP_PASS };
+	const smtpVars = { SMTP_HOST, SMTP_USER, SMTP_PASS };
 	const set = Object.entries(smtpVars)
 		.filter(([, v]) => !!v)
 		.map(([k]) => k);
 	const missing = Object.entries(smtpVars)
 		.filter(([, v]) => !v)
 		.map(([k]) => k);
+
 	if (set.length > 0 && missing.length > 0) {
 		log.error(
 			{ set, missing },
@@ -35,10 +36,10 @@ function resolveSmtpPort(value: string | undefined): number | null {
 }
 
 function createTransport() {
-	const host = env.SMTP_HOST;
-	const port = resolveSmtpPort(env.SMTP_PORT);
-	const user = env.SMTP_USER;
-	const pass = env.SMTP_PASS;
+	const host = SMTP_HOST;
+	const port = resolveSmtpPort(SMTP_PORT);
+	const user = SMTP_USER;
+	const pass = SMTP_PASS;
 
 	if (!host || !user || !pass || port === null) {
 		return null;
@@ -56,7 +57,7 @@ function createTransport() {
  * Returns true if SMTP is configured and email sending is available.
  */
 export function isEmailConfigured(): boolean {
-	return !!(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS);
+	return !!(SMTP_HOST && SMTP_USER && SMTP_PASS);
 }
 
 /**
@@ -75,7 +76,7 @@ export async function sendEmail(params: {
 		return;
 	}
 
-	const from = env.SMTP_FROM ?? env.SMTP_USER ?? 'noreply@testmini.local';
+	const from = SMTP_FROM ?? SMTP_USER ?? 'noreply@testmini.local';
 
 	try {
 		await t.sendMail({

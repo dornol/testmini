@@ -4,11 +4,11 @@
 	import ArrowDown from '@lucide/svelte/icons/arrow-down';
 	import GripVertical from '@lucide/svelte/icons/grip-vertical';
 	import Settings from '@lucide/svelte/icons/settings';
-	import { Button } from '$lib/components/ui/button';
-	import { apiFetch } from '$lib/api-client';
-	import * as m from '$lib/paraglide/messages.js';
-	import { DEFAULT_LAYOUT } from '$lib/dashboard-widgets';
-	import type { WidgetConfig } from '$lib/server/db/schema';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { apiFetch } from '#lib/api-client.ts';
+	import * as m from '#lib/paraglide/messages.js';
+	import { DEFAULT_LAYOUT } from '#lib/dashboard-widgets.ts';
+	import type { WidgetConfig } from '#lib/server/db/schema.ts';
 
 	let { projectId, layout = $bindable() }: { projectId: number; layout: WidgetConfig[] } = $props();
 

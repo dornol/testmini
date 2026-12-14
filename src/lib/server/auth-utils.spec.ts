@@ -7,11 +7,11 @@ const mockDb = vi.hoisted(() => ({
 	}
 }));
 
-vi.mock('$lib/server/db', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({
 	db: mockDb
 }));
 
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/schema.ts', () => ({
 	projectMember: { projectId: 'project_id', userId: 'user_id' }
 }));
 

@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
-	import * as m from '$lib/paraglide/messages.js';
-	import PriorityBadge from '$lib/components/PriorityBadge.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
+	import * as m from '#lib/paraglide/messages.js';
+	import PriorityBadge from '#lib/components/PriorityBadge.svelte';
 
 	type PriorityOption = { id: number; name: string; color: string };
 

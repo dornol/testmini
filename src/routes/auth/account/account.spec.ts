@@ -6,8 +6,8 @@ const mockDb = {
 	select: vi.fn()
 };
 
-vi.mock('$lib/server/db', () => ({ db: mockDb }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	oidcProvider: {
 		id: 'provider_id',
 		name: 'provider_name',
@@ -25,7 +25,7 @@ vi.mock('$lib/server/db/schema', () => ({
 		userId: 'user_id'
 	}
 }));
-vi.mock('$lib/server/db/auth.schema', () => ({
+vi.mock('#lib/server/db/auth.schema.ts', () => ({
 	account: {
 		id: 'account_id',
 		userId: 'user_id',
@@ -37,10 +37,10 @@ vi.mock('drizzle-orm', () => ({
 	and: vi.fn((...args: unknown[]) => args),
 	asc: vi.fn((value: unknown) => value)
 }));
-vi.mock('$lib/server/auth-utils', () => ({
+vi.mock('#lib/server/auth-utils.ts', () => ({
 	requireAuth: mockRequireAuth
 }));
-vi.mock('$lib/server/oidc-account-links', () => ({
+vi.mock('#lib/server/oidc-account-links.ts', () => ({
 	unlinkOidcAccount: mockUnlinkOidcAccount
 }));
 

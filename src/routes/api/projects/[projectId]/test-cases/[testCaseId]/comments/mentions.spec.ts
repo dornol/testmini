@@ -1,15 +1,23 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createMockDb } from '$lib/server/test-helpers/mock-db';
-import { createMockEvent } from '$lib/server/test-helpers/mock-event';
-import { testUser } from '$lib/server/test-helpers/fixtures';
+import { createMockDb } from '#lib/server/test-helpers/mock-db.ts';
+import { createMockEvent } from '#lib/server/test-helpers/mock-event.ts';
+import { testUser } from '#lib/server/test-helpers/fixtures.ts';
 
 const mockDb = createMockDb();
 const mockCreateNotification = vi.fn();
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	testCase: { id: 'id', projectId: 'project_id', key: 'key' },
-	testCaseComment: { id: 'id', testCaseId: 'test_case_id', userId: 'user_id', content: 'content', parentId: 'parent_id', createdAt: 'created_at', updatedAt: 'updated_at' },
+	testCaseComment: {
+		id: 'id',
+		testCaseId: 'test_case_id',
+		userId: 'user_id',
+		content: 'content',
+		parentId: 'parent_id',
+		createdAt: 'created_at',
+		updatedAt: 'updated_at'
+	},
 	testCaseAssignee: { userId: 'user_id', testCaseId: 'test_case_id' },
 	projectMember: { userId: 'user_id', projectId: 'project_id' },
 	user: { id: 'id', name: 'name', email: 'email', image: 'image' }
@@ -20,16 +28,18 @@ vi.mock('drizzle-orm', () => ({
 	asc: vi.fn((a: unknown) => a),
 	isNull: vi.fn((a: unknown) => a)
 }));
-vi.mock('$lib/server/auth-utils', async () => {
-	const actual = await vi.importActual<typeof import('$lib/server/auth-utils')>('$lib/server/auth-utils');
+vi.mock('#lib/server/auth-utils.ts', async () => {
+	const actual = await vi.importActual<typeof import('#lib/server/auth-utils.ts')>(
+		'#lib/server/auth-utils.ts'
+	);
 	return { ...actual, requireProjectRole: vi.fn().mockResolvedValue({ role: 'QA' }) };
 });
-vi.mock('$lib/server/notifications', () => ({
+vi.mock('#lib/server/notifications.ts', () => ({
 	createNotification: mockCreateNotification
 }));
 
 const { POST } = await import('./+server');
-const authUtils = await import('$lib/server/auth-utils');
+const authUtils = await import('#lib/server/auth-utils.ts');
 
 const PARAMS = { projectId: '1', testCaseId: '10' };
 
@@ -37,15 +47,32 @@ describe('Comment @mention notifications', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		vi.mocked(authUtils.requireProjectRole).mockResolvedValue({ role: 'QA' });
-		mockDb.query.testCase = { findFirst: vi.fn().mockResolvedValue({ id: 10, key: 'TC-0001', projectId: 1 }) };
-		mockDb.query.user = { findFirst: vi.fn().mockResolvedValue({ id: testUser.id, name: testUser.name, email: testUser.email, image: null }) };
+		mockDb.query.testCase = {
+			findFirst: vi.fn().mockResolvedValue({ id: 10, key: 'TC-0001', projectId: 1 })
+		};
+		mockDb.query.user = {
+			findFirst: vi.fn().mockResolvedValue({
+				id: testUser.id,
+				name: testUser.name,
+				email: testUser.email,
+				image: null
+			})
+		};
 	});
 
 	it('should send MENTION notification for @mentioned users', async () => {
 		// Mock insert returning
 		const insertChain = {
 			values: vi.fn().mockReturnThis(),
-			returning: vi.fn().mockResolvedValue([{ id: 1, testCaseId: 10, userId: testUser.id, content: 'Hey @Alice check this', parentId: null }])
+			returning: vi.fn().mockResolvedValue([
+				{
+					id: 1,
+					testCaseId: 10,
+					userId: testUser.id,
+					content: 'Hey @Alice check this',
+					parentId: null
+				}
+			])
 		};
 		mockDb.insert.mockReturnValue(insertChain as never);
 
@@ -68,10 +95,11 @@ describe('Comment @mention notifications', () => {
 					from: vi.fn().mockReturnThis(),
 					where: vi.fn().mockReturnThis(),
 					innerJoin: vi.fn().mockReturnThis(),
-					then: (r: (v: unknown) => void) => Promise.resolve([
-						{ userId: 'user-alice', userName: 'Alice' },
-						{ userId: 'user-bob', userName: 'Bob' }
-					]).then(r)
+					then: (r: (v: unknown) => void) =>
+						Promise.resolve([
+							{ userId: 'user-alice', userName: 'Alice' },
+							{ userId: 'user-bob', userName: 'Bob' }
+						]).then(r)
 				} as never;
 			}
 			return selectChain as never;
@@ -96,7 +124,15 @@ describe('Comment @mention notifications', () => {
 	it('should not notify comment author even if self-mentioned', async () => {
 		const insertChain = {
 			values: vi.fn().mockReturnThis(),
-			returning: vi.fn().mockResolvedValue([{ id: 1, testCaseId: 10, userId: testUser.id, content: `@${testUser.name} test`, parentId: null }])
+			returning: vi.fn().mockResolvedValue([
+				{
+					id: 1,
+					testCaseId: 10,
+					userId: testUser.id,
+					content: `@${testUser.name} test`,
+					parentId: null
+				}
+			])
 		};
 		mockDb.insert.mockReturnValue(insertChain as never);
 
@@ -115,9 +151,8 @@ describe('Comment @mention notifications', () => {
 					from: vi.fn().mockReturnThis(),
 					where: vi.fn().mockReturnThis(),
 					innerJoin: vi.fn().mockReturnThis(),
-					then: (r: (v: unknown) => void) => Promise.resolve([
-						{ userId: testUser.id, userName: testUser.name }
-					]).then(r)
+					then: (r: (v: unknown) => void) =>
+						Promise.resolve([{ userId: testUser.id, userName: testUser.name }]).then(r)
 				} as never;
 			}
 			return selectChain as never;

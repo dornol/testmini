@@ -1,14 +1,14 @@
 import { json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	requirement,
 	requirementTestCase,
 	testCase,
-	testCaseVersion,
-} from '$lib/server/db/schema';
+	testCaseVersion
+} from '#lib/server/db/schema.ts';
 import { eq, inArray } from 'drizzle-orm';
-import { withProjectAccess } from '$lib/server/api-handler';
-import { loadLatestTestCaseExecutionMap } from '$lib/server/queries';
+import { withProjectAccess } from '#lib/server/api-handler.ts';
+import { loadLatestTestCaseExecutionMap } from '#lib/server/queries.ts';
 
 export const GET = withProjectAccess(async ({ projectId }) => {
 	const reqs = await db

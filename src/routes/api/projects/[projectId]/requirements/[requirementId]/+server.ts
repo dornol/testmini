@@ -1,11 +1,11 @@
 import { json, error } from '@sveltejs/kit';
-import { badRequest } from '$lib/server/errors';
-import { db } from '$lib/server/db';
-import { requirement } from '$lib/server/db/schema';
+import { badRequest } from '#lib/server/errors.ts';
+import { db } from '#lib/server/db/index.ts';
+import { requirement } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
-import { parseJsonBody, parseId } from '$lib/server/auth-utils';
-import { withProjectRole } from '$lib/server/api-handler';
-import { validateRequirementFields } from '$lib/server/requirement-validation';
+import { parseJsonBody, parseId } from '#lib/server/auth-utils.ts';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { validateRequirementFields } from '#lib/server/requirement-validation.ts';
 
 export const PATCH = withProjectRole(
 	['PROJECT_ADMIN', 'QA'],

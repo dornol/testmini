@@ -1,5 +1,5 @@
 import { json, error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	testFailureDetail,
 	testExecution,
@@ -7,18 +7,18 @@ import {
 	testCaseVersion,
 	issueLink,
 	issueTrackerConfig
-} from '$lib/server/db/schema';
-import { user } from '$lib/server/db/auth.schema';
+} from '#lib/server/db/schema.ts';
+import { user } from '#lib/server/db/auth.schema.ts';
 import { eq, and, sql } from 'drizzle-orm';
-import { parseJsonObjectBody, parseId } from '$lib/server/auth-utils';
-import { withProjectRole } from '$lib/server/api-handler';
-import { createFailureSchema } from '$lib/schemas/failure.schema';
-import { badRequest } from '$lib/server/errors';
-import { requireEditableRun } from '$lib/server/crud-helpers';
-import { addIssueComment } from '$lib/server/issue-tracker';
-import { childLogger } from '$lib/server/logger';
-import { redactSecrets } from '$lib/server/secret-redaction';
-import { cacheDeleteProjectAnalytics } from '$lib/server/cache';
+import { parseJsonObjectBody, parseId } from '#lib/server/auth-utils.ts';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { createFailureSchema } from '#lib/schemas/failure.schema.ts';
+import { badRequest } from '#lib/server/errors.ts';
+import { requireEditableRun } from '#lib/server/crud-helpers.ts';
+import { addIssueComment } from '#lib/server/issue-tracker.ts';
+import { childLogger } from '#lib/server/logger.ts';
+import { redactSecrets } from '#lib/server/secret-redaction.ts';
+import { cacheDeleteProjectAnalytics } from '#lib/server/cache.ts';
 
 const log = childLogger('failure-issue-sync');
 

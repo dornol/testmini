@@ -2,14 +2,14 @@
 	import { afterNavigate, beforeNavigate, goto } from '$app/navigation';
 	import { navigating, page } from '$app/state';
 	import { onDestroy, untrack } from 'svelte';
-	import * as m from '$lib/paraglide/messages.js';
-	import { getLocale } from '$lib/paraglide/runtime.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
-	import PageHeader from '$lib/components/patterns/PageHeader.svelte';
-	import FilterToolbar from '$lib/components/patterns/FilterToolbar.svelte';
-	import EmptyState from '$lib/components/patterns/EmptyState.svelte';
+	import * as m from '#lib/paraglide/messages.js';
+	import { getLocale } from '#lib/paraglide/runtime.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import PageHeader from '#lib/components/patterns/PageHeader.svelte';
+	import FilterToolbar from '#lib/components/patterns/FilterToolbar.svelte';
+	import EmptyState from '#lib/components/patterns/EmptyState.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -26,7 +26,9 @@
 
 	beforeNavigate(cancelSearch);
 	onDestroy(cancelSearch);
-	afterNavigate(() => {
+
+	afterNavigate(({ shallow, type }) => {
+		if (shallow && type === 'goto') return;
 		if (!timer) searchInput = data.search;
 		if (focusAfterClear) {
 			focusAfterClear = false;
@@ -35,7 +37,7 @@
 	});
 
 	function listUrl(search: string, active: boolean, targetPage = 1) {
-		const params = new URLSearchParams(page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		if (search.trim()) params.set('search', search.trim());
 		else params.delete('search');
 		if (active) params.delete('active');
@@ -48,7 +50,7 @@
 	function applySearch() {
 		cancelSearch();
 		if (searchInput.trim() === data.search) return;
-		void goto(listUrl(searchInput, data.active), { keepFocus: true, noScroll: true });
+		void goto(listUrl(searchInput, data.active), { reset: false });
 	}
 
 	function queueSearch() {
@@ -96,7 +98,7 @@
 				<Button
 					href={listUrl('', data.active)}
 					variant="ghost"
-					data-sveltekit-noscroll
+					data-sveltekit-reset={false}
 					onclick={(event) => {
 						if (
 							event.button === 0 &&
@@ -116,8 +118,7 @@
 					href={listUrl(searchInput, active)}
 					variant={data.active === active ? 'secondary' : 'outline'}
 					aria-current={data.active === active ? 'page' : undefined}
-					data-sveltekit-noscroll
-					data-sveltekit-keepfocus
+					data-sveltekit-reset={false}
 				>
 					{active ? m.projects_active_tab() : m.projects_inactive_tab()}
 				</Button>
@@ -135,10 +136,11 @@
 		{#if !data.active && data.canManageInactive}
 			<Button
 				variant="outline"
-				href={`/admin/projects?${new URLSearchParams({ inactive: 'true', ...(data.search ? { search: data.search } : {}) })}`}
+				href={`/admin/projects?${new URLSearchParams({
+					inactive: 'true',
+					...(data.search ? { search: data.search } : {})
+				})}`}>{m.projects_manage_inactive()}</Button
 			>
-				{m.projects_manage_inactive()}
-			</Button>
 		{/if}
 
 		<div aria-busy={loading} class="space-y-3">
@@ -204,10 +206,9 @@
 						<Button
 							variant="outline"
 							href={listUrl(data.search, data.active, data.meta.page - 1)}
-							disabled={data.meta.page <= 1}
+							disabled={data.meta.page <= 1}>{m.common_previous()}</Button
 						>
-							{m.common_previous()}
-						</Button>
+
 						<span class="px-2 text-sm tabular-nums text-muted-foreground">
 							{m.common_page_of({ page: data.meta.page, totalPages: data.meta.totalPages })}
 						</span>

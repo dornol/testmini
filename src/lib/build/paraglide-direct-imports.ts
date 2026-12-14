@@ -1,7 +1,7 @@
 /**
  * Rewrites `m.some_key` into a direct import of that one message module.
  *
- * `import * as m from '$lib/paraglide/messages.js'` goes through a barrel that re-exports every
+ * `import * as m from '#lib/paraglide/messages.js'` goes through a barrel that re-exports every
  * message module. The bundler treats all of them as reachable from every route, so it puts all
  * ~1,400 messages (both languages) into one chunk that every page downloads. Importing each
  * message from its own module lets a message live in the chunk of the routes that use it.
@@ -9,7 +9,7 @@
  * This is a pure string transform so it can be unit tested; the Vite plugin only calls it for
  * the client build.
  */
-const IMPORT = /import \* as m from '\$lib\/paraglide\/messages(?:\.js)?';?[ \t]*\r?\n?/;
+const IMPORT = /import \* as m from '#lib\/paraglide\/messages(?:\.js)?';?[ \t]*\r?\n?/;
 // Keys can contain upper case letters (e.g. `custom_field_type_TEXT`).
 const CANDIDATE = /(?<![\w$.-])m\.([A-Za-z0-9_]+)\b/g;
 // Anything that uses `m` as a value, or as a member we did not recognise, makes the rewrite unsafe.
@@ -58,7 +58,7 @@ export function rewriteMessageImports(
 		.sort()
 		.map(
 			(key) =>
-				`import { ${key} as __m_${key} } from '$lib/paraglide/messages/${toModuleName(key)}.js';`
+				`import { ${key} as __m_${key} } from '#lib/paraglide/messages/${toModuleName(key)}.js';`
 		)
 		.join('\n');
 	if (file.endsWith('.svelte')) {

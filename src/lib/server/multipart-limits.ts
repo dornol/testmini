@@ -1,4 +1,4 @@
-import { assertContentLengthUnderLimit } from '$lib/server/request-size';
+import { assertContentLengthUnderLimit } from '#lib/server/request-size.ts';
 
 const DEFAULT_MULTIPART_OVERHEAD_BYTES = 1024 * 1024;
 

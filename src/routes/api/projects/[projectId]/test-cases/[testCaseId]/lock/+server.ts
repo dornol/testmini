@@ -1,8 +1,8 @@
 import { json, error } from '@sveltejs/kit';
-import { acquireLock, releaseLock, refreshLock, getLockInfo } from '$lib/server/lock';
-import { parseId } from '$lib/server/auth-utils';
-import { withProjectRole } from '$lib/server/api-handler';
-import { requireTestCase } from '$lib/server/queries';
+import { acquireLock, releaseLock, refreshLock, getLockInfo } from '#lib/server/lock.ts';
+import { parseId } from '#lib/server/auth-utils.ts';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { requireTestCase } from '#lib/server/queries.ts';
 
 export const GET = withProjectRole(
 	['PROJECT_ADMIN', 'QA', 'DEV'],

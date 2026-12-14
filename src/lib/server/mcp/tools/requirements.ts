@@ -1,10 +1,15 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { db } from '$lib/server/db';
-import { testCase, testCaseVersion, requirement, requirementTestCase } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import {
+	testCase,
+	testCaseVersion,
+	requirement,
+	requirementTestCase
+} from '#lib/server/db/schema.ts';
 import { ok, err, requireProjectCreator, mcpPositiveIdSchema } from '../helpers';
 import { eq, and, sql } from 'drizzle-orm';
-import { validateRequirementFields } from '$lib/server/requirement-validation';
+import { validateRequirementFields } from '#lib/server/requirement-validation.ts';
 
 async function mcpValidationError(
 	response: Response,

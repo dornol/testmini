@@ -1,8 +1,8 @@
 <script lang="ts">
-	import * as m from '$lib/paraglide/messages.js';
+	import * as m from '#lib/paraglide/messages.js';
 	import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import LinkedAccounts from '$lib/components/LinkedAccounts.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import LinkedAccounts from '#lib/components/LinkedAccounts.svelte';
 
 	let { data } = $props();
 </script>

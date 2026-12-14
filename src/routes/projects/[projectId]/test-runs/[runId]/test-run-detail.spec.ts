@@ -5,16 +5,16 @@ import {
 	mockInsertReturning,
 	mockSelectResult,
 	mockUpdateReturning
-} from '$lib/server/test-helpers/mock-db';
-import { createMockEvent } from '$lib/server/test-helpers/mock-event';
-import { testUser, sampleTestRun, sampleExecution } from '$lib/server/test-helpers/fixtures';
+} from '#lib/server/test-helpers/mock-db.ts';
+import { createMockEvent } from '#lib/server/test-helpers/mock-event.ts';
+import { testUser, sampleTestRun, sampleExecution } from '#lib/server/test-helpers/fixtures.ts';
 
 const mockDb = createMockDb();
 const mockPublish = vi.fn();
 const mockCreateNotification = vi.fn();
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	testRun: { id: 'id', projectId: 'project_id', status: 'status' },
 	testExecution: {
 		id: 'id',
@@ -62,18 +62,18 @@ vi.mock('drizzle-orm', () => ({
 		{ raw: (s: string) => s }
 	)
 }));
-vi.mock('$lib/server/auth-utils', () => ({
+vi.mock('#lib/server/auth-utils.ts', () => ({
 	requireAuth: vi.fn().mockReturnValue(testUser),
 	requireProjectRole: vi.fn().mockResolvedValue({ role: 'QA' }),
 	parseId: vi.fn((raw: string) => Number(raw))
 }));
-vi.mock('$lib/server/redis', () => ({
+vi.mock('#lib/server/redis.ts', () => ({
 	publish: (...args: unknown[]) => mockPublish(...args)
 }));
-vi.mock('$lib/server/notifications', () => ({
+vi.mock('#lib/server/notifications.ts', () => ({
 	createNotification: (...args: unknown[]) => mockCreateNotification(...args)
 }));
-vi.mock('$lib/schemas/failure.schema', () => ({
+vi.mock('#lib/schemas/failure.schema.ts', () => ({
 	createFailureSchema: {
 		safeParse: vi.fn().mockReturnValue({
 			success: true,
@@ -89,7 +89,7 @@ vi.mock('$lib/schemas/failure.schema', () => ({
 }));
 
 const { load, actions } = await import('./+page.server');
-const authUtils = await import('$lib/server/auth-utils');
+const authUtils = await import('#lib/server/auth-utils.ts');
 
 const PARAMS = { projectId: '1', runId: '50' };
 const MAX_TEST_RUN_ACTION_FORM_BODY_SIZE = 64 * 1024;

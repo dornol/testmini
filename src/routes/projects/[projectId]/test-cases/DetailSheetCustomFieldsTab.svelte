@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { Badge } from '$lib/components/ui/badge/index.js';
-	import * as m from '$lib/paraglide/messages.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import * as m from '#lib/paraglide/messages.js';
 
 	interface CustomFieldDef {
 		id: number;
@@ -28,7 +28,9 @@
 {#if customFieldDefs.length > 0}
 	{#if hasAnyValue}
 		<div class="space-y-3">
-			<h4 class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{m.custom_field_title()}</h4>
+			<h4 class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+				{m.custom_field_title()}
+			</h4>
 			{#each customFieldDefs as cf (cf.id)}
 				{@const val = customFieldValues[String(cf.id)]}
 				{#if val != null && val !== '' && !(Array.isArray(val) && val.length === 0)}
@@ -36,7 +38,12 @@
 						<span class="text-muted-foreground text-xs">{cf.name}</span>
 						{#if cf.fieldType === 'URL' && typeof val === 'string'}
 							<p class="text-sm mt-0.5">
-								<a href={val} target="_blank" rel="noopener noreferrer" class="text-primary underline">{val}</a>
+								<a
+									href={val}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="text-primary underline">{val}</a
+								>
 							</p>
 						{:else if cf.fieldType === 'CHECKBOX'}
 							<p class="text-sm mt-0.5">{val ? 'Yes' : 'No'}</p>

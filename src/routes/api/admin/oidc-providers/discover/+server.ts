@@ -1,8 +1,8 @@
 import type { RequestHandler } from './$types';
 import { json, error } from '@sveltejs/kit';
-import { requireAuth, isGlobalAdmin, parseJsonObjectBody } from '$lib/server/auth-utils';
-import { validatePublicHttpsUrl } from '$lib/server/url-safety';
-import { isPlainRecord } from '$lib/server/object-validation';
+import { requireAuth, isGlobalAdmin, parseJsonObjectBody } from '#lib/server/auth-utils.ts';
+import { validatePublicHttpsUrl } from '#lib/server/url-safety.ts';
+import { isPlainRecord } from '#lib/server/object-validation.ts';
 
 const discoveryCache = new Map<string, { data: unknown; expiresAt: number }>();
 const CACHE_TTL = 300_000; // 5 minutes

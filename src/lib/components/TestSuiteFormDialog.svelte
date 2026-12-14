@@ -1,16 +1,16 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { toast } from 'svelte-sonner';
-	import * as Dialog from '$lib/components/ui/dialog';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
-	import { Textarea } from '$lib/components/ui/textarea';
-	import FormErrorSummary from '$lib/components/patterns/FormErrorSummary.svelte';
-	import { createTestSuiteSchema, updateTestSuiteSchema } from '$lib/schemas/test-suite.schema';
-	import { workflowFormFeedback, feedbackFor, type FormFeedback } from '$lib/form-feedback';
-	import { apiFetch } from '$lib/api-client';
-	import * as m from '$lib/paraglide/messages.js';
+	import * as Dialog from '#lib/components/ui/dialog/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import { Textarea } from '#lib/components/ui/textarea/index.ts';
+	import FormErrorSummary from '#lib/components/patterns/FormErrorSummary.svelte';
+	import { createTestSuiteSchema, updateTestSuiteSchema } from '#lib/schemas/test-suite.schema.ts';
+	import { workflowFormFeedback, feedbackFor, type FormFeedback } from '#lib/form-feedback.ts';
+	import { apiFetch } from '#lib/api-client.ts';
+	import * as m from '#lib/paraglide/messages.js';
 	let {
 		open = $bindable(false),
 		projectId,

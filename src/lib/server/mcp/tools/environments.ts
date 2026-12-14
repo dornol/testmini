@@ -1,11 +1,11 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { db } from '$lib/server/db';
-import { environmentConfig } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { environmentConfig } from '#lib/server/db/schema.ts';
 import { ok, err, requireProjectCreator, mcpPositiveIdSchema } from '../helpers';
 import { eq, and } from 'drizzle-orm';
-import { createEnvironmentSchema } from '$lib/schemas/environment.schema';
-import { getNextPosition } from '$lib/server/queries';
+import { createEnvironmentSchema } from '#lib/schemas/environment.schema.ts';
+import { getNextPosition } from '#lib/server/queries.ts';
 
 const updateEnvironmentToolSchema = z
 	.object({

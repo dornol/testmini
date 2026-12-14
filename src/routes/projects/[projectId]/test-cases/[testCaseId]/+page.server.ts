@@ -1,9 +1,9 @@
 import type { PageServerLoad, Actions } from './$types';
 import { error, fail } from '@sveltejs/kit';
 import { superValidate, message, setError } from 'sveltekit-superforms';
-import { updateTestCaseSchema, type UpdateTestCaseInput } from '$lib/schemas/test-case.schema';
-import { zodAdapter, validateForm, parsePositiveFormId } from '$lib/server/form-utils';
-import { db, findTestCaseWithLatestVersion } from '$lib/server/db';
+import { updateTestCaseSchema, type UpdateTestCaseInput } from '#lib/schemas/test-case.schema.ts';
+import { zodAdapter, validateForm, parsePositiveFormId } from '#lib/server/form-utils.ts';
+import { db, findTestCaseWithLatestVersion } from '#lib/server/db/index.ts';
 import {
 	testCase,
 	testCaseVersion,
@@ -17,14 +17,14 @@ import {
 	issueTrackerConfig,
 	testCaseParameter,
 	testCaseDataSet
-} from '$lib/server/db/schema';
-import { createTagSchema } from '$lib/schemas/tag.schema';
+} from '#lib/server/db/schema.ts';
+import { createTagSchema } from '#lib/schemas/tag.schema.ts';
 import { eq, and, desc, asc } from 'drizzle-orm';
-import { requireAuth, requireProjectRole, parseId } from '$lib/server/auth-utils';
-import { loadTestCaseMetadata } from '$lib/server/queries';
-import { cacheDelete, cacheDeleteProjectAnalytics } from '$lib/server/cache';
-import { parseOptionalFormString, parseOptionalTrimmedFormString } from '$lib/server/form-utils';
-import { assertContentLengthUnderLimit } from '$lib/server/request-size';
+import { requireAuth, requireProjectRole, parseId } from '#lib/server/auth-utils.ts';
+import { loadTestCaseMetadata } from '#lib/server/queries.ts';
+import { cacheDelete, cacheDeleteProjectAnalytics } from '#lib/server/cache.ts';
+import { parseOptionalFormString, parseOptionalTrimmedFormString } from '#lib/server/form-utils.ts';
+import { assertContentLengthUnderLimit } from '#lib/server/request-size.ts';
 
 const MAX_TEST_CASE_EDIT_FORM_BODY_SIZE = 256 * 1024;
 const MAX_TEST_CASE_ACTION_FORM_BODY_SIZE = 16 * 1024;

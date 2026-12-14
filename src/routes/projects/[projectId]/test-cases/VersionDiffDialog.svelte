@@ -1,8 +1,8 @@
 <script lang="ts">
-	import * as Dialog from '$lib/components/ui/dialog/index.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
-	import PriorityBadge from '$lib/components/PriorityBadge.svelte';
-	import * as m from '$lib/paraglide/messages.js';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import PriorityBadge from '#lib/components/PriorityBadge.svelte';
+	import * as m from '#lib/paraglide/messages.js';
 
 	let {
 		open = $bindable(false),

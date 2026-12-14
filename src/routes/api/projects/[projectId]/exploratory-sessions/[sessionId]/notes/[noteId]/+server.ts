@@ -1,11 +1,11 @@
 import { json, error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { exploratorySession, sessionNote } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { exploratorySession, sessionNote } from '#lib/server/db/schema.ts';
 import { eq, and, sql } from 'drizzle-orm';
-import { withProjectRole } from '$lib/server/api-handler';
-import { notFound } from '$lib/server/errors';
-import { parseId } from '$lib/server/auth-utils';
-import { deleteFile } from '$lib/server/storage';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { notFound } from '#lib/server/errors.ts';
+import { parseId } from '#lib/server/auth-utils.ts';
+import { deleteFile } from '#lib/server/storage.ts';
 
 export const DELETE = withProjectRole(
 	['PROJECT_ADMIN', 'QA', 'DEV'],

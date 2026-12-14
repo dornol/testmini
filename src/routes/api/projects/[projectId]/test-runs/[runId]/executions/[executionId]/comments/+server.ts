@@ -1,16 +1,21 @@
 import { json, error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { executionComment, testExecution, testRun, user as userTable } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import {
+	executionComment,
+	testExecution,
+	testRun,
+	user as userTable
+} from '#lib/server/db/schema.ts';
 import { eq, and, asc, isNull } from 'drizzle-orm';
-import { parseJsonBody, parseId } from '$lib/server/auth-utils';
-import { withProjectAccess, withProjectRole } from '$lib/server/api-handler';
-import { badRequest } from '$lib/server/errors';
+import { parseJsonBody, parseId } from '#lib/server/auth-utils.ts';
+import { withProjectAccess, withProjectRole } from '#lib/server/api-handler.ts';
+import { badRequest } from '#lib/server/errors.ts';
 import {
 	COMMENT_CREATE_FIELDS,
 	validateCommentContent,
 	validateCommentRequestBody
-} from '$lib/server/crud-helpers';
-import { validatePositiveInteger } from '$lib/server/id-list-validation';
+} from '#lib/server/crud-helpers.ts';
+import { validatePositiveInteger } from '#lib/server/id-list-validation.ts';
 
 export const GET = withProjectAccess(async ({ params, projectId }) => {
 	const runId = parseId(params.runId, 'run ID');

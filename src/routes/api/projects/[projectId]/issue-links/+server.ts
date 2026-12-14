@@ -1,18 +1,18 @@
 import { error, json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { issueLink, issueTrackerConfig } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { issueLink, issueTrackerConfig } from '#lib/server/db/schema.ts';
 import { eq, and, desc } from 'drizzle-orm';
-import { withProjectRole, withProjectAccess } from '$lib/server/api-handler';
-import { parseJsonBody } from '$lib/server/auth-utils';
+import { withProjectRole, withProjectAccess } from '#lib/server/api-handler.ts';
+import { parseJsonBody } from '#lib/server/auth-utils.ts';
 import {
 	validateOptionalTestCaseId,
 	validateOptionalTestExecutionId
-} from '$lib/server/project-reference-validation';
+} from '#lib/server/project-reference-validation.ts';
 import {
 	parseIssueLinkPositiveInteger,
 	validateIssueLinkCreateInput,
 	validateIssueLinkRequestBody
-} from '$lib/server/issue-link-validation';
+} from '#lib/server/issue-link-validation.ts';
 
 export const GET = withProjectAccess(async ({ url, projectId }) => {
 	const testCaseId = url.searchParams.get('testCaseId');

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-vi.mock('$lib/server/logger', () => ({
+vi.mock('#lib/server/logger.ts', () => ({
 	logger: {
 		info: vi.fn(),
 		warn: vi.fn(),
@@ -8,7 +8,7 @@ vi.mock('$lib/server/logger', () => ({
 	}
 }));
 
-vi.mock('$lib/server/db', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({
 	db: {
 		select: vi.fn().mockReturnValue({
 			from: vi.fn().mockReturnValue(Promise.resolve([{ value: 0 }]))
@@ -19,7 +19,7 @@ vi.mock('$lib/server/db', () => ({
 	}
 }));
 
-vi.mock('$lib/server/db/auth.schema', () => ({
+vi.mock('#lib/server/db/auth.schema.ts', () => ({
 	user: { id: 'id' },
 	account: { id: 'id' }
 }));
@@ -33,21 +33,20 @@ vi.mock('better-auth/crypto', () => ({
 	generateRandomString: vi.fn().mockReturnValue('random-id-12345')
 }));
 
-vi.mock('$env/dynamic/private', () => ({
-	env: {}
-}));
+const mockEnv = vi.hoisted(() => ({}) as Record<string, string | undefined>);
+vi.mock('$app/env/private', async () =>
+	(await import('#lib/server/test-helpers/env-mock.ts')).envModule(() => mockEnv)
+);
 
 import { seedAdminUser } from './seed';
-import { logger } from '$lib/server/logger';
-import { db } from '$lib/server/db';
-import { env } from '$env/dynamic/private';
+import { logger } from '#lib/server/logger.ts';
+import { db } from '#lib/server/db/index.ts';
 
 const mockLogger = logger as unknown as {
 	info: ReturnType<typeof vi.fn>;
 	warn: ReturnType<typeof vi.fn>;
 	error: ReturnType<typeof vi.fn>;
 };
-const mockEnv = env as Record<string, string | undefined>;
 const originalNodeEnv = process.env.NODE_ENV;
 
 describe('seedAdminUser', () => {

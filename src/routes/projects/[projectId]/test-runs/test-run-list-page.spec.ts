@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createMockDb } from '$lib/server/test-helpers/mock-db';
-import { createMockEvent } from '$lib/server/test-helpers/mock-event';
+import { createMockDb } from '#lib/server/test-helpers/mock-db.ts';
+import { createMockEvent } from '#lib/server/test-helpers/mock-event.ts';
 
 const mockDb = createMockDb();
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	testRun: {
 		id: 'id',
 		name: 'name',
@@ -33,7 +33,7 @@ vi.mock('drizzle-orm', () => ({
 		{ raw: (s: string) => s }
 	)
 }));
-vi.mock('$lib/server/auth-utils', () => ({
+vi.mock('#lib/server/auth-utils.ts', () => ({
 	requireAuth: vi.fn(),
 	requireProjectRole: vi.fn().mockResolvedValue({ role: 'QA' }),
 	parseId: vi.fn((raw: string) => Number(raw))

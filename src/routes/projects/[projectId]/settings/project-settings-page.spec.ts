@@ -3,15 +3,15 @@ import {
 	createMockDb,
 	mockSelectResult,
 	mockUpdateReturning
-} from '$lib/server/test-helpers/mock-db';
-import { createMockEvent } from '$lib/server/test-helpers/mock-event';
+} from '#lib/server/test-helpers/mock-db.ts';
+import { createMockEvent } from '#lib/server/test-helpers/mock-event.ts';
 import { superValidate, message } from 'sveltekit-superforms';
-import { testUser } from '$lib/server/test-helpers/fixtures';
+import { testUser } from '#lib/server/test-helpers/fixtures.ts';
 
 const mockDb = createMockDb();
 
-vi.mock('$lib/server/db', () => ({ db: mockDb }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	project: {
 		id: 'id',
 		name: 'name',
@@ -23,9 +23,10 @@ vi.mock('$lib/server/db/schema', () => ({
 vi.mock('drizzle-orm', () => ({
 	eq: vi.fn((a: unknown, b: unknown) => [a, b])
 }));
-vi.mock('$lib/server/auth-utils', async () => {
-	const actual =
-		await vi.importActual<typeof import('$lib/server/auth-utils')>('$lib/server/auth-utils');
+vi.mock('#lib/server/auth-utils.ts', async () => {
+	const actual = await vi.importActual<typeof import('#lib/server/auth-utils.ts')>(
+		'#lib/server/auth-utils.ts'
+	);
 	return {
 		...actual,
 		requireAuth: vi.fn().mockReturnValue(testUser),
@@ -33,8 +34,8 @@ vi.mock('$lib/server/auth-utils', async () => {
 		parseId: vi.fn((raw: string) => Number(raw))
 	};
 });
-vi.mock('$lib/schemas/project.schema', () => ({ createProjectSchema: {} }));
-vi.mock('$lib/server/form-utils', () => ({ zodAdapter: vi.fn(() => ({})) }));
+vi.mock('#lib/schemas/project.schema.ts', () => ({ createProjectSchema: {} }));
+vi.mock('#lib/server/form-utils.ts', () => ({ zodAdapter: vi.fn(() => ({})) }));
 vi.mock('sveltekit-superforms', () => ({
 	superValidate: vi.fn(),
 	message: vi.fn((form: unknown, text: string) => ({ form, message: text }))

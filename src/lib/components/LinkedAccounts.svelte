@@ -1,13 +1,12 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import * as m from '$lib/paraglide/messages.js';
-	import { enhance } from '$app/forms';
+	import * as m from '#lib/paraglide/messages.js';
+	import { enhance, type SubmitFunction } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
-	import * as Card from '$lib/components/ui/card/index.js';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import { SvelteSet } from 'svelte/reactivity';
 
 	type LinkedAccount = {

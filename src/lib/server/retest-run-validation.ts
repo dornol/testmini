@@ -1,4 +1,4 @@
-import { badRequest } from '$lib/server/errors';
+import { badRequest } from '#lib/server/errors.ts';
 import { validatePositiveIntegerList, validateRequestBody } from './id-list-validation';
 
 const DEFAULT_RETEST_RUN_NAME = 'Retest Run';

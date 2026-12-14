@@ -1,21 +1,21 @@
 import { json, error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	testExecution,
 	testRun,
 	testCaseVersion,
 	testCase,
 	testCaseAssignee
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema.ts';
 import { eq, and, sql } from 'drizzle-orm';
-import { parseJsonBody, parseId } from '$lib/server/auth-utils';
-import { withProjectRole } from '$lib/server/api-handler';
-import { requireEditableRun } from '$lib/server/crud-helpers';
-import { publishRunEvent } from '$lib/server/run-events';
-import { createNotification } from '$lib/server/notifications';
-import type { RunEvent } from '$lib/types/events';
-import { validateRequestBody } from '$lib/server/id-list-validation';
-import { cacheDeleteProjectAnalytics } from '$lib/server/cache';
+import { parseJsonBody, parseId } from '#lib/server/auth-utils.ts';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { requireEditableRun } from '#lib/server/crud-helpers.ts';
+import { publishRunEvent } from '#lib/server/run-events.ts';
+import { createNotification } from '#lib/server/notifications.ts';
+import type { RunEvent } from '#lib/types/events.ts';
+import { validateRequestBody } from '#lib/server/id-list-validation.ts';
+import { cacheDeleteProjectAnalytics } from '#lib/server/cache.ts';
 
 const EXECUTION_STATUSES = ['PASS', 'FAIL', 'BLOCKED', 'SKIPPED', 'PENDING'] as const;
 type ExecutionStatus = (typeof EXECUTION_STATUSES)[number];

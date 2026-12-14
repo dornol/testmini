@@ -1,13 +1,13 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { db } from '$lib/server/db';
-import { issueLink, testCase, testExecution, testRun } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { issueLink, testCase, testExecution, testRun } from '#lib/server/db/schema.ts';
 import { ok, err, requireProjectCreator, mcpPositiveIdSchema } from '../helpers';
 import { eq, and, desc } from 'drizzle-orm';
 import {
 	validateIssueLinkCreateInput,
 	validateIssueLinkProvider
-} from '$lib/server/issue-link-validation';
+} from '#lib/server/issue-link-validation.ts';
 
 async function mcpValidationError(
 	response: Response,

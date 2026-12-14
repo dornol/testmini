@@ -1,11 +1,14 @@
 import { json, error } from '@sveltejs/kit';
-import { badRequest } from '$lib/server/errors';
-import { db } from '$lib/server/db';
-import { testSuite, testSuiteItem, testCase } from '$lib/server/db/schema';
+import { badRequest } from '#lib/server/errors.ts';
+import { db } from '#lib/server/db/index.ts';
+import { testSuite, testSuiteItem, testCase } from '#lib/server/db/schema.ts';
 import { eq, and, inArray, sql } from 'drizzle-orm';
-import { parseJsonBody, parseId } from '$lib/server/auth-utils';
-import { withProjectRole } from '$lib/server/api-handler';
-import { validatePositiveIntegerList, validateRequestBody } from '$lib/server/id-list-validation';
+import { parseJsonBody, parseId } from '#lib/server/auth-utils.ts';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import {
+	validatePositiveIntegerList,
+	validateRequestBody
+} from '#lib/server/id-list-validation.ts';
 
 const SUITE_ITEMS_FIELDS = new Set(['testCaseIds']);
 

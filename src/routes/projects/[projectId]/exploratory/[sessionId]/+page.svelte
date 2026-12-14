@@ -1,25 +1,25 @@
 <script lang="ts">
-	import { exploratoryElapsedSeconds } from '$lib/exploratory-time';
+	import { exploratoryElapsedSeconds } from '#lib/exploratory-time.ts';
 	import { goto, invalidateAll } from '$app/navigation';
-	import FormErrorSummary from '$lib/components/patterns/FormErrorSummary.svelte';
-	import WorkflowField from '$lib/components/patterns/WorkflowField.svelte';
-	import { feedbackFor, type FormFeedback } from '$lib/form-feedback';
+	import FormErrorSummary from '#lib/components/patterns/FormErrorSummary.svelte';
+	import WorkflowField from '#lib/components/patterns/WorkflowField.svelte';
+	import { feedbackFor, type FormFeedback } from '#lib/form-feedback.ts';
 	import {
 		MAX_NOTE_CONTENT_LENGTH,
 		MAX_TEXT_LENGTH,
 		MAX_SCREENSHOT_SIZE,
 		SCREENSHOT_TYPES,
 		isSupportedScreenshot
-	} from '$lib/exploratory-session-limits';
+	} from '#lib/exploratory-session-limits.ts';
 	import { tick, untrack } from 'svelte';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
-	import { Textarea } from '$lib/components/ui/textarea/index.js';
-	import * as Dialog from '$lib/components/ui/dialog/index.js';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
-	import * as m from '$lib/paraglide/messages.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import * as m from '#lib/paraglide/messages.js';
 	import { toast } from 'svelte-sonner';
-	import { apiPatch, apiDelete, apiFetch } from '$lib/api-client';
+	import { apiPatch, apiDelete, apiFetch } from '#lib/api-client.ts';
 
 	let { data } = $props();
 

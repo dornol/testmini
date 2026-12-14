@@ -1,6 +1,6 @@
 import type { PageServerLoad, Actions } from './$types';
 import { error, fail } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	testCase,
 	testCaseVersion,
@@ -14,24 +14,24 @@ import {
 	project,
 	issueLink,
 	issueTrackerConfig
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema.ts';
 import { eq, and, desc, asc, sql, inArray, count } from 'drizzle-orm';
-import { requireAuth, requireProjectRole, parseId } from '$lib/server/auth-utils';
-import { loadProjectTags, loadBatchTags, loadBatchAssignees } from '$lib/server/queries';
+import { requireAuth, requireProjectRole, parseId } from '#lib/server/auth-utils.ts';
+import { loadProjectTags, loadBatchTags, loadBatchAssignees } from '#lib/server/queries.ts';
 import {
 	applyExecutionStatusFilter,
 	buildTestCaseConditions,
 	loadTestCaseExecutionMap,
 	parseTestCaseFilterParams
-} from '$lib/server/test-case-filters';
+} from '#lib/server/test-case-filters.ts';
 import {
 	parseCanonicalPositiveInteger,
 	parseCanonicalPositiveIntegerList,
 	parsePositiveIntegerSearchParam
-} from '$lib/server/search-param-validation';
-import { parseOptionalFormString, parseOptionalTrimmedFormString } from '$lib/server/form-utils';
-import { assertContentLengthUnderLimit } from '$lib/server/request-size';
-import { cacheDeleteProjectAnalytics } from '$lib/server/cache';
+} from '#lib/server/search-param-validation.ts';
+import { parseOptionalFormString, parseOptionalTrimmedFormString } from '#lib/server/form-utils.ts';
+import { assertContentLengthUnderLimit } from '#lib/server/request-size.ts';
+import { cacheDeleteProjectAnalytics } from '#lib/server/cache.ts';
 
 const MAX_TEST_CASE_QUICK_CREATE_FORM_BODY_SIZE = 16 * 1024;
 

@@ -1,11 +1,8 @@
-import { validatePublicHttpUrl } from '$lib/server/url-safety';
+import { validatePublicHttpUrl } from '#lib/server/url-safety.ts';
 
 const INTEGRATION_FETCH_TIMEOUT = 10_000;
 
-export async function safeIntegrationFetch(
-	url: string,
-	init: RequestInit = {}
-): Promise<Response> {
+export async function safeIntegrationFetch(url: string, init: RequestInit = {}): Promise<Response> {
 	const validation = await validatePublicHttpUrl(url);
 	if (!validation.ok) {
 		throw new Error(validation.error ?? 'Unsafe integration URL');

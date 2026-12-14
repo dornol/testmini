@@ -1,10 +1,10 @@
 import type { PageServerLoad } from './$types';
 import { redirect } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { testCase, testCaseVersion, tag, testCaseTag } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { testCase, testCaseVersion, tag, testCaseTag } from '#lib/server/db/schema.ts';
 import { eq } from 'drizzle-orm';
-import { loadProjectTags } from '$lib/server/queries';
-import { parseId } from '$lib/server/auth-utils';
+import { loadProjectTags } from '#lib/server/queries.ts';
+import { parseId } from '#lib/server/auth-utils.ts';
 
 export const load: PageServerLoad = async ({ params, parent }) => {
 	const { userRole } = await parent();

@@ -1,13 +1,13 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { db } from '$lib/server/db';
-import { testCase, testCaseGroup } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { testCase, testCaseGroup } from '#lib/server/db/schema.ts';
 import { ok, err, requireProjectCreator, mcpPositiveIdSchema } from '../helpers';
 import { eq, and, sql } from 'drizzle-orm';
 import {
 	validateCreateTestCaseGroupInput,
 	validateUpdateTestCaseGroupInput
-} from '$lib/server/test-case-group-validation';
+} from '#lib/server/test-case-group-validation.ts';
 
 async function mcpValidationError(
 	response: Response,

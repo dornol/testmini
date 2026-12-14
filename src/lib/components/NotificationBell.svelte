@@ -2,11 +2,11 @@
 	import { tick } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { fly } from 'svelte/transition';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { apiFetch, apiPost } from '$lib/api-client';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { apiFetch, apiPost } from '#lib/api-client.ts';
 	import { toast } from 'svelte-sonner';
-	import * as m from '$lib/paraglide/messages.js';
-	import { getLocale } from '$lib/paraglide/runtime';
+	import * as m from '#lib/paraglide/messages.js';
+	import { getLocale } from '#lib/paraglide/runtime.js';
 
 	interface Notification {
 		id: number;

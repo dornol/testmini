@@ -1,18 +1,18 @@
 <script lang="ts">
-	import FilterToolbar from '$lib/components/patterns/FilterToolbar.svelte';
+	import FilterToolbar from '#lib/components/patterns/FilterToolbar.svelte';
 	import { onDestroy } from 'svelte';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
-	import { Checkbox } from '$lib/components/ui/checkbox/index.js';
-	import * as Popover from '$lib/components/ui/popover/index.js';
-	import * as m from '$lib/paraglide/messages.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
+	import * as Popover from '#lib/components/ui/popover/index.js';
+	import * as m from '#lib/paraglide/messages.js';
 	import { toast } from 'svelte-sonner';
-	import { apiPost } from '$lib/api-client';
-	import PriorityBadge from '$lib/components/PriorityBadge.svelte';
-	import { statusColorText, executionStatusLabel } from '$lib/execution-status';
+	import { apiPost } from '#lib/api-client.ts';
+	import PriorityBadge from '#lib/components/PriorityBadge.svelte';
+	import { statusColorText, executionStatusLabel } from '#lib/execution-status.ts';
 	import SavedFilterSelector from './SavedFilterSelector.svelte';
 
 	interface Props {
@@ -127,7 +127,7 @@
 	}
 
 	function setCfFilter(fieldId: number, value: string) {
-		const params = new URLSearchParams(page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		const key = `cf_${fieldId}`;
 		if (value) {
 			params.set(key, value);
@@ -150,19 +150,19 @@
 	function handleSearch() {
 		clearTimeout(searchTimeout);
 		searchTimeout = setTimeout(() => {
-			const params = new URLSearchParams(page.url.searchParams);
+			const params = new URLSearchParams(page.url.search);
 			if (searchInput) {
 				params.set('search', searchInput);
 			} else {
 				params.delete('search');
 			}
 			params.delete('page');
-			goto(`${basePath}?${params.toString()}`, { keepFocus: true });
+			goto(`${basePath}?${params.toString()}`, { reset: false });
 		}, 300);
 	}
 
 	function toggleFilter(paramName: string, value: string) {
-		const params = new URLSearchParams(page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		const current = parseMulti(params.get(paramName) ?? '');
 		const idx = current.indexOf(value);
 		if (idx >= 0) current.splice(idx, 1);
@@ -174,7 +174,7 @@
 	}
 
 	function setSingleFilter(paramName: string, value: string) {
-		const params = new URLSearchParams(page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		const current = params.get(paramName) ?? '';
 		if (current === value) params.delete(paramName);
 		else params.set(paramName, value);
@@ -291,7 +291,7 @@
 			size="sm"
 			class="h-8 px-2 text-xs"
 			onclick={() => {
-				const params = new URLSearchParams(page.url.searchParams);
+				const params = new URLSearchParams(page.url.search);
 				if (params.get('retestNeeded') === 'true') {
 					params.delete('retestNeeded');
 				} else {

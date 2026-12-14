@@ -1,10 +1,10 @@
 import { json, error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { customField } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { customField } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
-import { withProjectRole } from '$lib/server/api-handler';
-import { parseJsonBody, parseId } from '$lib/server/auth-utils';
-import { validateUpdateCustomFieldInput } from '$lib/server/custom-field-validation';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { parseJsonBody, parseId } from '#lib/server/auth-utils.ts';
+import { validateUpdateCustomFieldInput } from '#lib/server/custom-field-validation.ts';
 
 export const PATCH = withProjectRole(['PROJECT_ADMIN'], async ({ params, request, projectId }) => {
 	const fieldId = parseId(params.fieldId, 'field ID');

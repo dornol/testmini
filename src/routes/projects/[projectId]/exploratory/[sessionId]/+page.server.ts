@@ -1,9 +1,9 @@
 import type { PageServerLoad } from './$types';
-import { db } from '$lib/server/db';
-import { exploratorySession, sessionNote, user } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { exploratorySession, sessionNote, user } from '#lib/server/db/schema.ts';
 import { eq, and, asc } from 'drizzle-orm';
 import { error } from '@sveltejs/kit';
-import { parseId } from '$lib/server/auth-utils';
+import { parseId } from '#lib/server/auth-utils.ts';
 
 export const load: PageServerLoad = async ({ params, parent }) => {
 	await parent();
@@ -15,10 +15,7 @@ export const load: PageServerLoad = async ({ params, parent }) => {
 	let session;
 	try {
 		session = await db.query.exploratorySession.findFirst({
-			where: and(
-				eq(exploratorySession.id, sessionId),
-				eq(exploratorySession.projectId, projectId)
-			)
+			where: and(eq(exploratorySession.id, sessionId), eq(exploratorySession.projectId, projectId))
 		});
 	} catch {
 		error(500, 'Failed to load session');

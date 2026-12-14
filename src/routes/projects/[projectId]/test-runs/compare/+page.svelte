@@ -1,13 +1,13 @@
 <script lang="ts">
-	import { executionStatusLabel } from '$lib/execution-status';
-	import * as m from '$lib/paraglide/messages.js';
-	import * as Card from '$lib/components/ui/card/index.js';
-	import * as Table from '$lib/components/ui/table/index.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
-	import PriorityBadge from '$lib/components/PriorityBadge.svelte';
-	import { Button } from '$lib/components/ui/button/index.js';
+	import { executionStatusLabel } from '#lib/execution-status.ts';
+	import * as m from '#lib/paraglide/messages.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import * as Table from '#lib/components/ui/table/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import PriorityBadge from '#lib/components/PriorityBadge.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
-	import { formatCsvRow } from '$lib/csv-format';
+	import { formatCsvRow } from '#lib/csv-format.ts';
 
 	type ProjectPriority = { name: string; color: string };
 	type Kind = 'same' | 'regression' | 'improvement' | 'changed' | 'onlyA' | 'onlyB';

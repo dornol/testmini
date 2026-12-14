@@ -1,12 +1,11 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import NameDescriptionForm from '$lib/components/NameDescriptionForm.svelte';
-	import PageHeader from '$lib/components/patterns/PageHeader.svelte';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog';
-	import { Button } from '$lib/components/ui/button';
-	import * as m from '$lib/paraglide/messages.js';
+	import { enhance, type SubmitFunction } from '$app/forms';
+	import NameDescriptionForm from '#lib/components/NameDescriptionForm.svelte';
+	import PageHeader from '#lib/components/patterns/PageHeader.svelte';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import * as m from '#lib/paraglide/messages.js';
 
 	let { data, form } = $props();
 	const canManage = $derived(data.userTeamRole === 'OWNER' || data.userTeamRole === 'ADMIN');

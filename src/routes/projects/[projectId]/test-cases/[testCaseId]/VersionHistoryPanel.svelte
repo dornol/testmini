@@ -1,7 +1,7 @@
 <script lang="ts">
-	import * as Card from '$lib/components/ui/card/index.js';
-	import PriorityBadge from '$lib/components/PriorityBadge.svelte';
-	import * as m from '$lib/paraglide/messages.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import PriorityBadge from '#lib/components/PriorityBadge.svelte';
+	import * as m from '#lib/paraglide/messages.js';
 
 	interface VersionEntry {
 		id: number;

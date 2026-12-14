@@ -8,14 +8,14 @@ const mocks = vi.hoisted(() => ({
 	pageState: { url: new URL('http://localhost/auth/login') }
 }));
 
-vi.mock('$lib/auth-client', () => ({
+vi.mock('#lib/auth-client.ts', () => ({
 	authClient: { signIn: { email: mocks.signIn }, signOut: mocks.signOut }
 }));
 vi.mock('$app/state', () => ({ page: mocks.pageState }));
 vi.mock('$app/forms', () => ({ enhance: () => ({ destroy() {} }) }));
 
 import { invalidateAll } from '$app/navigation';
-import { overwriteGetLocale } from '$lib/paraglide/runtime.js';
+import { overwriteGetLocale } from '#lib/paraglide/runtime.js';
 import LoginPage from '../login/+page.svelte';
 import PendingPage from '../pending/+page.svelte';
 import AccountPage from '../account/+page.svelte';

@@ -1,13 +1,18 @@
 import { error, json } from '@sveltejs/kit';
-import { db, col } from '$lib/server/db';
-import { project, projectMember, priorityConfig, environmentConfig } from '$lib/server/db/schema';
-import { isGlobalAdmin, parseJsonObjectBody } from '$lib/server/auth-utils';
-import { createProjectSchema } from '$lib/schemas/project.schema';
-import { badRequest, validationError } from '$lib/server/errors';
+import { db, col } from '#lib/server/db/index.ts';
+import {
+	project,
+	projectMember,
+	priorityConfig,
+	environmentConfig
+} from '#lib/server/db/schema.ts';
+import { isGlobalAdmin, parseJsonObjectBody } from '#lib/server/auth-utils.ts';
+import { createProjectSchema } from '#lib/schemas/project.schema.ts';
+import { badRequest, validationError } from '#lib/server/errors.ts';
 import { and, eq, ilike, count, inArray, sql } from 'drizzle-orm';
-import { logAudit } from '$lib/server/audit';
-import { withAuth } from '$lib/server/api-handler';
-import { parsePositiveIntegerSearchParamStrict } from '$lib/server/search-param-validation';
+import { logAudit } from '#lib/server/audit.ts';
+import { withAuth } from '#lib/server/api-handler.ts';
+import { parsePositiveIntegerSearchParamStrict } from '#lib/server/search-param-validation.ts';
 
 const DEFAULT_PAGE = 1;
 const DEFAULT_LIMIT = 12;

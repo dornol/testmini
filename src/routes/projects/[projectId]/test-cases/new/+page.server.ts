@@ -1,14 +1,14 @@
 import type { PageServerLoad, Actions } from './$types';
 import { error, fail, redirect } from '@sveltejs/kit';
 import { setError } from 'sveltekit-superforms';
-import { createTestCaseSchema, type CreateTestCaseInput } from '$lib/schemas/test-case.schema';
-import { emptyForm, validateForm } from '$lib/server/form-utils';
-import { db } from '$lib/server/db';
-import { testCase, testCaseVersion, customField } from '$lib/server/db/schema';
+import { createTestCaseSchema, type CreateTestCaseInput } from '#lib/schemas/test-case.schema.ts';
+import { emptyForm, validateForm } from '#lib/server/form-utils.ts';
+import { db } from '#lib/server/db/index.ts';
+import { testCase, testCaseVersion, customField } from '#lib/server/db/schema.ts';
 import { eq, and, sql, asc } from 'drizzle-orm';
-import { requireAuth, requireProjectRole, parseId } from '$lib/server/auth-utils';
-import { assertContentLengthUnderLimit } from '$lib/server/request-size';
-import { cacheDeleteProjectAnalytics } from '$lib/server/cache';
+import { requireAuth, requireProjectRole, parseId } from '#lib/server/auth-utils.ts';
+import { assertContentLengthUnderLimit } from '#lib/server/request-size.ts';
+import { cacheDeleteProjectAnalytics } from '#lib/server/cache.ts';
 
 const MAX_TEST_CASE_CREATE_FORM_BODY_SIZE = 256 * 1024;
 

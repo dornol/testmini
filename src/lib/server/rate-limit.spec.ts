@@ -14,12 +14,14 @@ vi.mock('ioredis', () => {
 	}
 	return { default: RedisMock };
 });
-vi.mock('$env/dynamic/private', () => ({ env: {} }));
-vi.mock('$lib/server/logger', () => ({
+vi.mock('$app/env/private', async () =>
+	(await import('#lib/server/test-helpers/env-mock.ts')).envModule({})
+);
+vi.mock('#lib/server/logger.ts', () => ({
 	childLogger: () => mockLog
 }));
 
-const { checkRateLimit, rateLimitMultiplier } = await import('$lib/server/rate-limit');
+const { checkRateLimit, rateLimitMultiplier } = await import('#lib/server/rate-limit.ts');
 
 describe('checkRateLimit (in-memory fallback)', () => {
 	beforeEach(() => {
@@ -143,13 +145,13 @@ describe('checkRateLimit (redis logging)', () => {
 				[null, 1]
 			])
 		};
-		vi.doMock('$lib/server/redis', () => ({
+		vi.doMock('#lib/server/redis.ts', () => ({
 			redis: {
 				multi: () => pipeline
 			}
 		}));
 
-		const { checkRateLimit: checkRateLimitWithRedis } = await import('$lib/server/rate-limit');
+		const { checkRateLimit: checkRateLimitWithRedis } = await import('#lib/server/rate-limit.ts');
 
 		const result = await checkRateLimitWithRedis(sensitiveKey, 5, 60_000);
 

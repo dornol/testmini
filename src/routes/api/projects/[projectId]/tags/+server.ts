@@ -1,14 +1,14 @@
 import { error, json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { tag, testCaseTag } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { tag, testCaseTag } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
-import { withProjectRole } from '$lib/server/api-handler';
-import { parseJsonBody } from '$lib/server/auth-utils';
-import { createTagSchema } from '$lib/schemas/tag.schema';
-import { cacheDelete } from '$lib/server/cache';
-import { badRequest, conflict } from '$lib/server/errors';
-import { validatePositiveInteger, validateRequestBody } from '$lib/server/id-list-validation';
-import { requireTestCase } from '$lib/server/queries';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { parseJsonBody } from '#lib/server/auth-utils.ts';
+import { createTagSchema } from '#lib/schemas/tag.schema.ts';
+import { cacheDelete } from '#lib/server/cache.ts';
+import { badRequest, conflict } from '#lib/server/errors.ts';
+import { validatePositiveInteger, validateRequestBody } from '#lib/server/id-list-validation.ts';
+import { requireTestCase } from '#lib/server/queries.ts';
 
 const TAG_CREATE_FIELDS = new Set(['name', 'color', 'testCaseId']);
 

@@ -1,9 +1,9 @@
-import { withProjectAccess } from '$lib/server/api-handler';
-import { db } from '$lib/server/db';
-import { project } from '$lib/server/db/schema';
+import { withProjectAccess } from '#lib/server/api-handler.ts';
+import { db } from '#lib/server/db/index.ts';
+import { project } from '#lib/server/db/schema.ts';
 import { eq } from 'drizzle-orm';
-import { parseDateRange, loadReportData } from '$lib/server/report-data';
-import { generateReportPdf } from '$lib/server/pdf-report';
+import { parseDateRange, loadReportData } from '#lib/server/report-data.ts';
+import { generateReportPdf } from '#lib/server/pdf-report.ts';
 
 export const GET = withProjectAccess(async ({ url, projectId }) => {
 	const range = parseDateRange({

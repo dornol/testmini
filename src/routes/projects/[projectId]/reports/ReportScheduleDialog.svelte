@@ -1,17 +1,17 @@
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
 	import { toast } from 'svelte-sonner';
-	import * as Dialog from '$lib/components/ui/dialog';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { apiFetch } from '$lib/api-client';
-	import * as m from '$lib/paraglide/messages.js';
-	import { getLocale } from '$lib/paraglide/runtime.js';
+	import * as Dialog from '#lib/components/ui/dialog/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { apiFetch } from '#lib/api-client.ts';
+	import * as m from '#lib/paraglide/messages.js';
+	import { getLocale } from '#lib/paraglide/runtime.js';
 	import {
 		MAX_REPORT_SCHEDULE_NAME_LENGTH,
 		MAX_REPORT_SCHEDULE_RECIPIENTS,
 		isScheduleEmail
-	} from '$lib/report-schedule-limits';
+	} from '#lib/report-schedule-limits.ts';
 
 	type Schedule = {
 		id: number;

@@ -1,10 +1,10 @@
 import { json, error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { userPreference } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { userPreference } from '#lib/server/db/schema.ts';
 import { eq } from 'drizzle-orm';
-import { withAuth } from '$lib/server/api-handler';
-import { parseJsonBody } from '$lib/server/auth-utils';
-import { isPlainRecord } from '$lib/server/object-validation';
+import { withAuth } from '#lib/server/api-handler.ts';
+import { parseJsonBody } from '#lib/server/auth-utils.ts';
+import { isPlainRecord } from '#lib/server/object-validation.ts';
 
 export const GET = withAuth(async ({ user }) => {
 	const pref = await db.query.userPreference.findFirst({

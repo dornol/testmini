@@ -1,6 +1,6 @@
-import { parseReportCalendarDate } from '$lib/report-calendar';
-import { cacheGet, cacheSet } from '$lib/server/cache';
-import { db } from '$lib/server/db';
+import { parseReportCalendarDate } from '#lib/report-calendar.ts';
+import { cacheGet, cacheSet } from '#lib/server/cache.ts';
+import { db } from '#lib/server/db/index.ts';
 import {
 	testRun,
 	testExecution,
@@ -10,7 +10,7 @@ import {
 	testCaseGroup,
 	issueLink,
 	user
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema.ts';
 import { eq, and, sql, desc, count, countDistinct, isNotNull, gte, lte, max } from 'drizzle-orm';
 
 export interface ReportDateRange {

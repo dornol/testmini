@@ -1,15 +1,15 @@
 import { json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { moduleTestCase, module, testCase } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { moduleTestCase, module, testCase } from '#lib/server/db/schema.ts';
 import { eq, and, inArray, sql } from 'drizzle-orm';
-import { withProjectRole } from '$lib/server/api-handler';
-import { parseJsonBody } from '$lib/server/auth-utils';
-import { badRequest, notFound } from '$lib/server/errors';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { parseJsonBody } from '#lib/server/auth-utils.ts';
+import { badRequest, notFound } from '#lib/server/errors.ts';
 import {
 	validatePositiveInteger,
 	validatePositiveIntegerList,
 	validateRequestBody
-} from '$lib/server/id-list-validation';
+} from '#lib/server/id-list-validation.ts';
 
 export const POST = withProjectRole(
 	['PROJECT_ADMIN', 'QA', 'DEV'],

@@ -1,5 +1,5 @@
 import { json, error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	testCase,
 	testCaseVersion,
@@ -7,13 +7,13 @@ import {
 	tag,
 	testCaseTag,
 	priorityConfig
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema.ts';
 import { eq, and, sql } from 'drizzle-orm';
-import { withProjectRole } from '$lib/server/api-handler';
-import { parseCSV } from '$lib/server/csv-utils';
-import { assertMultipartContentLength } from '$lib/server/multipart-limits';
-import { isPlainRecord } from '$lib/server/object-validation';
-import { cacheDeleteProjectAnalytics } from '$lib/server/cache';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { parseCSV } from '#lib/server/csv-utils.ts';
+import { assertMultipartContentLength } from '#lib/server/multipart-limits.ts';
+import { isPlainRecord } from '#lib/server/object-validation.ts';
+import { cacheDeleteProjectAnalytics } from '#lib/server/cache.ts';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 const MAX_TITLE_LENGTH = 200;

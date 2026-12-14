@@ -1,16 +1,16 @@
 <script lang="ts">
-	import { isInteractiveTarget } from '$lib/utils';
-	import PageHeader from '$lib/components/patterns/PageHeader.svelte';
-	import EmptyState from '$lib/components/patterns/EmptyState.svelte';
+	import { isInteractiveTarget } from '#lib/utils.ts';
+	import PageHeader from '#lib/components/patterns/PageHeader.svelte';
+	import EmptyState from '#lib/components/patterns/EmptyState.svelte';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
-	import * as Table from '$lib/components/ui/table/index.js';
-	import TestSuiteFormDialog from '$lib/components/TestSuiteFormDialog.svelte';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
-	import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import * as m from '$lib/paraglide/messages.js';
-	import { apiDelete } from '$lib/api-client';
+	import * as Table from '#lib/components/ui/table/index.js';
+	import TestSuiteFormDialog from '#lib/components/TestSuiteFormDialog.svelte';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as m from '#lib/paraglide/messages.js';
+	import { apiDelete } from '#lib/api-client.ts';
 
 	let { data } = $props();
 

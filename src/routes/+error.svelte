@@ -10,8 +10,8 @@
 			retrying = false;
 		}
 	}
-	import { Button } from '$lib/components/ui/button/index.js';
-	import * as m from '$lib/paraglide/messages.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as m from '#lib/paraglide/messages.js';
 
 	// The server's messages are English and technical ("Release not found"), so common
 	// statuses get a message in the user's language. Other statuses keep the server text.

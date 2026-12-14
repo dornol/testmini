@@ -34,10 +34,10 @@ const clientJsTotal = files.reduce((total, file) => total + file.bytes, 0);
 const clientDir = path.join(root, '.svelte-kit/output/client');
 const manifest = JSON.parse(await readFile(path.join(clientDir, '.vite/manifest.json'), 'utf8'));
 const appSource = await readFile(
-	path.join(root, '.svelte-kit/generated/client-optimized/app.js'),
+	path.join(root, '.svelte-kit/generated/build/client-optimized/app.js'),
 	'utf8'
 );
-const nodeKey = (n) => `.svelte-kit/generated/client-optimized/nodes/${n}.js`;
+const nodeKey = (n) => `.svelte-kit/generated/build/client-optimized/nodes/${n}.js`;
 const gzipSizes = new Map();
 async function gzipBytes(key) {
 	if (!gzipSizes.has(key)) {

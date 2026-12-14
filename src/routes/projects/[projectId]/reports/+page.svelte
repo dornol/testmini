@@ -1,6 +1,6 @@
 <script lang="ts">
-	import PageHeader from '$lib/components/patterns/PageHeader.svelte';
-	import * as m from '$lib/paraglide/messages.js';
+	import PageHeader from '#lib/components/patterns/PageHeader.svelte';
+	import * as m from '#lib/paraglide/messages.js';
 	import ReportScheduleDialog from './ReportScheduleDialog.svelte';
 	import ReportShareDialog from './ReportShareDialog.svelte';
 	import ReportFilters from './ReportFilters.svelte';

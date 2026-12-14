@@ -1,9 +1,9 @@
 import type { PageServerLoad } from './$types';
-import { db, col } from '$lib/server/db';
-import { project } from '$lib/server/db/schema';
+import { db, col } from '#lib/server/db/index.ts';
+import { project } from '#lib/server/db/schema.ts';
 import { eq, sql } from 'drizzle-orm';
-import { loadTeamMembers } from '$lib/server/queries';
-import { isGlobalAdmin, parseId, requireAuth } from '$lib/server/auth-utils';
+import { loadTeamMembers } from '#lib/server/queries.ts';
+import { isGlobalAdmin, parseId, requireAuth } from '#lib/server/auth-utils.ts';
 
 export const load: PageServerLoad = async ({ params, locals, parent }) => {
 	await parent();

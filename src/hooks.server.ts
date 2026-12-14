@@ -1,22 +1,21 @@
-import { sequence } from '@sveltejs/kit/hooks';
-import { building } from '$app/environment';
 import { redirect } from '@sveltejs/kit';
-import { auth } from '$lib/server/auth';
+import { sequence, type Handle, type HandleServerError } from '@sveltejs/kit/hooks';
+import { building } from '$app/env';
+import { auth } from '#lib/server/auth.ts';
 import { svelteKitHandler } from 'better-auth/svelte-kit';
-import type { Handle, HandleServerError } from '@sveltejs/kit';
-import { getTextDirection } from '$lib/paraglide/runtime';
-import { paraglideMiddleware } from '$lib/paraglide/server';
-import { checkRateLimit, rateLimitMultiplier } from '$lib/server/rate-limit';
-import { logger } from '$lib/server/logger';
-import { runMigrations } from '$lib/server/db/migrate';
-import { seedAdminUser } from '$lib/server/db/seed';
-import { initReportScheduler } from '$lib/server/report-scheduler';
-import { cacheStats } from '$lib/server/cache';
-import { db } from '$lib/server/db';
-import { redis } from '$lib/server/redis';
-import { user as userTable } from '$lib/server/db/auth.schema';
+import { getTextDirection } from '#lib/paraglide/runtime.js';
+import { paraglideMiddleware } from '#lib/paraglide/server.js';
+import { checkRateLimit, rateLimitMultiplier } from '#lib/server/rate-limit.ts';
+import { logger } from '#lib/server/logger.ts';
+import { runMigrations } from '#lib/server/db/migrate.ts';
+import { seedAdminUser } from '#lib/server/db/seed.ts';
+import { initReportScheduler } from '#lib/server/report-scheduler.ts';
+import { cacheStats } from '#lib/server/cache.ts';
+import { db } from '#lib/server/db/index.ts';
+import { redis } from '#lib/server/redis.ts';
+import { user as userTable } from '#lib/server/db/auth.schema.ts';
 import { eq } from 'drizzle-orm';
-import { redactSecrets } from '$lib/server/secret-redaction';
+import { redactSecrets } from '#lib/server/secret-redaction.ts';
 
 async function startupWithRetry(maxRetries = 5, baseDelayMs = 2000): Promise<void> {
 	for (let attempt = 1; attempt <= maxRetries; attempt++) {
@@ -68,9 +67,10 @@ if (!building) {
 }
 
 const handleParaglide: Handle = ({ event, resolve }) =>
-	paraglideMiddleware(event.request, ({ request, locale }) => {
-		event.request = request;
-
+	paraglideMiddleware(event.request, ({ locale }) => {
+		// The middleware hands back a request with the locale stripped from the URL, but only a URL
+		// strategy changes anything and this app picks the language from a cookie, so the original
+		// request is the same one. SvelteKit 3 no longer lets a hook replace event.request.
 		return resolve(event, {
 			transformPageChunk: ({ html }) =>
 				html
@@ -386,7 +386,12 @@ function serializeErrorForLog(error: unknown): unknown {
 	return redactErrorValue(error);
 }
 
-export const handleError: HandleServerError = ({ error, event, status, message }) => {
+export const handleError: HandleServerError = ({ kind, error, event }) => {
+	// SvelteKit 3 passes every error here. One raised with error(...) already is the safe body the
+	// user gets, and a framework error (404, 405, 413) is a plain status and message. Neither is a
+	// fault in the app, so they pass through unchanged and unlogged, as they did before.
+	if (kind === 'app' || kind === 'framework') return error;
+
 	const requestId = event.locals?.requestId;
 
 	logger.error(
@@ -394,10 +399,10 @@ export const handleError: HandleServerError = ({ error, event, status, message }
 			requestId,
 			method: event.request.method.toUpperCase(),
 			path: new URL(event.request.url).pathname,
-			status,
+			status: 500,
 			err: serializeErrorForLog(error)
 		},
-		message ?? 'Unexpected server error'
+		'Unexpected server error'
 	);
 
 	// Return a safe error object that SvelteKit can serialise to the client.

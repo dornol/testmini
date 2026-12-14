@@ -1,19 +1,18 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import { enhance } from '$app/forms';
+	import { enhance, type SubmitFunction } from '$app/forms';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import { toast } from 'svelte-sonner';
 	import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
-	import { apiPost } from '$lib/api-client';
-	import * as Card from '$lib/components/ui/card/index.js';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Label } from '$lib/components/ui/label/index.js';
-	import FormErrorSummary from '$lib/components/patterns/FormErrorSummary.svelte';
-	import * as m from '$lib/paraglide/messages.js';
+	import { apiPost } from '#lib/api-client.ts';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import FormErrorSummary from '#lib/components/patterns/FormErrorSummary.svelte';
+	import * as m from '#lib/paraglide/messages.js';
 
 	type Provider = {
 		name: string;
@@ -86,9 +85,15 @@
 		if (text === 'Missing required fields')
 			return { field: null, message: m.oidc_required_fields() };
 		if (text === 'Provider not found') return { field: null, message: m.oidc_provider_not_found() };
+
 		const match = /^(\w+): (.*)$/.exec(text);
+
 		if (match && URL_FIELDS.includes(match[1]))
-			return { field: match[1], message: m.oidc_url_invalid({ detail: match[2] }) };
+			return {
+				field: match[1],
+				message: m.oidc_url_invalid({ detail: match[2] })
+			};
+
 		return { field: null, message: m.error_operation_failed() };
 	}
 

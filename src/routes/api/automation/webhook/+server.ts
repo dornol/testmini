@@ -5,12 +5,12 @@ import {
 	badRequest,
 	payloadTooLarge,
 	MAX_WEBHOOK_BODY_SIZE
-} from '$lib/server/errors';
-import { authenticateApiKey } from '$lib/server/api-key-auth';
-import { childLogger } from '$lib/server/logger';
-import { parseJsonObjectBody } from '$lib/server/auth-utils';
-import { parseContentLengthHeader } from '$lib/server/request-size';
-import { redactSecrets } from '$lib/server/secret-redaction';
+} from '#lib/server/errors.ts';
+import { authenticateApiKey } from '#lib/server/api-key-auth.ts';
+import { childLogger } from '#lib/server/logger.ts';
+import { parseJsonObjectBody } from '#lib/server/auth-utils.ts';
+import { parseContentLengthHeader } from '#lib/server/request-size.ts';
+import { redactSecrets } from '#lib/server/secret-redaction.ts';
 
 const log = childLogger('webhook');
 const MAX_EVENT_NAME_LENGTH = 100;

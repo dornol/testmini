@@ -1,10 +1,10 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { db } from '$lib/server/db';
-import { testCase, testCaseVersion, testSuite, testSuiteItem } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { testCase, testCaseVersion, testSuite, testSuiteItem } from '#lib/server/db/schema.ts';
 import { ok, err, requireProjectCreator, mcpPositiveIdSchema, mcpIdListSchema } from '../helpers';
 import { eq, and, inArray, sql } from 'drizzle-orm';
-import { createTestSuiteSchema, updateTestSuiteSchema } from '$lib/schemas/test-suite.schema';
+import { createTestSuiteSchema, updateTestSuiteSchema } from '#lib/schemas/test-suite.schema.ts';
 
 function firstValidationError(error: { issues: Array<{ message: string }> }): string {
 	return error.issues[0]?.message ?? 'Invalid test suite';

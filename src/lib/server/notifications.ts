@@ -1,6 +1,6 @@
-import { db } from '$lib/server/db';
-import { notification, userPreference } from '$lib/server/db/schema';
-import { user as userTable } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { notification, userPreference } from '#lib/server/db/schema.ts';
+import { user as userTable } from '#lib/server/db/schema.ts';
 import { eq } from 'drizzle-orm';
 import { childLogger } from './logger';
 import { sendProjectWebhooks } from './webhooks';

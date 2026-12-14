@@ -1,8 +1,8 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import { sql } from 'drizzle-orm';
-import { redis } from '$lib/server/redis';
+import { redis } from '#lib/server/redis.ts';
 
 export const GET: RequestHandler = async () => {
 	const components: Record<string, { status: string; message?: string }> = {};

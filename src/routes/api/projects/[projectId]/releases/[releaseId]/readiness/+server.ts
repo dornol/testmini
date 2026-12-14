@@ -1,10 +1,10 @@
 import { json } from '@sveltejs/kit';
-import { db, col } from '$lib/server/db';
-import { release, testRun } from '$lib/server/db/schema';
+import { db, col } from '#lib/server/db/index.ts';
+import { release, testRun } from '#lib/server/db/schema.ts';
 import { eq, and, sql } from 'drizzle-orm';
-import { withProjectAccess } from '$lib/server/api-handler';
-import { notFound } from '$lib/server/errors';
-import { parseId } from '$lib/server/auth-utils';
+import { withProjectAccess } from '#lib/server/api-handler.ts';
+import { notFound } from '#lib/server/errors.ts';
+import { parseId } from '#lib/server/auth-utils.ts';
 
 export const GET = withProjectAccess(async ({ params, projectId }) => {
 	const releaseId = parseId(params.releaseId, 'release ID');

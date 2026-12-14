@@ -1,8 +1,10 @@
 import { describe, it, expect, vi, beforeAll } from 'vitest';
 
-vi.mock('$env/dynamic/private', () => ({
-	env: { BETTER_AUTH_SECRET: 'test-secret-key-for-unit-tests-32chars!' }
-}));
+vi.mock('$app/env/private', async () =>
+	(await import('#lib/server/test-helpers/env-mock.ts')).envModule({
+		BETTER_AUTH_SECRET: 'test-secret-key-for-unit-tests-32chars!'
+	})
+);
 
 let encrypt: typeof import('./crypto').encrypt;
 let decrypt: typeof import('./crypto').decrypt;

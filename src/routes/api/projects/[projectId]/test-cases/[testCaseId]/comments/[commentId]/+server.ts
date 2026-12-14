@@ -1,15 +1,15 @@
 import { json, error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { testCase, testCaseComment } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { testCase, testCaseComment } from '#lib/server/db/schema.ts';
 import { eq, and, sql } from 'drizzle-orm';
-import { isGlobalAdmin, parseJsonBody, parseId } from '$lib/server/auth-utils';
-import { withProjectAccess } from '$lib/server/api-handler';
+import { isGlobalAdmin, parseJsonBody, parseId } from '#lib/server/auth-utils.ts';
+import { withProjectAccess } from '#lib/server/api-handler.ts';
 import {
 	COMMENT_UPDATE_FIELDS,
 	validateCommentContent,
 	validateCommentRequestBody
-} from '$lib/server/crud-helpers';
-import { getMemberRole } from '$lib/server/queries';
+} from '#lib/server/crud-helpers.ts';
+import { getMemberRole } from '#lib/server/queries.ts';
 
 async function resolveComment(testCaseId: number, projectId: number, commentId: number) {
 	const tc = await db.query.testCase.findFirst({

@@ -1,11 +1,11 @@
 import { json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { issueLink, issueTrackerConfig, testCase } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { issueLink, issueTrackerConfig, testCase } from '#lib/server/db/schema.ts';
 import { and, eq, ne } from 'drizzle-orm';
-import { withProjectRole } from '$lib/server/api-handler';
-import { badRequest, notFound } from '$lib/server/errors';
-import { fetchIssueStatus } from '$lib/server/issue-tracker';
-import { parseCanonicalPositiveInteger } from '$lib/server/search-param-validation';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { badRequest, notFound } from '#lib/server/errors.ts';
+import { fetchIssueStatus } from '#lib/server/issue-tracker.ts';
+import { parseCanonicalPositiveInteger } from '#lib/server/search-param-validation.ts';
 
 function parsePositiveInteger(value: string | null, label: string): number | undefined | Response {
 	if (value === null || value === '') return undefined;

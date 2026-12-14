@@ -1,6 +1,6 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { db, findTestCaseWithLatestVersion } from '$lib/server/db';
+import { db, findTestCaseWithLatestVersion } from '#lib/server/db/index.ts';
 import {
 	testCase,
 	testCaseVersion,
@@ -9,7 +9,7 @@ import {
 	testCaseAssignee,
 	testCaseGroup,
 	projectMember
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema.ts';
 import {
 	ok,
 	err,
@@ -22,7 +22,7 @@ import { eq, and, sql, desc, inArray } from 'drizzle-orm';
 import {
 	validateTestCaseCreatePayload,
 	validateTestCaseVersionFields
-} from '$lib/server/test-case-update-validation';
+} from '#lib/server/test-case-update-validation.ts';
 
 const DEFAULT_LIST_LIMIT = 50;
 const DEFAULT_SEARCH_LIMIT = 20;
@@ -686,7 +686,7 @@ export function registerTestCaseTools(server: McpServer, projectId: number) {
 
 			// Link to requirement (outside transaction since it's optional)
 			if (requirementId && created.length > 0) {
-				const { requirementTestCase } = await import('$lib/server/db/schema');
+				const { requirementTestCase } = await import('#lib/server/db/schema.ts');
 				await db
 					.insert(requirementTestCase)
 					.values(created.map((tc) => ({ requirementId, testCaseId: tc.id })))

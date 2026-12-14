@@ -1,10 +1,10 @@
 import { error, json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { customField } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { customField } from '#lib/server/db/schema.ts';
 import { eq, asc } from 'drizzle-orm';
-import { withProjectAccess, withProjectRole } from '$lib/server/api-handler';
-import { parseJsonBody } from '$lib/server/auth-utils';
-import { validateCreateCustomFieldInput } from '$lib/server/custom-field-validation';
+import { withProjectAccess, withProjectRole } from '#lib/server/api-handler.ts';
+import { parseJsonBody } from '#lib/server/auth-utils.ts';
+import { validateCreateCustomFieldInput } from '#lib/server/custom-field-validation.ts';
 
 export const GET = withProjectAccess(async ({ projectId }) => {
 	const fields = await db

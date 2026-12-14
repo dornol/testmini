@@ -1,11 +1,11 @@
 import { error, json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { requirement, requirementTestCase } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { requirement, requirementTestCase } from '#lib/server/db/schema.ts';
 import { eq, sql, desc, inArray } from 'drizzle-orm';
-import { parseJsonBody } from '$lib/server/auth-utils';
-import { withProjectAccess, withProjectRole } from '$lib/server/api-handler';
-import { loadLatestTestCaseExecutionMap } from '$lib/server/queries';
-import { validateRequirementFields } from '$lib/server/requirement-validation';
+import { parseJsonBody } from '#lib/server/auth-utils.ts';
+import { withProjectAccess, withProjectRole } from '#lib/server/api-handler.ts';
+import { loadLatestTestCaseExecutionMap } from '#lib/server/queries.ts';
+import { validateRequirementFields } from '#lib/server/requirement-validation.ts';
 
 export const GET = withProjectAccess(async ({ projectId }) => {
 	// Get all requirements with test case count

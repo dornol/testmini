@@ -1,22 +1,21 @@
 <script lang="ts">
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import { enhance } from '$app/forms';
+	import { enhance, type SubmitFunction } from '$app/forms';
 	import { goto } from '$app/navigation';
 	import { tick } from 'svelte';
-	import * as Card from '$lib/components/ui/card';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
-	import * as Select from '$lib/components/ui/select';
-	import TestCasePicker from '$lib/components/patterns/TestCasePicker.svelte';
-	import FormErrorSummary from '$lib/components/patterns/FormErrorSummary.svelte';
-	import UnsavedChangesGuard from '$lib/components/UnsavedChangesGuard.svelte';
-	import { createTestRunSchema } from '$lib/schemas/test-run.schema';
-	import { createCrossEnvRunSchema } from '$lib/schemas/cross-env-run.schema';
-	import { workflowFormFeedback, feedbackFor, type FormFeedback } from '$lib/form-feedback';
-	import { apiFetch } from '$lib/api-client';
+	import * as Card from '#lib/components/ui/card/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import * as Select from '#lib/components/ui/select/index.ts';
+	import TestCasePicker from '#lib/components/patterns/TestCasePicker.svelte';
+	import FormErrorSummary from '#lib/components/patterns/FormErrorSummary.svelte';
+	import UnsavedChangesGuard from '#lib/components/UnsavedChangesGuard.svelte';
+	import { createTestRunSchema } from '#lib/schemas/test-run.schema.ts';
+	import { createCrossEnvRunSchema } from '#lib/schemas/cross-env-run.schema.ts';
+	import { workflowFormFeedback, feedbackFor, type FormFeedback } from '#lib/form-feedback.ts';
+	import { apiFetch } from '#lib/api-client.ts';
 	import { toast } from 'svelte-sonner';
-	import * as m from '$lib/paraglide/messages.js';
+	import * as m from '#lib/paraglide/messages.js';
 
 	let { data } = $props();
 	let selectedIds = $state<Set<number>>(new Set());
@@ -169,8 +168,10 @@
 	<a
 		href="/projects/{data.project.id}/test-runs"
 		class="text-sm text-muted-foreground hover:text-foreground"
-		>&larr; {m.common_back_to({ target: m.tr_title() })}</a
 	>
+		&larr; {m.common_back_to({ target: m.tr_title() })}
+	</a>
+
 	<Card.Root>
 		<Card.Header
 			><h2 class="text-2xl font-semibold tracking-tight">{m.tr_new_title()}</h2>
@@ -185,6 +186,7 @@
 				aria-busy={submitting}
 			>
 				<FormErrorSummary {errors} bind:ref={summary} fieldTarget={(path) => fields[path]} />
+
 				<fieldset disabled={submitting} class="min-w-0 space-y-4">
 					<div role="group" aria-label={m.common_environment()} class="flex flex-wrap gap-2">
 						<Button
@@ -297,8 +299,9 @@
 									variant="outline"
 									disabled={!selectedSuite || loadingSuite || submitting}
 									onclick={() => loadFromSuite(selectedSuite)}
-									>{loadingSuite ? m.common_loading() : m.tr_load_suite()}</Button
 								>
+									{loadingSuite ? m.common_loading() : m.tr_load_suite()}
+								</Button>
 							</div>
 							{#if suiteNotice}<p role="status" class="text-sm text-muted-foreground">
 									{suiteNotice}

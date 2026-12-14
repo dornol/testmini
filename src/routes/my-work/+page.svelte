@@ -2,20 +2,23 @@
 	import { navigating, page } from '$app/state';
 	import { tick, untrack } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
-	import PageHeader from '$lib/components/patterns/PageHeader.svelte';
-	import FilterToolbar from '$lib/components/patterns/FilterToolbar.svelte';
-	import EmptyState from '$lib/components/patterns/EmptyState.svelte';
-	import * as m from '$lib/paraglide/messages.js';
-	import { getLocale } from '$lib/paraglide/runtime';
-	import { Badge } from '$lib/components/ui/badge/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import type { WorkType } from '$lib/my-work';
+	import PageHeader from '#lib/components/patterns/PageHeader.svelte';
+	import FilterToolbar from '#lib/components/patterns/FilterToolbar.svelte';
+	import EmptyState from '#lib/components/patterns/EmptyState.svelte';
+	import * as m from '#lib/paraglide/messages.js';
+	import { getLocale } from '#lib/paraglide/runtime.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import type { WorkType } from '#lib/my-work.ts';
 
 	let { data } = $props();
 	let hydrated = $state(false);
 	let projectInput = $state<HTMLSelectElement>();
 	let focusAfterClear = false;
-	afterNavigate(() => {
+
+	afterNavigate(({ shallow, type }) => {
+		if (shallow && type === 'goto') return;
+
 		if (focusAfterClear) {
 			focusAfterClear = false;
 			void tick().then(() => projectInput?.focus());
@@ -73,7 +76,7 @@
 	}
 
 	function categoryHref(type: WorkType | null) {
-		const params = new URLSearchParams(page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		if (type) params.set('type', type);
 		else params.delete('type');
 		return `/my-work${params.size ? `?${params}` : ''}`;
@@ -101,8 +104,7 @@
 			{#each categories as category (category.type ?? 'ALL')}
 				<a
 					href={categoryHref(category.type)}
-					data-sveltekit-noscroll
-					data-sveltekit-keepfocus
+					data-sveltekit-reset="false"
 					class="rounded-xl border p-2.5 text-left transition-colors sm:p-3 hover:border-primary/40 hover:bg-accent {data
 						.filters.type === category.type
 						? 'border-primary bg-primary/5 ring-1 ring-primary'
@@ -112,6 +114,7 @@
 					<span class="block text-2xl font-semibold tabular-nums tracking-tight"
 						>{data.counts[category.type ?? 'ALL'] ?? 0}</span
 					>
+
 					<span
 						class="mt-1 block text-xs leading-snug {data.filters.type === category.type
 							? 'text-foreground'
@@ -126,8 +129,7 @@
 		<form
 			method="GET"
 			action="/my-work"
-			data-sveltekit-keepfocus
-			data-sveltekit-noscroll
+			data-sveltekit-reset="false"
 			onsubmit={(event) => {
 				if (loading) event.preventDefault();
 			}}
@@ -167,7 +169,7 @@
 			<Button
 				variant="ghost"
 				href="/my-work"
-				data-sveltekit-noscroll
+				data-sveltekit-reset={false}
 				onclick={(event) => {
 					if (
 						!event.metaKey &&

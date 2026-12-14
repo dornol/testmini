@@ -1,19 +1,18 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import { enhance } from '$app/forms';
+	import { enhance, type SubmitFunction } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
-	import * as Card from '$lib/components/ui/card/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Label } from '$lib/components/ui/label/index.js';
-	import { Checkbox } from '$lib/components/ui/checkbox/index.js';
-	import LinkedAccounts from '$lib/components/LinkedAccounts.svelte';
-	import * as m from '$lib/paraglide/messages.js';
-	import { setLocale } from '$lib/paraglide/runtime';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
+	import LinkedAccounts from '#lib/components/LinkedAccounts.svelte';
+	import * as m from '#lib/paraglide/messages.js';
+	import { setLocale } from '#lib/paraglide/runtime.js';
 	import { setMode } from 'mode-watcher';
-	import { apiPut } from '$lib/api-client';
+	import { apiPut } from '#lib/api-client.ts';
 
 	const NOTIFICATION_TYPES = [
 		'TEST_RUN_COMPLETED',
@@ -46,7 +45,6 @@
 	let prefTheme = $derived(data.preferences.theme ?? 'system');
 	let notifEnabled = $derived(data.preferences.notificationSettings?.enableInApp !== false);
 	let muted = $derived([...(data.preferences.notificationSettings?.mutedTypes ?? [])]);
-
 	const selectClass =
 		'h-10 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring';
 
@@ -308,9 +306,11 @@
 						(v) => (newPassword = v),
 						'newPassword-hint'
 					)}
+
 					<p id="newPassword-hint" class="-mt-2 text-xs text-muted-foreground">
 						{m.profile_password_hint()}
 					</p>
+
 					{@render passwordField(
 						'confirmPassword',
 						m.profile_confirm_password(),

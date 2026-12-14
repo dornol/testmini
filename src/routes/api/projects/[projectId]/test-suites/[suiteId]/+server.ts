@@ -1,11 +1,17 @@
 import { json, error } from '@sveltejs/kit';
-import { badRequest, validationError } from '$lib/server/errors';
-import { db } from '$lib/server/db';
-import { testSuite, testSuiteItem, testCase, testCaseVersion, user } from '$lib/server/db/schema';
+import { badRequest, validationError } from '#lib/server/errors.ts';
+import { db } from '#lib/server/db/index.ts';
+import {
+	testSuite,
+	testSuiteItem,
+	testCase,
+	testCaseVersion,
+	user
+} from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
-import { parseJsonObjectBody, parseId } from '$lib/server/auth-utils';
-import { withProjectAccess, withProjectRole } from '$lib/server/api-handler';
-import { updateTestSuiteSchema } from '$lib/schemas/test-suite.schema';
+import { parseJsonObjectBody, parseId } from '#lib/server/auth-utils.ts';
+import { withProjectAccess, withProjectRole } from '#lib/server/api-handler.ts';
+import { updateTestSuiteSchema } from '#lib/schemas/test-suite.schema.ts';
 
 export const GET = withProjectAccess(async ({ params, projectId }) => {
 	const suiteId = parseId(params.suiteId, 'suite ID');

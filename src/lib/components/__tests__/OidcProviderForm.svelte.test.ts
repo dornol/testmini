@@ -18,8 +18,8 @@ vi.mock('$app/forms', () => ({
 	}
 }));
 
-import { apiPost } from '$lib/api-client';
-import { overwriteGetLocale } from '$lib/paraglide/runtime.js';
+import { apiPost } from '#lib/api-client.ts';
+import { overwriteGetLocale } from '#lib/paraglide/runtime.js';
 import OidcProviderForm from '../OidcProviderForm.svelte';
 
 const provider = {

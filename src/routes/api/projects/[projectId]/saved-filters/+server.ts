@@ -1,10 +1,10 @@
 import { error, json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { savedFilter } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { savedFilter } from '#lib/server/db/schema.ts';
 import { and, eq, asc } from 'drizzle-orm';
-import { withProjectAccess } from '$lib/server/api-handler';
-import { badRequest, conflict } from '$lib/server/errors';
-import { parseJsonBody } from '$lib/server/auth-utils';
+import { withProjectAccess } from '#lib/server/api-handler.ts';
+import { badRequest, conflict } from '#lib/server/errors.ts';
+import { parseJsonBody } from '#lib/server/auth-utils.ts';
 
 const MAX_FILTER_NAME_LENGTH = 100;
 const MAX_FILTER_JSON_LENGTH = 20_000;

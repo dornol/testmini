@@ -40,7 +40,7 @@ vi.mock('$app/navigation', () => ({
 }));
 
 // Mock api-client
-vi.mock('$lib/api-client', () => ({
+vi.mock('#lib/api-client.ts', () => ({
 	apiFetch: vi.fn(),
 	apiPost: vi.fn(),
 	apiPatch: vi.fn(),

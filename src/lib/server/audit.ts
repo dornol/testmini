@@ -1,5 +1,5 @@
-import { db } from '$lib/server/db';
-import { auditLog } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { auditLog } from '#lib/server/db/schema.ts';
 import { childLogger } from './logger';
 import { redactSecrets } from './secret-redaction';
 

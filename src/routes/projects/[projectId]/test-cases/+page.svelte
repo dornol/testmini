@@ -1,15 +1,15 @@
 <script lang="ts">
-	import { executionStatusLabel } from '$lib/execution-status';
-	import TouchCheckbox from '$lib/components/TouchCheckbox.svelte';
+	import { executionStatusLabel } from '#lib/execution-status.ts';
+	import TouchCheckbox from '#lib/components/TouchCheckbox.svelte';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
-	import TagBadge from '$lib/components/TagBadge.svelte';
-	import * as m from '$lib/paraglide/messages.js';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import TagBadge from '#lib/components/TagBadge.svelte';
+	import * as m from '#lib/paraglide/messages.js';
 	import { toast } from 'svelte-sonner';
-	import { apiPut, apiPost, apiPatch, apiDelete } from '$lib/api-client';
+	import { apiPut, apiPost, apiPatch, apiDelete } from '#lib/api-client.ts';
 	import {
 		dragHandleZone,
 		dragHandle,
@@ -18,11 +18,11 @@
 	} from 'svelte-dnd-action';
 	import { flip } from 'svelte/animate';
 	import { untrack } from 'svelte';
-	import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
-	import * as Select from '$lib/components/ui/select/index.js';
-	import * as Popover from '$lib/components/ui/popover/index.js';
-	import VirtualList from '$lib/components/VirtualList.svelte';
-	import AddCircleButton from '$lib/components/AddCircleButton.svelte';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
+	import * as Select from '#lib/components/ui/select/index.js';
+	import * as Popover from '#lib/components/ui/popover/index.js';
+	import VirtualList from '#lib/components/VirtualList.svelte';
+	import AddCircleButton from '#lib/components/AddCircleButton.svelte';
 	import TestCaseOverlays from './TestCaseOverlays.svelte';
 	import TestCaseFilterBar from './TestCaseFilterBar.svelte';
 	import TestCaseBulkActionBar from './TestCaseBulkActionBar.svelte';
@@ -34,8 +34,8 @@
 	import TestCaseGroupHeaderContent from './TestCaseGroupHeaderContent.svelte';
 	import TestCaseUncategorizedHeaderContent from './TestCaseUncategorizedHeaderContent.svelte';
 	import TestCaseAvatarStack from './TestCaseAvatarStack.svelte';
-	import PriorityBadge from '$lib/components/PriorityBadge.svelte';
-	import { TAG_PALETTE } from '$lib/constants';
+	import PriorityBadge from '#lib/components/PriorityBadge.svelte';
+	import { TAG_PALETTE } from '#lib/constants.ts';
 
 	type ProjectPriority = { name: string; color: string };
 
@@ -202,7 +202,7 @@
 
 	function addRunColumn(runId: string) {
 		if (!runId) return;
-		const params = new URLSearchParams(page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		const current = data.selectedRunIds;
 		const id = Number(runId);
 		if (current.includes(id)) return;
@@ -213,7 +213,7 @@
 	}
 
 	function removeRunColumn(runId: number) {
-		const params = new URLSearchParams(page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		const newIds = data.selectedRunIds.filter((id) => id !== runId);
 		params.set('runIds', newIds.join(','));
 		params.set('page', '1');
@@ -221,14 +221,14 @@
 	}
 
 	function buildPageUrl(targetPage: number): string {
-		const params = new URLSearchParams(page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		params.set('page', String(targetPage));
 		if (data.pagination.limit !== 100) params.set('limit', String(data.pagination.limit));
 		return `${basePath}?${params.toString()}`;
 	}
 
 	function buildExportUrl(format: 'csv' | 'json'): string {
-		const params = new URLSearchParams(page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		params.delete('page');
 		params.delete('limit');
 		params.set('format', format);
@@ -1609,7 +1609,7 @@
 						onfinalize={(e) => handleGroupDndFinalize(e)}
 					>
 						{#each dndGroups as group (group.id)}
-							<div animate:flip={{ duration: flipDurationMs }}>
+							<div role="listitem" animate:flip={{ duration: flipDurationMs }}>
 								{#if !hasActiveFilters || group.items.length > 0}
 									<!-- Group separator row -->
 									<div
@@ -1680,6 +1680,7 @@
 										>
 											{#each group.items as tc (tc.id)}
 												<div
+													role="listitem"
 													animate:flip={{ duration: flipDurationMs }}
 													class="flex items-center gap-2 px-3 py-1.5 border-b hover:bg-muted/30 group/row text-xs"
 												>
@@ -1728,6 +1729,7 @@
 								>
 									{#each dndUncategorized as tc (tc.id)}
 										<div
+											role="listitem"
 											animate:flip={{ duration: flipDurationMs }}
 											class="flex items-center gap-2 px-3 py-1.5 border-b hover:bg-muted/30 group/row text-xs"
 										>

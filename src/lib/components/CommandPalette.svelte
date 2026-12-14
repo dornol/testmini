@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import { apiFetch } from '$lib/api-client';
-	import * as m from '$lib/paraglide/messages.js';
+	import { apiFetch } from '#lib/api-client.ts';
+	import * as m from '#lib/paraglide/messages.js';
 
 	type SearchResult = {
 		type: string;

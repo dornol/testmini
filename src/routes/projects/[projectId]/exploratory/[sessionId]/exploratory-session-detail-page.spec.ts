@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createMockDb } from '$lib/server/test-helpers/mock-db';
-import { createMockEvent } from '$lib/server/test-helpers/mock-event';
+import { createMockDb } from '#lib/server/test-helpers/mock-db.ts';
+import { createMockEvent } from '#lib/server/test-helpers/mock-event.ts';
 
 const mockDb = createMockDb();
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	exploratorySession: { id: 'id', projectId: 'project_id', createdBy: 'created_by' },
 	sessionNote: { id: 'id', sessionId: 'session_id', timestamp: 'timestamp' },
 	user: { id: 'id', name: 'name', email: 'email' }
@@ -15,7 +15,7 @@ vi.mock('drizzle-orm', () => ({
 	and: vi.fn((...args: unknown[]) => args),
 	asc: vi.fn((a: unknown) => a)
 }));
-vi.mock('$lib/server/auth-utils', () => ({
+vi.mock('#lib/server/auth-utils.ts', () => ({
 	requireAuth: vi.fn(),
 	requireProjectRole: vi.fn().mockResolvedValue({ role: 'QA' }),
 	parseId: vi.fn((raw: string) => Number(raw))
@@ -26,9 +26,13 @@ const { load } = await import('./+page.server');
 const PARAMS = { projectId: '1', sessionId: '5' };
 
 const sampleSession = {
-	id: 5, projectId: 1, title: 'Explore login',
-	charter: 'Test login flows', status: 'ACTIVE',
-	createdBy: 'user-1', startedAt: new Date()
+	id: 5,
+	projectId: 1,
+	title: 'Explore login',
+	charter: 'Test login flows',
+	status: 'ACTIVE',
+	createdBy: 'user-1',
+	startedAt: new Date()
 };
 
 function createLoadEvent(params = PARAMS) {
@@ -65,12 +69,12 @@ describe('exploratory/[sessionId] page server', () => {
 			chain[m] = vi.fn().mockReturnValue(chain);
 		}
 		chain.then = (resolve: (v: unknown) => void) =>
-			Promise.resolve([
-				{ id: 1, type: 'BUG', content: 'Found crash', timestamp: new Date() }
-			]).then(resolve);
+			Promise.resolve([{ id: 1, type: 'BUG', content: 'Found crash', timestamp: new Date() }]).then(
+				resolve
+			);
 		mockDb.select.mockReturnValue(chain as never);
 
-		const result = await load(createLoadEvent() as never) as Record<string, any>;
+		const result = (await load(createLoadEvent() as never)) as Record<string, any>;
 
 		expect(result.session.id).toBe(5);
 		expect(result.session.title).toBe('Explore login');
@@ -87,7 +91,7 @@ describe('exploratory/[sessionId] page server', () => {
 		chain.then = (resolve: (v: unknown) => void) => Promise.resolve([]).then(resolve);
 		mockDb.select.mockReturnValue(chain as never);
 
-		const result = await load(createLoadEvent() as never) as Record<string, any>;
+		const result = (await load(createLoadEvent() as never)) as Record<string, any>;
 
 		expect(result.notes).toEqual([]);
 	});

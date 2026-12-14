@@ -1,7 +1,7 @@
 import type { PageServerLoad } from './$types';
-import { requireAuth, requireProjectAccess, parseId } from '$lib/server/auth-utils';
-import { db } from '$lib/server/db';
-import { testCase, testCaseVersion } from '$lib/server/db/schema';
+import { requireAuth, requireProjectAccess, parseId } from '#lib/server/auth-utils.ts';
+import { db } from '#lib/server/db/index.ts';
+import { testCase, testCaseVersion } from '#lib/server/db/schema.ts';
 import { eq } from 'drizzle-orm';
 
 export const load: PageServerLoad = async ({ params, locals, parent }) => {

@@ -3,13 +3,13 @@ import {
 	createMockDb,
 	mockSelectResult,
 	mockUpdateReturning
-} from '$lib/server/test-helpers/mock-db';
-import { adminUser, testUser } from '$lib/server/test-helpers/fixtures';
+} from '#lib/server/test-helpers/mock-db.ts';
+import { adminUser, testUser } from '#lib/server/test-helpers/fixtures.ts';
 
 const mockDb = createMockDb();
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: vi.fn((c: unknown) => c) }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: vi.fn((c: unknown) => c) }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	project: {
 		id: 'id',
 		name: 'name',

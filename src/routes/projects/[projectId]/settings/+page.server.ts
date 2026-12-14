@@ -1,13 +1,13 @@
 import type { PageServerLoad, Actions } from './$types';
 import { error, fail, redirect } from '@sveltejs/kit';
 import { superValidate, message } from 'sveltekit-superforms';
-import { createProjectSchema, type CreateProjectInput } from '$lib/schemas/project.schema';
-import { childLogger } from '$lib/server/logger';
-import { zodAdapter } from '$lib/server/form-utils';
-import { db } from '$lib/server/db';
-import { project } from '$lib/server/db/schema';
+import { createProjectSchema, type CreateProjectInput } from '#lib/schemas/project.schema.ts';
+import { childLogger } from '#lib/server/logger.ts';
+import { zodAdapter } from '#lib/server/form-utils.ts';
+import { db } from '#lib/server/db/index.ts';
+import { project } from '#lib/server/db/schema.ts';
 import { eq } from 'drizzle-orm';
-import { requireAuth, requireProjectRole, parseId } from '$lib/server/auth-utils';
+import { requireAuth, requireProjectRole, parseId } from '#lib/server/auth-utils.ts';
 
 const log = childLogger('project-settings');
 const adapter = zodAdapter(createProjectSchema);

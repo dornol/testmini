@@ -1,8 +1,8 @@
 import type { PageServerLoad } from './$types';
-import { parseDateRange, loadReportData } from '$lib/server/report-data';
-import { parseId } from '$lib/server/auth-utils';
+import { parseDateRange, loadReportData } from '#lib/server/report-data.ts';
+import { parseId } from '#lib/server/auth-utils.ts';
 
-import { reportCalendarDate, parseReportCalendarDate } from '$lib/report-calendar';
+import { reportCalendarDate, parseReportCalendarDate } from '#lib/report-calendar.ts';
 
 export const load: PageServerLoad = async ({ params, parent, url }) => {
 	await parent();

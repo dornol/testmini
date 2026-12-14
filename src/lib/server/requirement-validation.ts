@@ -1,7 +1,7 @@
-import { badRequest } from '$lib/server/errors';
+import { badRequest } from '#lib/server/errors.ts';
 import { isPlainRecord } from './object-validation';
 
-import { REQUIREMENT_LIMITS } from '$lib/requirement-limits';
+import { REQUIREMENT_LIMITS } from '#lib/requirement-limits.ts';
 
 const REQUIREMENT_FIELDS = new Set(['title', 'externalId', 'description', 'source']);
 

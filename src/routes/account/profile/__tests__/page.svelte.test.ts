@@ -13,8 +13,8 @@ vi.mock('$app/forms', () => ({
 	}
 }));
 
-import { apiPut } from '$lib/api-client';
-import { overwriteGetLocale } from '$lib/paraglide/runtime.js';
+import { apiPut } from '#lib/api-client.ts';
+import { overwriteGetLocale } from '#lib/paraglide/runtime.js';
 import ProfilePage from '../+page.svelte';
 
 function view(over: Record<string, unknown> = {}) {

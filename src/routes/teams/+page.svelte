@@ -2,12 +2,12 @@
 	import { afterNavigate, goto } from '$app/navigation';
 	import { navigating } from '$app/state';
 	import { untrack } from 'svelte';
-	import * as m from '$lib/paraglide/messages.js';
-	import PageHeader from '$lib/components/patterns/PageHeader.svelte';
-	import FilterToolbar from '$lib/components/patterns/FilterToolbar.svelte';
-	import EmptyState from '$lib/components/patterns/EmptyState.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
+	import * as m from '#lib/paraglide/messages.js';
+	import PageHeader from '#lib/components/patterns/PageHeader.svelte';
+	import FilterToolbar from '#lib/components/patterns/FilterToolbar.svelte';
+	import EmptyState from '#lib/components/patterns/EmptyState.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
 
 	let { data } = $props();
 	let search = $state(untrack(() => data.search));
@@ -15,7 +15,9 @@
 	let restoreSearchFocus = false;
 	const loading = $derived(navigating.to?.url.pathname === '/teams');
 
-	afterNavigate(() => {
+	afterNavigate(({ shallow, type }) => {
+		if (shallow && type === 'goto') return;
+
 		search = data.search;
 		if (restoreSearchFocus) {
 			restoreSearchFocus = false;
@@ -31,7 +33,7 @@
 			return;
 		}
 		const suffix = query ? `?${new URLSearchParams({ search: query })}` : '';
-		void goto('/teams' + suffix, { keepFocus: true, noScroll: true });
+		void goto('/teams' + suffix, { reset: false });
 	}
 </script>
 
@@ -63,7 +65,7 @@
 				<Button
 					href="/teams"
 					variant="ghost"
-					data-sveltekit-noscroll
+					data-sveltekit-reset={false}
 					onclick={(event) => {
 						if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey)
 							restoreSearchFocus = true;

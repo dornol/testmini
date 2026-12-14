@@ -1,5 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	project,
 	projectMember,
@@ -15,7 +15,7 @@ import {
 	environmentConfig,
 	priorityConfig,
 	tag
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema.ts';
 import { eq, desc, count, asc } from 'drizzle-orm';
 
 const RESOURCE_LIST_LIMIT = 500;

@@ -1,6 +1,6 @@
-import { publish } from '$lib/server/redis';
-import { childLogger } from '$lib/server/logger';
-import type { RunEvent } from '$lib/types/events';
+import { publish } from '#lib/server/redis.ts';
+import { childLogger } from '#lib/server/logger.ts';
+import type { RunEvent } from '#lib/types/events.ts';
 
 const log = childLogger('run-events');
 

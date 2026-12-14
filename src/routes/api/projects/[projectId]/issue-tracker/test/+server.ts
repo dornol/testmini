@@ -1,10 +1,10 @@
 import { json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { issueTrackerConfig } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { issueTrackerConfig } from '#lib/server/db/schema.ts';
 import { eq } from 'drizzle-orm';
-import { withProjectRole } from '$lib/server/api-handler';
-import { notFound } from '$lib/server/errors';
-import { testConnection } from '$lib/server/issue-tracker';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { notFound } from '#lib/server/errors.ts';
+import { testConnection } from '#lib/server/issue-tracker.ts';
 
 export const POST = withProjectRole(['PROJECT_ADMIN'], async ({ projectId }) => {
 	const config = await db.query.issueTrackerConfig.findFirst({

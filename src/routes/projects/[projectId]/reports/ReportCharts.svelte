@@ -1,16 +1,16 @@
 <script lang="ts">
-	import TouchCheckbox from '$lib/components/TouchCheckbox.svelte';
-	import '$lib/components/reports/report-results.css';
-	import * as m from '$lib/paraglide/messages.js';
-	import * as Card from '$lib/components/ui/card/index.js';
-	import * as Table from '$lib/components/ui/table/index.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
-	import PriorityBadge from '$lib/components/PriorityBadge.svelte';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import ReportResultCharts from '$lib/components/reports/ReportResultCharts.svelte';
+	import TouchCheckbox from '#lib/components/TouchCheckbox.svelte';
+	import '#lib/components/reports/report-results.css';
+	import * as m from '#lib/paraglide/messages.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import * as Table from '#lib/components/ui/table/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import PriorityBadge from '#lib/components/PriorityBadge.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import ReportResultCharts from '#lib/components/reports/ReportResultCharts.svelte';
 	import { untrack } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
-	import { formatDuration } from '$lib/format-utils';
+	import { formatDuration } from '#lib/format-utils.ts';
 
 	let {
 		projectId,

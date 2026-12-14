@@ -30,7 +30,11 @@ function collectFiles(dir: string, ext: string): string[] {
 				if (entry.name !== 'server' && entry.name !== 'ui') {
 					files.push(...collectFiles(path, ext));
 				}
-			} else if (entry.name.endsWith(ext) && !entry.name.includes('.spec.') && !entry.name.includes('.test.')) {
+			} else if (
+				entry.name.endsWith(ext) &&
+				!entry.name.includes('.spec.') &&
+				!entry.name.includes('.test.')
+			) {
 				files.push(path);
 			}
 		}
@@ -49,7 +53,7 @@ const SERVER_ONLY_PACKAGES = [
 	'node-cron',
 	'postgres',
 	'drizzle-orm',
-	'better-auth',
+	'better-auth'
 ];
 
 describe('bundle safety', () => {
@@ -61,7 +65,7 @@ describe('bundle safety', () => {
 			'src/lib/components/KeyboardShortcuts.svelte',
 			'src/lib/components/NotificationBell.svelte',
 			'src/lib/components/ThemeToggle.svelte',
-			'src/lib/components/VirtualList.svelte',
+			'src/lib/components/VirtualList.svelte'
 		];
 
 		for (const file of criticalFiles) {
@@ -85,7 +89,7 @@ describe('bundle safety', () => {
 				const content = readFileSafe(file);
 				if (!content) return;
 
-				expect(content, `Found $lib/server import in ${file}`).not.toContain('$lib/server');
+				expect(content, `Found $lib/server import in ${file}`).not.toContain('#lib/server');
 				expect(content, `Found $lib/server import in ${file}`).not.toContain("'../server/");
 				expect(content, `Found $lib/server import in ${file}`).not.toContain('"../server/');
 			});
@@ -125,7 +129,13 @@ describe('bundle safety', () => {
 		});
 
 		it('analysis/testing tools should be devDependencies only', () => {
-			const devOnly = ['rollup-plugin-visualizer', '@lhci/cli', '@axe-core/playwright', 'vitest', '@playwright/test'];
+			const devOnly = [
+				'rollup-plugin-visualizer',
+				'@lhci/cli',
+				'@axe-core/playwright',
+				'vitest',
+				'@playwright/test'
+			];
 			for (const p of devOnly) {
 				expect(pkg.devDependencies[p], `${p} should be in devDependencies`).toBeDefined();
 				expect(pkg.dependencies?.[p], `${p} should NOT be in dependencies`).toBeUndefined();

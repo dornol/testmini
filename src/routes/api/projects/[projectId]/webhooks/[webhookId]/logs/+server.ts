@@ -1,10 +1,10 @@
 import { json, error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { projectWebhook, webhookDeliveryLog } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { projectWebhook, webhookDeliveryLog } from '#lib/server/db/schema.ts';
 import { eq, and, desc } from 'drizzle-orm';
-import { withProjectRole } from '$lib/server/api-handler';
-import { parseId } from '$lib/server/auth-utils';
-import { parsePositiveIntegerSearchParamStrict } from '$lib/server/search-param-validation';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { parseId } from '#lib/server/auth-utils.ts';
+import { parsePositiveIntegerSearchParamStrict } from '#lib/server/search-param-validation.ts';
 
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;

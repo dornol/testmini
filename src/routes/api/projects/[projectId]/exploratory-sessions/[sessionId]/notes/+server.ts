@@ -1,21 +1,21 @@
 import { json, error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { exploratorySession, sessionNote } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { exploratorySession, sessionNote } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
-import { withProjectRole } from '$lib/server/api-handler';
-import { badRequest, notFound } from '$lib/server/errors';
-import { parseId } from '$lib/server/auth-utils';
-import { deleteFile, saveFile } from '$lib/server/storage';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { badRequest, notFound } from '#lib/server/errors.ts';
+import { parseId } from '#lib/server/auth-utils.ts';
+import { deleteFile, saveFile } from '#lib/server/storage.ts';
 import { randomUUID } from 'node:crypto';
-import { assertMultipartContentLength } from '$lib/server/multipart-limits';
-import { parseCanonicalNonNegativeInteger } from '$lib/server/search-param-validation';
-import { parseOptionalTrimmedFormString } from '$lib/server/form-utils';
+import { assertMultipartContentLength } from '#lib/server/multipart-limits.ts';
+import { parseCanonicalNonNegativeInteger } from '#lib/server/search-param-validation.ts';
+import { parseOptionalTrimmedFormString } from '#lib/server/form-utils.ts';
 
 import {
 	MAX_NOTE_CONTENT_LENGTH,
 	MAX_SCREENSHOT_SIZE,
 	isSupportedScreenshot
-} from '$lib/exploratory-session-limits';
+} from '#lib/exploratory-session-limits.ts';
 
 const NOTE_TYPES = ['NOTE', 'BUG', 'QUESTION', 'IDEA'] as const;
 

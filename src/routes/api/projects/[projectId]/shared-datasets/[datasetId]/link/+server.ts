@@ -1,17 +1,22 @@
 import { error, json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { sharedDataSet, testCase, testCaseParameter, testCaseDataSet } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import {
+	sharedDataSet,
+	testCase,
+	testCaseParameter,
+	testCaseDataSet
+} from '#lib/server/db/schema.ts';
 import { eq, and, asc } from 'drizzle-orm';
-import { parseJsonBody, parseId } from '$lib/server/auth-utils';
-import { withProjectRole } from '$lib/server/api-handler';
-import { badRequest, notFound } from '$lib/server/errors';
+import { parseJsonBody, parseId } from '#lib/server/auth-utils.ts';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { badRequest, notFound } from '#lib/server/errors.ts';
 import {
 	SHARED_DATASET_LINK_FIELDS,
 	validateDataSetRows,
 	validateRequestFields,
 	validateRequestBody
-} from '$lib/server/shared-dataset-validation';
-import { parseCanonicalPositiveInteger } from '$lib/server/search-param-validation';
+} from '#lib/server/shared-dataset-validation.ts';
+import { parseCanonicalPositiveInteger } from '#lib/server/search-param-validation.ts';
 
 function parsePositiveInteger(value: unknown, label: string): number | Response {
 	if (typeof value === 'number') {

@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
-	import * as Card from '$lib/components/ui/card/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
 	import { toast } from 'svelte-sonner';
-	import { apiPost, apiPatch, apiDelete } from '$lib/api-client';
-	import * as m from '$lib/paraglide/messages.js';
+	import { apiPost, apiPatch, apiDelete } from '#lib/api-client.ts';
+	import * as m from '#lib/paraglide/messages.js';
 
 	interface Parameter {
 		id: number;

@@ -1,4 +1,4 @@
-import * as m from '$lib/paraglide/messages.js';
+import * as m from '#lib/paraglide/messages.js';
 
 /** Map Superforms paths to actual controls, including nested step fields. */
 export function testCaseFieldTarget(path: string): string | undefined {

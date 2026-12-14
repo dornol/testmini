@@ -1,10 +1,10 @@
 import { error, json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { testCaseTemplate, user } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { testCaseTemplate, user } from '#lib/server/db/schema.ts';
 import { eq } from 'drizzle-orm';
-import { parseJsonBody } from '$lib/server/auth-utils';
-import { withProjectAccess, withProjectRole } from '$lib/server/api-handler';
-import { validateCreateTemplateInput } from '$lib/server/template-validation';
+import { parseJsonBody } from '#lib/server/auth-utils.ts';
+import { withProjectAccess, withProjectRole } from '#lib/server/api-handler.ts';
+import { validateCreateTemplateInput } from '#lib/server/template-validation.ts';
 
 export const GET = withProjectAccess(async ({ projectId }) => {
 	const templates = await db

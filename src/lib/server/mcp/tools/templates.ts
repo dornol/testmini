@@ -1,13 +1,13 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { db } from '$lib/server/db';
-import { testCase, testCaseVersion, testCaseTemplate } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { testCase, testCaseVersion, testCaseTemplate } from '#lib/server/db/schema.ts';
 import { ok, err, requireProjectCreator, mcpPositiveIdSchema } from '../helpers';
 import { eq, and, sql } from 'drizzle-orm';
 import {
 	validateCreateTemplateInput,
 	validateUpdateTemplateInput
-} from '$lib/server/template-validation';
+} from '#lib/server/template-validation.ts';
 
 const MAX_TEST_CASE_TITLE_LENGTH = 200;
 const mcpTemplateStepSchema = z

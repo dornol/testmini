@@ -1,13 +1,13 @@
 import type { PageServerLoad, Actions } from './$types';
 import { fail } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { user } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { user } from '#lib/server/db/schema.ts';
 import { eq, ilike, or, and, count, desc } from 'drizzle-orm';
-import { requireAuth, isGlobalAdmin } from '$lib/server/auth-utils';
-import { logAudit } from '$lib/server/audit';
-import { parsePositiveIntegerSearchParam } from '$lib/server/search-param-validation';
-import { parseOptionalFormString } from '$lib/server/form-utils';
-import { assertContentLengthUnderLimit } from '$lib/server/request-size';
+import { requireAuth, isGlobalAdmin } from '#lib/server/auth-utils.ts';
+import { logAudit } from '#lib/server/audit.ts';
+import { parsePositiveIntegerSearchParam } from '#lib/server/search-param-validation.ts';
+import { parseOptionalFormString } from '#lib/server/form-utils.ts';
+import { assertContentLengthUnderLimit } from '#lib/server/request-size.ts';
 
 const MAX_USER_ID_LENGTH = 255;
 const MAX_BAN_REASON_LENGTH = 500;

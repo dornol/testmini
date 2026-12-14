@@ -1,4 +1,4 @@
-import { badRequest } from '$lib/server/errors';
+import { badRequest } from '#lib/server/errors.ts';
 import { isPlainRecord } from './object-validation';
 
 const MAX_BULK_TEST_CASES = 200;

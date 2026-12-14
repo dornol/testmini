@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
-	import { apiFetch } from '$lib/api-client';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import PageHeader from '$lib/components/patterns/PageHeader.svelte';
-	import * as m from '$lib/paraglide/messages.js';
-	import { getLocale } from '$lib/paraglide/runtime';
+	import { apiFetch } from '#lib/api-client.ts';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import PageHeader from '#lib/components/patterns/PageHeader.svelte';
+	import * as m from '#lib/paraglide/messages.js';
+	import { getLocale } from '#lib/paraglide/runtime.js';
 
 	let { data } = $props();
 	type Webhook = Omit<(typeof data.webhooks)[number], 'createdAt'>;

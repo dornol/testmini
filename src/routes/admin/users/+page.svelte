@@ -1,18 +1,17 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import * as m from '$lib/paraglide/messages.js';
-	import { enhance } from '$app/forms';
+	import * as m from '#lib/paraglide/messages.js';
+	import { enhance, type SubmitFunction } from '$app/forms';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import { toast } from 'svelte-sonner';
-	import * as Card from '$lib/components/ui/card/index.js';
-	import * as Table from '$lib/components/ui/table/index.js';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Label } from '$lib/components/ui/label/index.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import * as Table from '#lib/components/ui/table/index.js';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
 
 	let { data } = $props();
 
@@ -265,10 +264,12 @@
 			bind:value={searchInput}
 			aria-label={m.admin_search_placeholder()}
 		/>
+
 		<div class="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 sm:flex sm:flex-wrap">
 			<Button type="submit" variant="outline" class="min-h-10 w-full sm:w-auto"
 				>{m.common_search()}</Button
 			>
+
 			<Button
 				type="button"
 				variant={data.pendingOnly ? 'default' : 'outline'}
@@ -418,6 +419,7 @@
 				<AlertDialog.Cancel class="min-h-10 w-full sm:w-auto" disabled={pending}
 					>{m.common_cancel()}</AlertDialog.Cancel
 				>
+
 				<form class="w-full sm:w-auto" method="POST" action={flow.action} use:enhance={submit}>
 					<input type="hidden" name="userId" value={change.user.id} />
 					{#if flow.role}<input type="hidden" name="role" value={flow.role} />{/if}

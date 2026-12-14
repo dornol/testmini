@@ -5,13 +5,13 @@ import {
 	mockInsertReturning,
 	mockSelectResult,
 	mockUpdateReturning
-} from '$lib/server/test-helpers/mock-db';
-import { sampleProject } from '$lib/server/test-helpers/fixtures';
+} from '#lib/server/test-helpers/mock-db.ts';
+import { sampleProject } from '#lib/server/test-helpers/fixtures.ts';
 
 const mockDb = createMockDb();
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	project: { id: 'id', createdBy: 'created_by' },
 	module: {
 		id: 'id',
@@ -41,7 +41,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 
 const { registerModuleTools } = await import('./modules');
-const { testCase } = await import('$lib/server/db/schema');
+const { testCase } = await import('#lib/server/db/schema.ts');
 
 const PROJECT_ID = 1;
 

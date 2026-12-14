@@ -7,12 +7,14 @@ vi.mock('ioredis', () => {
 	}
 	return { default: RedisMock };
 });
-vi.mock('$env/dynamic/private', () => ({ env: {} }));
-vi.mock('$lib/server/logger', () => ({
+vi.mock('$app/env/private', async () =>
+	(await import('#lib/server/test-helpers/env-mock.ts')).envModule({})
+);
+vi.mock('#lib/server/logger.ts', () => ({
 	childLogger: () => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() })
 }));
 
-const { publish, createSubscriber, redis } = await import('$lib/server/redis');
+const { publish, createSubscriber, redis } = await import('#lib/server/redis.ts');
 
 describe('redis.ts (in-memory fallback)', () => {
 	it('should have redis set to null when REDIS_URL is not set', () => {

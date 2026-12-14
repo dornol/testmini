@@ -1,16 +1,15 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import * as m from '$lib/paraglide/messages.js';
-	import { enhance } from '$app/forms';
+	import * as m from '#lib/paraglide/messages.js';
+	import { enhance, type SubmitFunction } from '$app/forms';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
-	import * as Card from '$lib/components/ui/card/index.js';
-	import * as Table from '$lib/components/ui/table/index.js';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import * as Table from '#lib/components/ui/table/index.js';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
 
 	let { data } = $props();
 
@@ -151,9 +150,9 @@
 					<a
 						href="/projects/{proj.id}"
 						class="block text-sm leading-snug font-semibold text-primary [overflow-wrap:anywhere] hover:underline"
+						>{proj.name}</a
 					>
-						{proj.name}
-					</a>
+
 					<div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
 						<span>{m.admin_projects_id()} {proj.id}</span>
 						<span>{m.dashboard_members()}: {proj.memberCount}</span>
@@ -276,6 +275,7 @@
 				<AlertDialog.Cancel class="min-h-10 w-full sm:w-auto" disabled={pending}
 					>{m.common_cancel()}</AlertDialog.Cancel
 				>
+
 				<form class="w-full sm:w-auto" method="POST" action="?/toggleActive" use:enhance={submit}>
 					<input type="hidden" name="projectId" value={target.id} />
 					<input type="hidden" name="active" value={target.active ? 'false' : 'true'} />

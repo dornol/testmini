@@ -1,10 +1,10 @@
 import { json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { sharedDataSet } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { sharedDataSet } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
-import { parseJsonBody, parseId } from '$lib/server/auth-utils';
-import { withProjectRole } from '$lib/server/api-handler';
-import { badRequest, notFound } from '$lib/server/errors';
+import { parseJsonBody, parseId } from '#lib/server/auth-utils.ts';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { badRequest, notFound } from '#lib/server/errors.ts';
 import {
 	SHARED_DATASET_FIELDS,
 	validateDataSetName,
@@ -12,7 +12,7 @@ import {
 	validateDataSetRows,
 	validateRequestFields,
 	validateRequestBody
-} from '$lib/server/shared-dataset-validation';
+} from '#lib/server/shared-dataset-validation.ts';
 
 export const PATCH = withProjectRole(
 	['PROJECT_ADMIN', 'QA', 'DEV'],

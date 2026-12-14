@@ -1,7 +1,7 @@
 import { page } from 'vitest/browser';
 import { describe, expect, it, beforeEach } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import { overwriteGetLocale } from '$lib/paraglide/runtime.js';
+import { overwriteGetLocale } from '#lib/paraglide/runtime.js';
 import GherkinEditor from './GherkinEditor.svelte';
 
 beforeEach(() => {

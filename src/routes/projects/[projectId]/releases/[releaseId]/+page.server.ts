@@ -1,9 +1,9 @@
 import type { PageServerLoad } from './$types';
 import { error } from '@sveltejs/kit';
-import { db, col } from '$lib/server/db';
-import { release, testPlan, testRun, user } from '$lib/server/db/schema';
+import { db, col } from '#lib/server/db/index.ts';
+import { release, testPlan, testRun, user } from '#lib/server/db/schema.ts';
 import { eq, and, sql } from 'drizzle-orm';
-import { parseId } from '$lib/server/auth-utils';
+import { parseId } from '#lib/server/auth-utils.ts';
 
 export const load: PageServerLoad = async ({ params, parent }) => {
 	await parent();
@@ -17,28 +17,55 @@ export const load: PageServerLoad = async ({ params, parent }) => {
 
 	const [[creator], plans, runs, availablePlans, availableRuns] = await Promise.all([
 		db.select({ name: user.name }).from(user).where(eq(user.id, rel.createdBy)),
-		db.select({
-			id: testPlan.id,
-			name: testPlan.name,
-			status: testPlan.status,
-			milestone: testPlan.milestone
-		}).from(testPlan).where(eq(testPlan.releaseId, releaseId)),
-		db.select({
-			id: testRun.id,
-			name: testRun.name,
-			status: testRun.status,
-			environment: testRun.environment,
-			createdAt: testRun.createdAt,
-			total: sql<number>`(select count(*)::int from test_execution where test_run_id = ${col(testRun.id)})`.as('total'),
-			pass: sql<number>`(select count(*)::int from test_execution where test_run_id = ${col(testRun.id)} and status = 'PASS')`.as('pass'),
-			fail: sql<number>`(select count(*)::int from test_execution where test_run_id = ${col(testRun.id)} and status = 'FAIL')`.as('fail'),
-			blocked: sql<number>`(select count(*)::int from test_execution where test_run_id = ${col(testRun.id)} and status = 'BLOCKED')`.as('blocked'),
-			pending: sql<number>`(select count(*)::int from test_execution where test_run_id = ${col(testRun.id)} and status = 'PENDING')`.as('pending')
-		}).from(testRun).where(eq(testRun.releaseId, releaseId)).orderBy(testRun.createdAt),
-		db.select({ id: testPlan.id, name: testPlan.name, status: testPlan.status })
+		db
+			.select({
+				id: testPlan.id,
+				name: testPlan.name,
+				status: testPlan.status,
+				milestone: testPlan.milestone
+			})
+			.from(testPlan)
+			.where(eq(testPlan.releaseId, releaseId)),
+		db
+			.select({
+				id: testRun.id,
+				name: testRun.name,
+				status: testRun.status,
+				environment: testRun.environment,
+				createdAt: testRun.createdAt,
+				total:
+					sql<number>`(select count(*)::int from test_execution where test_run_id = ${col(testRun.id)})`.as(
+						'total'
+					),
+				pass: sql<number>`(select count(*)::int from test_execution where test_run_id = ${col(testRun.id)} and status = 'PASS')`.as(
+					'pass'
+				),
+				fail: sql<number>`(select count(*)::int from test_execution where test_run_id = ${col(testRun.id)} and status = 'FAIL')`.as(
+					'fail'
+				),
+				blocked:
+					sql<number>`(select count(*)::int from test_execution where test_run_id = ${col(testRun.id)} and status = 'BLOCKED')`.as(
+						'blocked'
+					),
+				pending:
+					sql<number>`(select count(*)::int from test_execution where test_run_id = ${col(testRun.id)} and status = 'PENDING')`.as(
+						'pending'
+					)
+			})
+			.from(testRun)
+			.where(eq(testRun.releaseId, releaseId))
+			.orderBy(testRun.createdAt),
+		db
+			.select({ id: testPlan.id, name: testPlan.name, status: testPlan.status })
 			.from(testPlan)
 			.where(and(eq(testPlan.projectId, projectId), sql`${col(testPlan.releaseId)} IS NULL`)),
-		db.select({ id: testRun.id, name: testRun.name, status: testRun.status, environment: testRun.environment })
+		db
+			.select({
+				id: testRun.id,
+				name: testRun.name,
+				status: testRun.status,
+				environment: testRun.environment
+			})
 			.from(testRun)
 			.where(and(eq(testRun.projectId, projectId), sql`${col(testRun.releaseId)} IS NULL`))
 	]);
@@ -58,7 +85,14 @@ export const load: PageServerLoad = async ({ params, parent }) => {
 		release: { ...rel, createdByName: creator?.name ?? '' },
 		plans,
 		runs,
-		stats: { total: totalExec, pass: totalPass, fail: totalFail, blocked: totalBlocked, pending: totalPending, passRate },
+		stats: {
+			total: totalExec,
+			pass: totalPass,
+			fail: totalFail,
+			blocked: totalBlocked,
+			pending: totalPending,
+			passRate
+		},
 		verdict,
 		availablePlans,
 		availableRuns

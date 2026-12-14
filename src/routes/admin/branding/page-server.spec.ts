@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createMockDb } from '$lib/server/test-helpers/mock-db';
-import { adminUser, testUser } from '$lib/server/test-helpers/fixtures';
+import { createMockDb } from '#lib/server/test-helpers/mock-db.ts';
+import { adminUser, testUser } from '#lib/server/test-helpers/fixtures.ts';
 
 const mockDb = createMockDb();
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	appConfig: {
 		id: 'id',
 		appName: 'app_name',
@@ -16,11 +16,11 @@ vi.mock('$lib/server/db/schema', () => ({
 vi.mock('drizzle-orm', () => ({
 	eq: vi.fn((a: unknown, b: unknown) => [a, b])
 }));
-vi.mock('$lib/server/storage', () => ({
+vi.mock('#lib/server/storage.ts', () => ({
 	saveFile: vi.fn(),
 	deleteFile: vi.fn()
 }));
-vi.mock('$lib/server/cache', () => ({
+vi.mock('#lib/server/cache.ts', () => ({
 	cacheDelete: vi.fn(),
 	cacheDeleteProjectAnalytics: vi.fn()
 }));
@@ -29,8 +29,8 @@ vi.mock('node:crypto', () => ({
 }));
 
 const { actions, load } = await import('./+page.server');
-const { saveFile, deleteFile } = await import('$lib/server/storage');
-const { cacheDelete } = await import('$lib/server/cache');
+const { saveFile, deleteFile } = await import('#lib/server/storage.ts');
+const { cacheDelete } = await import('#lib/server/cache.ts');
 
 function createFormData(entries: Record<string, string | File>): FormData {
 	const fd = new FormData();

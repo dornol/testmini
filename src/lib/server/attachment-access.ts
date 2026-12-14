@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { testCase, testExecution, testFailureDetail } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { testCase, testExecution, testFailureDetail } from '#lib/server/db/schema.ts';
 import { eq } from 'drizzle-orm';
 
 export const ALLOWED_ATTACHMENT_REFERENCE_TYPES = ['TESTCASE', 'EXECUTION', 'FAILURE'] as const;

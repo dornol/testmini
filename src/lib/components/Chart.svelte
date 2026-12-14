@@ -12,7 +12,7 @@
 		let cancelled = false;
 
 		// chart.js is about 60 KiB gzipped, so it is fetched when a chart is drawn, not with the page.
-		import('$lib/chart-setup').then(({ Chart }) => {
+		import('#lib/chart-setup.ts').then(({ Chart }) => {
 			if (!cancelled) chart = new Chart(canvas, cfg);
 		});
 

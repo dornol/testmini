@@ -1,11 +1,11 @@
 import { error, json } from '@sveltejs/kit';
-import { db, col } from '$lib/server/db';
-import { module, moduleTestCase } from '$lib/server/db/schema';
+import { db, col } from '#lib/server/db/index.ts';
+import { module, moduleTestCase } from '#lib/server/db/schema.ts';
 import { eq, and, sql } from 'drizzle-orm';
-import { withProjectAccess, withProjectRole } from '$lib/server/api-handler';
-import { parseJsonObjectBody } from '$lib/server/auth-utils';
-import { createModuleSchema } from '$lib/schemas/module.schema';
-import { badRequest, validationError } from '$lib/server/errors';
+import { withProjectAccess, withProjectRole } from '#lib/server/api-handler.ts';
+import { parseJsonObjectBody } from '#lib/server/auth-utils.ts';
+import { createModuleSchema } from '#lib/schemas/module.schema.ts';
+import { badRequest, validationError } from '#lib/server/errors.ts';
 
 async function validateParentModule(parentModuleId: number | null | undefined, projectId: number) {
 	if (parentModuleId === null || parentModuleId === undefined) return undefined;

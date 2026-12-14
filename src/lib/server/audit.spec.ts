@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createMockDb } from '$lib/server/test-helpers/mock-db';
+import { createMockDb } from '#lib/server/test-helpers/mock-db.ts';
 
 const mockDb = createMockDb();
 const mockLog = vi.hoisted(() => ({
@@ -8,11 +8,11 @@ const mockLog = vi.hoisted(() => ({
 	error: vi.fn()
 }));
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	auditLog: { id: 'id' }
 }));
-vi.mock('$lib/server/logger', () => ({
+vi.mock('#lib/server/logger.ts', () => ({
 	childLogger: () => mockLog
 }));
 

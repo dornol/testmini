@@ -1,17 +1,17 @@
 <script lang="ts">
 	import { goto, invalidateAll } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
-	import * as Card from '$lib/components/ui/card/index.js';
-	import * as Table from '$lib/components/ui/table/index.js';
-	import * as Dialog from '$lib/components/ui/dialog/index.js';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
-	import PriorityBadge from '$lib/components/PriorityBadge.svelte';
-	import TestSuiteFormDialog from '$lib/components/TestSuiteFormDialog.svelte';
-	import TestCasePicker from '$lib/components/patterns/TestCasePicker.svelte';
-	import * as m from '$lib/paraglide/messages.js';
-	import { apiDelete, apiPost, apiFetch } from '$lib/api-client';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import * as Table from '#lib/components/ui/table/index.js';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import PriorityBadge from '#lib/components/PriorityBadge.svelte';
+	import TestSuiteFormDialog from '#lib/components/TestSuiteFormDialog.svelte';
+	import TestCasePicker from '#lib/components/patterns/TestCasePicker.svelte';
+	import * as m from '#lib/paraglide/messages.js';
+	import { apiDelete, apiPost, apiFetch } from '#lib/api-client.ts';
 
 	type ProjectPriority = { name: string; color: string };
 

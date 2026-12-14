@@ -5,12 +5,12 @@
  * - Logged in + not approved → show pending page data
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createMockDb, mockSelectResult } from '$lib/server/test-helpers/mock-db';
+import { createMockDb, mockSelectResult } from '#lib/server/test-helpers/mock-db.ts';
 
 const mockDb = createMockDb();
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
-vi.mock('$lib/server/db/auth.schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/auth.schema.ts', () => ({
 	user: {
 		id: 'id',
 		approved: 'approved'

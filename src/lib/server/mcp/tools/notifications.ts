@@ -1,7 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { db } from '$lib/server/db';
-import { notification } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { notification } from '#lib/server/db/schema.ts';
 import { mcpLimitSchema, ok } from '../helpers';
 import { eq, and, desc } from 'drizzle-orm';
 

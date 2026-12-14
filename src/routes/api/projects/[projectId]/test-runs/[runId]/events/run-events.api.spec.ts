@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createMockDb } from '$lib/server/test-helpers/mock-db';
+import { createMockDb } from '#lib/server/test-helpers/mock-db.ts';
 
 const mockDb = createMockDb();
 const mockSubscriber = {
@@ -10,18 +10,18 @@ const mockSubscriber = {
 };
 const mockCreateSubscriber = vi.fn(() => mockSubscriber);
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	testRun: { id: 'id', projectId: 'project_id' }
 }));
 vi.mock('drizzle-orm', () => ({
 	eq: vi.fn((a: unknown, b: unknown) => [a, b]),
 	and: vi.fn((...args: unknown[]) => args)
 }));
-vi.mock('$lib/server/redis', () => ({
+vi.mock('#lib/server/redis.ts', () => ({
 	createSubscriber: mockCreateSubscriber
 }));
-vi.mock('$lib/server/api-handler', () => ({
+vi.mock('#lib/server/api-handler.ts', () => ({
 	withProjectRole:
 		(_roles: string[], handler: (event: Record<string, unknown>) => Promise<Response>) =>
 		(event: Record<string, unknown>) =>

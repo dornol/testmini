@@ -1,12 +1,12 @@
 import { json, error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { issueLink, issueTrackerConfig } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { issueLink, issueTrackerConfig } from '#lib/server/db/schema.ts';
 import { and, eq } from 'drizzle-orm';
-import { withProjectRole } from '$lib/server/api-handler';
-import { notFound, badRequest } from '$lib/server/errors';
-import { addIssueComment } from '$lib/server/issue-tracker';
-import { parseJsonBody, parseId } from '$lib/server/auth-utils';
-import { isPlainRecord } from '$lib/server/object-validation';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { notFound, badRequest } from '#lib/server/errors.ts';
+import { addIssueComment } from '#lib/server/issue-tracker.ts';
+import { parseJsonBody, parseId } from '#lib/server/auth-utils.ts';
+import { isPlainRecord } from '#lib/server/object-validation.ts';
 
 const MAX_COMMENT_LENGTH = 10000;
 

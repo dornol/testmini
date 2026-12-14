@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { createMockDb, mockSelectResult } from '$lib/server/test-helpers/mock-db';
+import { createMockDb, mockSelectResult } from '#lib/server/test-helpers/mock-db.ts';
 import crypto from 'node:crypto';
 
 const mockDb = createMockDb();
@@ -10,11 +10,11 @@ const mockLog = vi.hoisted(() => ({
 	error: vi.fn()
 }));
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
 vi.mock('dns/promises', () => ({
 	lookup: mockLookup
 }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/schema.ts', () => ({
 	projectWebhook: {
 		id: 'id',
 		projectId: 'project_id',
@@ -45,7 +45,7 @@ vi.mock('drizzle-orm', () => ({
 	eq: vi.fn((a: unknown, b: unknown) => [a, b]),
 	and: vi.fn((...args: unknown[]) => args)
 }));
-vi.mock('$lib/server/logger', () => ({
+vi.mock('#lib/server/logger.ts', () => ({
 	childLogger: () => mockLog
 }));
 

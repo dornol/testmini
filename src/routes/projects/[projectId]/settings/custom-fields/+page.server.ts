@@ -1,8 +1,8 @@
 import type { PageServerLoad } from './$types';
-import { db } from '$lib/server/db';
-import { customField } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { customField } from '#lib/server/db/schema.ts';
 import { eq, asc } from 'drizzle-orm';
-import { parseId } from '$lib/server/auth-utils';
+import { parseId } from '#lib/server/auth-utils.ts';
 
 export const load: PageServerLoad = async ({ parent, params }) => {
 	await parent();

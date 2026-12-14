@@ -1,27 +1,27 @@
 <script lang="ts">
-	import { exploratoryElapsedSeconds } from '$lib/exploratory-time';
-	import WorkflowCreateDialog from '$lib/components/patterns/WorkflowCreateDialog.svelte';
-	import WorkflowField from '$lib/components/patterns/WorkflowField.svelte';
-	import { feedbackFor, type FormFeedback } from '$lib/form-feedback';
+	import { exploratoryElapsedSeconds } from '#lib/exploratory-time.ts';
+	import WorkflowCreateDialog from '#lib/components/patterns/WorkflowCreateDialog.svelte';
+	import WorkflowField from '#lib/components/patterns/WorkflowField.svelte';
+	import { feedbackFor, type FormFeedback } from '#lib/form-feedback.ts';
 	import {
 		MAX_TITLE_LENGTH,
 		MAX_TEXT_LENGTH,
 		MAX_ENVIRONMENT_LENGTH,
 		MAX_TAGS,
 		MAX_TAG_LENGTH
-	} from '$lib/exploratory-session-limits';
-	import { isInteractiveTarget } from '$lib/utils';
-	import PageHeader from '$lib/components/patterns/PageHeader.svelte';
-	import StatusFilter from '$lib/components/patterns/StatusFilter.svelte';
-	import EmptyState from '$lib/components/patterns/EmptyState.svelte';
+	} from '#lib/exploratory-session-limits.ts';
+	import { isInteractiveTarget } from '#lib/utils.ts';
+	import PageHeader from '#lib/components/patterns/PageHeader.svelte';
+	import StatusFilter from '#lib/components/patterns/StatusFilter.svelte';
+	import EmptyState from '#lib/components/patterns/EmptyState.svelte';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
-	import * as Table from '$lib/components/ui/table/index.js';
-	import { Textarea } from '$lib/components/ui/textarea/index.js';
-	import * as m from '$lib/paraglide/messages.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import * as Table from '#lib/components/ui/table/index.js';
+	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import * as m from '#lib/paraglide/messages.js';
 	import { toast } from 'svelte-sonner';
 
 	let { data } = $props();
@@ -48,13 +48,13 @@
 	let statusFilter = $derived(data.statusFilter);
 
 	function setStatusFilter(status: string) {
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		if (status) {
 			url.searchParams.set('status', status);
 		} else {
 			url.searchParams.delete('status');
 		}
-		goto(url.toString(), { keepFocus: true, noScroll: true });
+		goto(url.toString(), { reset: false });
 	}
 
 	function statusVariant(status: string): 'default' | 'secondary' | 'outline' | 'destructive' {

@@ -1,10 +1,10 @@
 import { json, error } from '@sveltejs/kit';
-import { db, col } from '$lib/server/db';
-import { project, projectMember } from '$lib/server/db/schema';
-import { parseJsonObjectBody } from '$lib/server/auth-utils';
-import { withProjectAccess, withProjectRole } from '$lib/server/api-handler';
-import { updateProjectSchema } from '$lib/schemas/project.schema';
-import { badRequest, validationError } from '$lib/server/errors';
+import { db, col } from '#lib/server/db/index.ts';
+import { project, projectMember } from '#lib/server/db/schema.ts';
+import { parseJsonObjectBody } from '#lib/server/auth-utils.ts';
+import { withProjectAccess, withProjectRole } from '#lib/server/api-handler.ts';
+import { updateProjectSchema } from '#lib/schemas/project.schema.ts';
+import { badRequest, validationError } from '#lib/server/errors.ts';
 import { eq, count, sql } from 'drizzle-orm';
 
 export const GET = withProjectAccess(async ({ projectId }) => {

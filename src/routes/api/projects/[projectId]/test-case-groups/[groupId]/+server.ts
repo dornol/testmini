@@ -1,11 +1,11 @@
 import { json, error } from '@sveltejs/kit';
-import { conflict } from '$lib/server/errors';
-import { db } from '$lib/server/db';
-import { testCaseGroup } from '$lib/server/db/schema';
+import { conflict } from '#lib/server/errors.ts';
+import { db } from '#lib/server/db/index.ts';
+import { testCaseGroup } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
-import { parseJsonBody, parseId } from '$lib/server/auth-utils';
-import { withProjectRole } from '$lib/server/api-handler';
-import { validateUpdateTestCaseGroupInput } from '$lib/server/test-case-group-validation';
+import { parseJsonBody, parseId } from '#lib/server/auth-utils.ts';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { validateUpdateTestCaseGroupInput } from '#lib/server/test-case-group-validation.ts';
 
 export const PATCH = withProjectRole(
 	['PROJECT_ADMIN', 'QA', 'DEV'],

@@ -1,6 +1,6 @@
 import { render, screen, waitFor, fireEvent } from '@testing-library/svelte';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { apiFetch, apiPost } from '$lib/api-client';
+import { apiFetch, apiPost } from '#lib/api-client.ts';
 import CommentSection from '../CommentSection.svelte';
 
 const mockApiFetch = vi.mocked(apiFetch);
@@ -60,7 +60,10 @@ describe('CommentSection', () => {
 	it('shows loading state while fetching comments', async () => {
 		let resolveApiFetch: (value: unknown) => void;
 		mockApiFetch.mockImplementation(
-			() => new Promise((resolve) => { resolveApiFetch = resolve; })
+			() =>
+				new Promise((resolve) => {
+					resolveApiFetch = resolve;
+				})
 		);
 
 		render(CommentSection, { props: defaultProps });
@@ -86,10 +89,7 @@ describe('CommentSection', () => {
 
 	// 4. Shows comment count badge when comments exist
 	it('shows comment count badge when comments exist', async () => {
-		const comments = [
-			makeComment({ id: 1 }),
-			makeComment({ id: 2, content: 'Second comment' })
-		];
+		const comments = [makeComment({ id: 1 }), makeComment({ id: 2, content: 'Second comment' })];
 		mockApiFetch.mockResolvedValue(comments);
 
 		render(CommentSection, { props: defaultProps });
@@ -119,7 +119,13 @@ describe('CommentSection', () => {
 	it('renders replies indented under parent comment', async () => {
 		const comments = [
 			makeComment({ id: 1, content: 'Parent comment', parentId: null }),
-			makeComment({ id: 2, content: 'Reply to parent', parentId: 1, userId: 'user-2', userName: 'Jane' })
+			makeComment({
+				id: 2,
+				content: 'Reply to parent',
+				parentId: 1,
+				userId: 'user-2',
+				userName: 'Jane'
+			})
 		];
 		mockApiFetch.mockResolvedValue(comments);
 
@@ -158,17 +164,20 @@ describe('CommentSection', () => {
 	});
 
 	// 8. Non-VIEWER roles can see comment form
-	it.each(['TESTER', 'ADMIN', 'PROJECT_ADMIN', 'MEMBER'])('%s role can see comment form', async (role) => {
-		mockApiFetch.mockResolvedValue([]);
+	it.each(['TESTER', 'ADMIN', 'PROJECT_ADMIN', 'MEMBER'])(
+		'%s role can see comment form',
+		async (role) => {
+			mockApiFetch.mockResolvedValue([]);
 
-		render(CommentSection, {
-			props: { ...defaultProps, userRole: role }
-		});
+			render(CommentSection, {
+				props: { ...defaultProps, userRole: role }
+			});
 
-		await waitFor(() => {
-			expect(screen.getByText('@이름으로 프로젝트 멤버를 멘션하세요')).toBeTruthy();
-		});
-	});
+			await waitFor(() => {
+				expect(screen.getByText('@이름으로 프로젝트 멤버를 멘션하세요')).toBeTruthy();
+			});
+		}
+	);
 
 	// 9. Toggle collapse/expand
 	it('toggles collapse and expand on header click', async () => {
@@ -219,10 +228,9 @@ describe('CommentSection', () => {
 		await fireEvent.click(submitButton);
 
 		await waitFor(() => {
-			expect(mockApiPost).toHaveBeenCalledWith(
-				'/api/projects/1/test-cases/100/comments',
-				{ content: 'New comment' }
-			);
+			expect(mockApiPost).toHaveBeenCalledWith('/api/projects/1/test-cases/100/comments', {
+				content: 'New comment'
+			});
 		});
 	});
 
@@ -241,9 +249,7 @@ describe('CommentSection', () => {
 
 	// 11. canModify logic (own comments + admin roles)
 	it('own comments show delete button (canModify)', async () => {
-		const comments = [
-			makeComment({ id: 1, userId: 'user-1', content: 'My comment' })
-		];
+		const comments = [makeComment({ id: 1, userId: 'user-1', content: 'My comment' })];
 		mockApiFetch.mockResolvedValue(comments);
 
 		render(CommentSection, {
@@ -256,9 +262,7 @@ describe('CommentSection', () => {
 	});
 
 	it('other user comments do not show delete button for TESTER', async () => {
-		const comments = [
-			makeComment({ id: 1, userId: 'other-user', content: 'Their comment' })
-		];
+		const comments = [makeComment({ id: 1, userId: 'other-user', content: 'Their comment' })];
 		mockApiFetch.mockResolvedValue(comments);
 
 		render(CommentSection, {
@@ -273,9 +277,7 @@ describe('CommentSection', () => {
 	});
 
 	it('ADMIN can delete other user comments (canModify)', async () => {
-		const comments = [
-			makeComment({ id: 1, userId: 'other-user', content: 'Their comment' })
-		];
+		const comments = [makeComment({ id: 1, userId: 'other-user', content: 'Their comment' })];
 		mockApiFetch.mockResolvedValue(comments);
 
 		render(CommentSection, {
@@ -288,9 +290,7 @@ describe('CommentSection', () => {
 	});
 
 	it('PROJECT_ADMIN can delete other user comments (canModify)', async () => {
-		const comments = [
-			makeComment({ id: 1, userId: 'other-user', content: 'Their comment' })
-		];
+		const comments = [makeComment({ id: 1, userId: 'other-user', content: 'Their comment' })];
 		mockApiFetch.mockResolvedValue(comments);
 
 		render(CommentSection, {
@@ -304,9 +304,7 @@ describe('CommentSection', () => {
 
 	// 12. canEditComment logic (own comments + ADMIN only)
 	it('own comments show edit button (canEditComment)', async () => {
-		const comments = [
-			makeComment({ id: 1, userId: 'user-1', content: 'My comment' })
-		];
+		const comments = [makeComment({ id: 1, userId: 'user-1', content: 'My comment' })];
 		mockApiFetch.mockResolvedValue(comments);
 
 		render(CommentSection, {
@@ -319,9 +317,7 @@ describe('CommentSection', () => {
 	});
 
 	it('other user comments do not show edit button for TESTER', async () => {
-		const comments = [
-			makeComment({ id: 1, userId: 'other-user', content: 'Their comment' })
-		];
+		const comments = [makeComment({ id: 1, userId: 'other-user', content: 'Their comment' })];
 		mockApiFetch.mockResolvedValue(comments);
 
 		render(CommentSection, {
@@ -336,9 +332,7 @@ describe('CommentSection', () => {
 	});
 
 	it('ADMIN can edit other user comments (canEditComment)', async () => {
-		const comments = [
-			makeComment({ id: 1, userId: 'other-user', content: 'Their comment' })
-		];
+		const comments = [makeComment({ id: 1, userId: 'other-user', content: 'Their comment' })];
 		mockApiFetch.mockResolvedValue(comments);
 
 		render(CommentSection, {
@@ -351,9 +345,7 @@ describe('CommentSection', () => {
 	});
 
 	it('PROJECT_ADMIN cannot edit other user comments (canEditComment)', async () => {
-		const comments = [
-			makeComment({ id: 1, userId: 'other-user', content: 'Their comment' })
-		];
+		const comments = [makeComment({ id: 1, userId: 'other-user', content: 'Their comment' })];
 		mockApiFetch.mockResolvedValue(comments);
 
 		render(CommentSection, {
@@ -401,9 +393,7 @@ describe('CommentSection', () => {
 
 	// VIEWER cannot see reply buttons on comments
 	it('VIEWER cannot see reply button on comments', async () => {
-		const comments = [
-			makeComment({ id: 1, content: 'A comment', userId: 'other-user' })
-		];
+		const comments = [makeComment({ id: 1, content: 'A comment', userId: 'other-user' })];
 		mockApiFetch.mockResolvedValue(comments);
 
 		render(CommentSection, {
@@ -419,9 +409,7 @@ describe('CommentSection', () => {
 
 	// Non-VIEWER can see reply button
 	it('non-VIEWER can see reply button on comments', async () => {
-		const comments = [
-			makeComment({ id: 1, content: 'A comment', userId: 'other-user' })
-		];
+		const comments = [makeComment({ id: 1, content: 'A comment', userId: 'other-user' })];
 		mockApiFetch.mockResolvedValue(comments);
 
 		render(CommentSection, {

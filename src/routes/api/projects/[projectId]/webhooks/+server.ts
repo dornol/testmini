@@ -1,11 +1,11 @@
 import { error, json } from '@sveltejs/kit';
-import { badRequest } from '$lib/server/errors';
-import { db } from '$lib/server/db';
-import { projectWebhook } from '$lib/server/db/schema';
+import { badRequest } from '#lib/server/errors.ts';
+import { db } from '#lib/server/db/index.ts';
+import { projectWebhook } from '#lib/server/db/schema.ts';
 import { eq, desc } from 'drizzle-orm';
-import { withProjectRole } from '$lib/server/api-handler';
-import { parseJsonObjectBody } from '$lib/server/auth-utils';
-import { validateWebhookFields } from '$lib/server/webhook-validation';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { parseJsonObjectBody } from '#lib/server/auth-utils.ts';
+import { validateWebhookFields } from '#lib/server/webhook-validation.ts';
 
 export const GET = withProjectRole(
 	['PROJECT_ADMIN', 'QA', 'DEV', 'VIEWER'],

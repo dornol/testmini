@@ -1,11 +1,11 @@
 import { error, json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { testCaseDataSet } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { testCaseDataSet } from '#lib/server/db/schema.ts';
 import { eq, asc } from 'drizzle-orm';
-import { parseJsonBody, parseId } from '$lib/server/auth-utils';
-import { withProjectAccess, withProjectRole } from '$lib/server/api-handler';
-import { requireTestCase } from '$lib/server/queries';
-import { validateCreateTestCaseDataSetInput } from '$lib/server/test-case-dataset-validation';
+import { parseJsonBody, parseId } from '#lib/server/auth-utils.ts';
+import { withProjectAccess, withProjectRole } from '#lib/server/api-handler.ts';
+import { requireTestCase } from '#lib/server/queries.ts';
+import { validateCreateTestCaseDataSetInput } from '#lib/server/test-case-dataset-validation.ts';
 
 export const GET = withProjectAccess(async ({ params, projectId }) => {
 	const testCaseId = parseId(params.testCaseId, 'test case ID');

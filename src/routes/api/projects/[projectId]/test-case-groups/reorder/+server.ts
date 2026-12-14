@@ -1,11 +1,11 @@
 import { json, error } from '@sveltejs/kit';
-import { badRequest } from '$lib/server/errors';
-import { db } from '$lib/server/db';
-import { testCaseGroup } from '$lib/server/db/schema';
+import { badRequest } from '#lib/server/errors.ts';
+import { db } from '#lib/server/db/index.ts';
+import { testCaseGroup } from '#lib/server/db/schema.ts';
 import { eq, and, inArray } from 'drizzle-orm';
-import { parseJsonBody } from '$lib/server/auth-utils';
-import { withProjectRole } from '$lib/server/api-handler';
-import { validateGroupReorderItems, validateRequestBody } from '$lib/server/reorder-validation';
+import { parseJsonBody } from '#lib/server/auth-utils.ts';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { validateGroupReorderItems, validateRequestBody } from '#lib/server/reorder-validation.ts';
 
 export const PUT = withProjectRole(
 	['PROJECT_ADMIN', 'QA', 'DEV'],

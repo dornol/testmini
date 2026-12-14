@@ -1,12 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createMockDb } from '$lib/server/test-helpers/mock-db';
-import { createMockEvent } from '$lib/server/test-helpers/mock-event';
+import { createMockDb } from '#lib/server/test-helpers/mock-db.ts';
+import { createMockEvent } from '#lib/server/test-helpers/mock-event.ts';
 
-const mockDb = createMockDb() as ReturnType<typeof createMockDb> & { execute: ReturnType<typeof vi.fn> };
+const mockDb = createMockDb() as ReturnType<typeof createMockDb> & {
+	execute: ReturnType<typeof vi.fn>;
+};
 const mockPing = vi.fn();
 let mockRedis: { ping: typeof mockPing } | null = null;
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
 vi.mock('drizzle-orm', () => ({
 	sql: Object.assign(
 		(strings: TemplateStringsArray, ...values: unknown[]) => ({
@@ -15,7 +17,7 @@ vi.mock('drizzle-orm', () => ({
 		{ raw: (s: string) => s }
 	)
 }));
-vi.mock('$lib/server/redis', () => ({
+vi.mock('#lib/server/redis.ts', () => ({
 	get redis() {
 		return mockRedis;
 	}

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createMockDb } from '$lib/server/test-helpers/mock-db';
+import { createMockDb } from '#lib/server/test-helpers/mock-db.ts';
 
 const mockDb = createMockDb();
 const mockSendProjectWebhooks = vi.fn();
@@ -11,8 +11,8 @@ const mockLog = vi.hoisted(() => ({
 	error: vi.fn()
 }));
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	notification: { id: 'id' },
 	userPreference: { userId: 'user_id' },
 	user: { id: 'id', email: 'email' }
@@ -20,13 +20,13 @@ vi.mock('$lib/server/db/schema', () => ({
 vi.mock('drizzle-orm', () => ({
 	eq: vi.fn((a: unknown, b: unknown) => [a, b])
 }));
-vi.mock('$lib/server/logger', () => ({
+vi.mock('#lib/server/logger.ts', () => ({
 	childLogger: () => mockLog
 }));
-vi.mock('$lib/server/webhooks', () => ({
+vi.mock('#lib/server/webhooks.ts', () => ({
 	sendProjectWebhooks: mockSendProjectWebhooks
 }));
-vi.mock('$lib/server/email', () => ({
+vi.mock('#lib/server/email.ts', () => ({
 	sendEmail: mockSendEmail,
 	isEmailConfigured: mockIsEmailConfigured
 }));

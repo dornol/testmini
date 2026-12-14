@@ -1,9 +1,9 @@
 import { json, error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { projectApiKey } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { projectApiKey } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
-import { withProjectRole } from '$lib/server/api-handler';
-import { parseId } from '$lib/server/auth-utils';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { parseId } from '#lib/server/auth-utils.ts';
 
 export const DELETE = withProjectRole(['PROJECT_ADMIN'], async ({ params, projectId }) => {
 	const keyId = parseId(params.keyId, 'key ID');

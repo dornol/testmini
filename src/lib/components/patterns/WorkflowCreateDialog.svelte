@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { tick, type Snippet } from 'svelte';
-	import * as Dialog from '$lib/components/ui/dialog';
-	import { Button } from '$lib/components/ui/button';
-	import { apiFetch } from '$lib/api-client';
-	import type { FormFeedback } from '$lib/form-feedback';
+	import * as Dialog from '#lib/components/ui/dialog/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { apiFetch } from '#lib/api-client.ts';
+	import type { FormFeedback } from '#lib/form-feedback.ts';
 	import FormErrorSummary from './FormErrorSummary.svelte';
-	import * as m from '$lib/paraglide/messages.js';
+	import * as m from '#lib/paraglide/messages.js';
 
 	let {
 		open = $bindable(false),

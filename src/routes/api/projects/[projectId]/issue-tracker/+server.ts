@@ -1,14 +1,14 @@
 import { json, error } from '@sveltejs/kit';
-import { badRequest } from '$lib/server/errors';
-import { db } from '$lib/server/db';
-import { issueTrackerConfig } from '$lib/server/db/schema';
+import { badRequest } from '#lib/server/errors.ts';
+import { db } from '#lib/server/db/index.ts';
+import { issueTrackerConfig } from '#lib/server/db/schema.ts';
 import { and, eq } from 'drizzle-orm';
-import { withProjectRole, withProjectAccess } from '$lib/server/api-handler';
-import { parseJsonBody } from '$lib/server/auth-utils';
-import { childLogger } from '$lib/server/logger';
-import { validatePublicHttpUrl } from '$lib/server/url-safety';
-import { validateCustomIssueTemplate } from '$lib/server/integrations/custom-template';
-import { isPlainRecord } from '$lib/server/object-validation';
+import { withProjectRole, withProjectAccess } from '#lib/server/api-handler.ts';
+import { parseJsonBody } from '#lib/server/auth-utils.ts';
+import { childLogger } from '#lib/server/logger.ts';
+import { validatePublicHttpUrl } from '#lib/server/url-safety.ts';
+import { validateCustomIssueTemplate } from '#lib/server/integrations/custom-template.ts';
+import { isPlainRecord } from '#lib/server/object-validation.ts';
 
 const log = childLogger('issue-tracker-config');
 

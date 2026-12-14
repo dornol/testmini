@@ -1,13 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createMockDb, mockSelectResult } from '$lib/server/test-helpers/mock-db';
+import { createMockDb, mockSelectResult } from '#lib/server/test-helpers/mock-db.ts';
 
 const mockDb = createMockDb();
 const mockValidate = vi.fn();
 const mockCronSchedule = vi.fn();
 const mockLog = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	reportSchedule: { id: 'id', enabled: 'enabled', projectId: 'project_id' },
 	project: { id: 'id', name: 'name' }
 }));

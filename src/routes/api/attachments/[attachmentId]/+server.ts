@@ -1,15 +1,15 @@
 import { error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { attachment } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { attachment } from '#lib/server/db/schema.ts';
 import { and, eq } from 'drizzle-orm';
-import { requireProjectAccess, parseId } from '$lib/server/auth-utils';
-import { withAuth } from '$lib/server/api-handler';
-import { getFile, deleteFile } from '$lib/server/storage';
+import { requireProjectAccess, parseId } from '#lib/server/auth-utils.ts';
+import { withAuth } from '#lib/server/api-handler.ts';
+import { getFile, deleteFile } from '#lib/server/storage.ts';
 import {
 	getProjectIdForAttachmentReference,
 	isAttachmentReferenceType
-} from '$lib/server/attachment-access';
-import { attachmentContentDisposition } from '$lib/server/content-disposition';
+} from '#lib/server/attachment-access.ts';
+import { attachmentContentDisposition } from '#lib/server/content-disposition.ts';
 
 const ACTIVE_CONTENT_TYPES = new Set(['image/svg+xml', 'text/html', 'application/xhtml+xml']);
 

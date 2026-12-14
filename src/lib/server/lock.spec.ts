@@ -21,12 +21,16 @@ vi.mock('ioredis', () => {
 });
 
 // Mock env so redis.ts does not blow up during import
-vi.mock('$env/dynamic/private', () => ({ env: { REDIS_URL: 'redis://localhost:6379' } }));
-vi.mock('$lib/server/logger', () => ({
+vi.mock('$app/env/private', async () =>
+	(await import('#lib/server/test-helpers/env-mock.ts')).envModule({
+		REDIS_URL: 'redis://localhost:6379'
+	})
+);
+vi.mock('#lib/server/logger.ts', () => ({
 	childLogger: () => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() })
 }));
 
-const { acquireLock, releaseLock, refreshLock, getLockInfo } = await import('$lib/server/lock');
+const { acquireLock, releaseLock, refreshLock, getLockInfo } = await import('#lib/server/lock.ts');
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -122,13 +126,7 @@ describe('acquireLock', () => {
 		await acquireLock(99, 'user-1', 'Alice');
 
 		expect(mockRedis.get).toHaveBeenCalledWith('lock:tc:99');
-		expect(mockRedis.set).toHaveBeenCalledWith(
-			'lock:tc:99',
-			expect.any(String),
-			'EX',
-			120,
-			'NX'
-		);
+		expect(mockRedis.set).toHaveBeenCalledWith('lock:tc:99', expect.any(String), 'EX', 120, 'NX');
 	});
 });
 
@@ -206,7 +204,11 @@ describe('getLockInfo', () => {
 	});
 
 	it('should return lock info when lock exists', async () => {
-		const lockData = { userId: 'user-1', userName: 'Alice', acquiredAt: '2026-01-01T00:00:00.000Z' };
+		const lockData = {
+			userId: 'user-1',
+			userName: 'Alice',
+			acquiredAt: '2026-01-01T00:00:00.000Z'
+		};
 		mockRedis.get.mockResolvedValue(JSON.stringify(lockData));
 
 		const info = await getLockInfo(TC_ID);

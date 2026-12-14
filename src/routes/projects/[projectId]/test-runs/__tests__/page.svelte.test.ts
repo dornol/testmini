@@ -7,7 +7,7 @@ vi.mock('$app/state', () => ({
 }));
 
 import { goto } from '$app/navigation';
-import { overwriteGetLocale } from '$lib/paraglide/runtime.js';
+import { overwriteGetLocale } from '#lib/paraglide/runtime.js';
 import RunsPage from '../+page.svelte';
 
 const run = (id: number, name: string) => ({

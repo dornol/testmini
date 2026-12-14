@@ -1,10 +1,10 @@
 import type { PageServerLoad } from './$types';
 import { redirect } from '@sveltejs/kit';
-import { db, col } from '$lib/server/db';
-import { project, projectMember } from '$lib/server/db/schema';
+import { db, col } from '#lib/server/db/index.ts';
+import { project, projectMember } from '#lib/server/db/schema.ts';
 import { and, eq, ilike, count, desc, inArray, sql } from 'drizzle-orm';
-import { isGlobalAdmin } from '$lib/server/auth-utils';
-import { parsePositiveIntegerSearchParam } from '$lib/server/search-param-validation';
+import { isGlobalAdmin } from '#lib/server/auth-utils.ts';
+import { parsePositiveIntegerSearchParam } from '#lib/server/search-param-validation.ts';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	if (!locals.user) {

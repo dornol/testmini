@@ -1,5 +1,5 @@
-import { db } from '$lib/server/db';
-import { project, projectApiKey } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { project, projectApiKey } from '#lib/server/db/schema.ts';
 import { and, eq } from 'drizzle-orm';
 import { createHash } from 'crypto';
 

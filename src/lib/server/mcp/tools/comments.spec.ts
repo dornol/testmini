@@ -5,18 +5,18 @@ import {
 	mockDeleteReturning,
 	mockInsertReturning,
 	mockUpdateReturning
-} from '$lib/server/test-helpers/mock-db';
+} from '#lib/server/test-helpers/mock-db.ts';
 import {
 	sampleProject,
 	sampleTestCase,
 	sampleTestRun,
 	sampleExecution
-} from '$lib/server/test-helpers/fixtures';
+} from '#lib/server/test-helpers/fixtures.ts';
 
 const mockDb = createMockDb();
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	project: { id: 'id', createdBy: 'created_by' },
 	testCase: { id: 'id', projectId: 'project_id' },
 	testRun: { id: 'id', projectId: 'project_id' },
@@ -50,7 +50,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 
 const { registerCommentTools } = await import('./comments');
-const { testExecution, testRun } = await import('$lib/server/db/schema');
+const { testExecution, testRun } = await import('#lib/server/db/schema.ts');
 
 const PROJECT_ID = 1;
 

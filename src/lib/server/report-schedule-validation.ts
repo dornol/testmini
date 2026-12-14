@@ -5,7 +5,7 @@ import {
 	MAX_REPORT_SCHEDULE_NAME_LENGTH,
 	MAX_REPORT_SCHEDULE_RECIPIENTS,
 	isScheduleEmail
-} from '$lib/report-schedule-limits';
+} from '#lib/report-schedule-limits.ts';
 
 export const ALLOWED_REPORT_SCHEDULE_RANGES = new Set(['last_7_days', 'last_30_days', 'all']);
 export const REPORT_SCHEDULE_FIELDS = new Set([

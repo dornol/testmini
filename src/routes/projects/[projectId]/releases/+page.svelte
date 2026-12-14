@@ -1,24 +1,24 @@
 <script lang="ts">
-	import WorkflowCreateDialog from '$lib/components/patterns/WorkflowCreateDialog.svelte';
-	import WorkflowField from '$lib/components/patterns/WorkflowField.svelte';
-	import { feedbackFor, workflowFormFeedback } from '$lib/form-feedback';
-	import { createReleaseSchema } from '$lib/schemas/release.schema';
-	import { Textarea } from '$lib/components/ui/textarea';
-	import { isInteractiveTarget } from '$lib/utils';
-	import PageHeader from '$lib/components/patterns/PageHeader.svelte';
-	import StatusFilter from '$lib/components/patterns/StatusFilter.svelte';
-	import EmptyState from '$lib/components/patterns/EmptyState.svelte';
+	import WorkflowCreateDialog from '#lib/components/patterns/WorkflowCreateDialog.svelte';
+	import WorkflowField from '#lib/components/patterns/WorkflowField.svelte';
+	import { feedbackFor, workflowFormFeedback } from '#lib/form-feedback.ts';
+	import { createReleaseSchema } from '#lib/schemas/release.schema.ts';
+	import { Textarea } from '#lib/components/ui/textarea/index.ts';
+	import { isInteractiveTarget } from '#lib/utils.ts';
+	import PageHeader from '#lib/components/patterns/PageHeader.svelte';
+	import StatusFilter from '#lib/components/patterns/StatusFilter.svelte';
+	import EmptyState from '#lib/components/patterns/EmptyState.svelte';
 	import { page } from '$app/state';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
-	import * as Table from '$lib/components/ui/table/index.js';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
-	import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
-	import * as m from '$lib/paraglide/messages.js';
-	import { apiDelete } from '$lib/api-client';
+	import * as Table from '#lib/components/ui/table/index.js';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import * as m from '#lib/paraglide/messages.js';
+	import { apiDelete } from '#lib/api-client.ts';
 
 	let { data } = $props();
 
@@ -30,13 +30,10 @@
 
 	const statusFilter = $derived(page.url.searchParams.get('status') ?? '');
 	function setStatusFilter(status: string) {
-		const params = new URLSearchParams(page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		if (status) params.set('status', status);
 		else params.delete('status');
-		goto(`${page.url.pathname}${params.size ? `?${params}` : ''}`, {
-			keepFocus: true,
-			noScroll: true
-		});
+		goto(`${page.url.pathname}${params.size ? `?${params}` : ''}`, { reset: false });
 	}
 
 	const statuses = ['PLANNING', 'IN_PROGRESS', 'READY', 'RELEASED'] as const;

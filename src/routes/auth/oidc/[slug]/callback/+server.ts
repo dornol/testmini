@@ -1,25 +1,25 @@
 import type { RequestHandler } from './$types';
 import { redirect, error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { oidcProvider, oidcAccount } from '$lib/server/db/schema';
-import { user, session } from '$lib/server/db/auth.schema';
+import { db } from '#lib/server/db/index.ts';
+import { oidcProvider, oidcAccount } from '#lib/server/db/schema.ts';
+import { user, session } from '#lib/server/db/auth.schema.ts';
 import { and, eq } from 'drizzle-orm';
 import { randomUUID, createHmac } from 'crypto';
-import { decrypt } from '$lib/server/crypto';
-import { verifyIdToken } from '$lib/server/oidc-jwt';
-import { env } from '$env/dynamic/private';
-import { childLogger } from '$lib/server/logger';
-import { logAudit } from '$lib/server/audit';
-import { createNotification } from '$lib/server/notifications';
-import { validatePublicHttpsUrl } from '$lib/server/url-safety';
-import { isValidOidcProviderSlug } from '$lib/server/oidc-provider-validation';
+import { decrypt } from '#lib/server/crypto.ts';
+import { verifyIdToken } from '#lib/server/oidc-jwt.ts';
+import { ORIGIN, BETTER_AUTH_SECRET } from '$app/env/private';
+import { childLogger } from '#lib/server/logger.ts';
+import { logAudit } from '#lib/server/audit.ts';
+import { createNotification } from '#lib/server/notifications.ts';
+import { validatePublicHttpsUrl } from '#lib/server/url-safety.ts';
+import { isValidOidcProviderSlug } from '#lib/server/oidc-provider-validation.ts';
 
 const OIDC_FETCH_TIMEOUT = 10_000;
 
 const log = childLogger('oidc-callback');
 
 function requireOidcOrigin(): string {
-	const origin = env.ORIGIN?.replace(/\/+$/, '');
+	const origin = ORIGIN?.replace(/\/+$/, '');
 	if (!origin) {
 		error(500, 'ORIGIN is not configured');
 	}
@@ -423,7 +423,7 @@ export const GET: RequestHandler = async ({ params, url, cookies, locals }) => {
 	});
 
 	// Set session cookie with HMAC signature (matching better-auth's signed cookie format)
-	const secret = env.BETTER_AUTH_SECRET;
+	const secret = BETTER_AUTH_SECRET;
 	if (!secret) error(500, 'BETTER_AUTH_SECRET not configured');
 
 	const signedToken = signSessionCookie(sessionToken, secret);

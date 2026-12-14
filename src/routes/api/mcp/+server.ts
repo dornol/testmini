@@ -1,7 +1,7 @@
 import type { RequestHandler } from './$types';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
-import { createMcpServer } from '$lib/server/mcp/server';
-import { authenticateApiKey } from '$lib/server/api-key-auth';
+import { createMcpServer } from '#lib/server/mcp/server.ts';
+import { authenticateApiKey } from '#lib/server/api-key-auth.ts';
 
 type McpSession = {
 	projectId: number;

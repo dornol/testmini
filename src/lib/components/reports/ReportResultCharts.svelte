@@ -2,12 +2,12 @@
 	import './report-results.css';
 	import type { ChartConfiguration } from 'chart.js';
 	import { mode } from 'mode-watcher';
-	import Chart from '$lib/components/Chart.svelte';
-	import * as Card from '$lib/components/ui/card';
-	import * as Table from '$lib/components/ui/table';
-	import * as m from '$lib/paraglide/messages.js';
-	import { getLocale } from '$lib/paraglide/runtime.js';
-	import { formatReportCalendarDate } from '$lib/report-calendar';
+	import Chart from '#lib/components/Chart.svelte';
+	import * as Card from '#lib/components/ui/card/index.ts';
+	import * as Table from '#lib/components/ui/table/index.ts';
+	import * as m from '#lib/paraglide/messages.js';
+	import { getLocale } from '#lib/paraglide/runtime.js';
+	import { formatReportCalendarDate } from '#lib/report-calendar.ts';
 
 	type Counts = {
 		passCount: number;

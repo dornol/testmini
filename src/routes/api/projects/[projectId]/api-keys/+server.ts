@@ -1,12 +1,12 @@
 import { error, json } from '@sveltejs/kit';
-import { badRequest } from '$lib/server/errors';
-import { db } from '$lib/server/db';
-import { projectApiKey } from '$lib/server/db/schema';
+import { badRequest } from '#lib/server/errors.ts';
+import { db } from '#lib/server/db/index.ts';
+import { projectApiKey } from '#lib/server/db/schema.ts';
 import { eq, desc } from 'drizzle-orm';
-import { withProjectRole } from '$lib/server/api-handler';
-import { generateApiKey, hashApiKey } from '$lib/server/api-key-auth';
-import { parseJsonBody } from '$lib/server/auth-utils';
-import { isPlainRecord } from '$lib/server/object-validation';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { generateApiKey, hashApiKey } from '#lib/server/api-key-auth.ts';
+import { parseJsonBody } from '#lib/server/auth-utils.ts';
+import { isPlainRecord } from '#lib/server/object-validation.ts';
 
 const MAX_API_KEY_NAME_LENGTH = 100;
 const CONTROL_CHAR_PATTERN = /[\x00-\x1F\x7F]/;

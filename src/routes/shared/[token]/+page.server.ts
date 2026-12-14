@@ -1,10 +1,10 @@
 import type { PageServerLoad } from './$types';
 import { error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { sharedReport, project } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { sharedReport, project } from '#lib/server/db/schema.ts';
 import { eq } from 'drizzle-orm';
-import { parseDateRange, loadReportData } from '$lib/server/report-data';
-import { reportCalendarDate } from '$lib/report-calendar';
+import { parseDateRange, loadReportData } from '#lib/server/report-data.ts';
+import { reportCalendarDate } from '#lib/report-calendar.ts';
 
 const SHARE_TOKEN_PATTERN = /^[a-f0-9]{64}$/;
 

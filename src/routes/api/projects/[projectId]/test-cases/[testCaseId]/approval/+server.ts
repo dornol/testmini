@@ -1,15 +1,15 @@
 import { json, error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { testCase, approvalHistory, projectMember } from '$lib/server/db/schema';
-import { user as userTable } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { testCase, approvalHistory, projectMember } from '#lib/server/db/schema.ts';
+import { user as userTable } from '#lib/server/db/schema.ts';
 import { eq, and, desc } from 'drizzle-orm';
-import { parseJsonBody, parseId } from '$lib/server/auth-utils';
-import { withProjectAccess, withProjectRole } from '$lib/server/api-handler';
-import { requireTestCase } from '$lib/server/queries';
-import { badRequest, forbidden } from '$lib/server/errors';
-import { createNotification } from '$lib/server/notifications';
-import { validateRequestBody } from '$lib/server/id-list-validation';
-import { cacheDeleteProjectAnalytics } from '$lib/server/cache';
+import { parseJsonBody, parseId } from '#lib/server/auth-utils.ts';
+import { withProjectAccess, withProjectRole } from '#lib/server/api-handler.ts';
+import { requireTestCase } from '#lib/server/queries.ts';
+import { badRequest, forbidden } from '#lib/server/errors.ts';
+import { createNotification } from '#lib/server/notifications.ts';
+import { validateRequestBody } from '#lib/server/id-list-validation.ts';
+import { cacheDeleteProjectAnalytics } from '#lib/server/cache.ts';
 
 const VALID_TRANSITIONS: Record<string, { from: string[]; to: string }> = {
 	submit_review: { from: ['DRAFT'], to: 'IN_REVIEW' },

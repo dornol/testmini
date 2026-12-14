@@ -7,14 +7,14 @@
  * must reject the write with 409 Conflict.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createMockDb } from '$lib/server/test-helpers/mock-db';
-import { createMockEvent } from '$lib/server/test-helpers/mock-event';
+import { createMockDb } from '#lib/server/test-helpers/mock-db.ts';
+import { createMockEvent } from '#lib/server/test-helpers/mock-event.ts';
 import {
 	testUser,
 	adminUser,
 	sampleTestCase,
 	sampleTestCaseVersion
-} from '$lib/server/test-helpers/fixtures';
+} from '#lib/server/test-helpers/fixtures.ts';
 
 // ---------------------------------------------------------------------------
 // Mocks — must be declared before importing the route handler
@@ -23,8 +23,11 @@ import {
 const mockDb = createMockDb();
 const mockFindTC = vi.fn();
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, findTestCaseWithLatestVersion: mockFindTC }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({
+	db: mockDb,
+	findTestCaseWithLatestVersion: mockFindTC
+}));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	testCase: {
 		id: 'id',
 		projectId: 'project_id',
@@ -61,9 +64,10 @@ vi.mock('drizzle-orm', () => ({
 		{ raw: (s: string) => s }
 	)
 }));
-vi.mock('$lib/server/auth-utils', async () => {
-	const actual =
-		await vi.importActual<typeof import('$lib/server/auth-utils')>('$lib/server/auth-utils');
+vi.mock('#lib/server/auth-utils.ts', async () => {
+	const actual = await vi.importActual<typeof import('#lib/server/auth-utils.ts')>(
+		'#lib/server/auth-utils.ts'
+	);
 	return {
 		...actual,
 		requireProjectRole: vi.fn().mockResolvedValue({ role: 'PROJECT_ADMIN' })
@@ -71,7 +75,7 @@ vi.mock('$lib/server/auth-utils', async () => {
 });
 
 const { PUT } = await import('./+server');
-const authUtils = await import('$lib/server/auth-utils');
+const authUtils = await import('#lib/server/auth-utils.ts');
 
 // ---------------------------------------------------------------------------
 // Fixtures / helpers

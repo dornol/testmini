@@ -1,6 +1,6 @@
 import type { PageServerLoad } from './$types';
 import { error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	testSuite,
 	testSuiteItem,
@@ -9,9 +9,9 @@ import {
 	user,
 	tag,
 	testCaseTag
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
-import { parseId } from '$lib/server/auth-utils';
+import { parseId } from '#lib/server/auth-utils.ts';
 
 export const load: PageServerLoad = async ({ params, parent }) => {
 	await parent();

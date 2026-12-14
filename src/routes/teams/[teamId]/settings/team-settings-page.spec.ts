@@ -1,14 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createMockDb, mockUpdateReturning } from '$lib/server/test-helpers/mock-db';
-import { createMockEvent } from '$lib/server/test-helpers/mock-event';
-import { adminUser, testUser } from '$lib/server/test-helpers/fixtures';
+import { createMockDb, mockUpdateReturning } from '#lib/server/test-helpers/mock-db.ts';
+import { createMockEvent } from '#lib/server/test-helpers/mock-event.ts';
+import { adminUser, testUser } from '#lib/server/test-helpers/fixtures.ts';
 import { superValidate } from 'sveltekit-superforms';
 
 const mockDb = createMockDb();
 mockDb.query.teamMember = { findFirst: vi.fn() };
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	team: { id: 'id', name: 'name', description: 'description' },
 	teamMember: { teamId: 'team_id', userId: 'user_id', role: 'role' },
 	project: { id: 'project_id', teamId: 'project_team_id' }
@@ -17,7 +17,7 @@ vi.mock('drizzle-orm', () => ({
 	and: vi.fn((...args: unknown[]) => args),
 	eq: vi.fn((a: unknown, b: unknown) => [a, b])
 }));
-vi.mock('$lib/server/auth-utils', () => ({
+vi.mock('#lib/server/auth-utils.ts', () => ({
 	requireAuth: vi.fn((locals: App.Locals) => {
 		if (!locals.user) throw new Error('Authentication required');
 		return locals.user;
@@ -25,8 +25,8 @@ vi.mock('$lib/server/auth-utils', () => ({
 	isGlobalAdmin: vi.fn((user: { role?: string }) => user.role === 'admin'),
 	parseId: vi.fn((raw: string) => Number(raw))
 }));
-vi.mock('$lib/schemas/team.schema', () => ({ createTeamSchema: {}, updateTeamSchema: {} }));
-vi.mock('$lib/server/form-utils', () => ({ zodAdapter: vi.fn(() => ({})) }));
+vi.mock('#lib/schemas/team.schema.ts', () => ({ createTeamSchema: {}, updateTeamSchema: {} }));
+vi.mock('#lib/server/form-utils.ts', () => ({ zodAdapter: vi.fn(() => ({})) }));
 vi.mock('sveltekit-superforms', () => ({
 	superValidate: vi.fn(),
 	message: vi.fn((form: unknown, text: string) => ({ form, message: text }))

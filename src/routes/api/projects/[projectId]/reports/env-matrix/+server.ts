@@ -1,10 +1,10 @@
 import { json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { testRun, testExecution, testCase, testCaseVersion } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { testRun, testExecution, testCase, testCaseVersion } from '#lib/server/db/schema.ts';
 import { eq, and, inArray } from 'drizzle-orm';
-import { withProjectAccess } from '$lib/server/api-handler';
-import { badRequest } from '$lib/server/errors';
-import { parseRequiredCanonicalPositiveIntegerList } from '$lib/server/search-param-validation';
+import { withProjectAccess } from '#lib/server/api-handler.ts';
+import { badRequest } from '#lib/server/errors.ts';
+import { parseRequiredCanonicalPositiveIntegerList } from '#lib/server/search-param-validation.ts';
 
 const MAX_RUN_IDS = 20;
 

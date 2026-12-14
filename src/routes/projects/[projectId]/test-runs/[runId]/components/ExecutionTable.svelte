@@ -1,16 +1,16 @@
 <script lang="ts">
-	import TouchCheckbox from '$lib/components/TouchCheckbox.svelte';
-	import * as m from '$lib/paraglide/messages.js';
+	import TouchCheckbox from '#lib/components/TouchCheckbox.svelte';
+	import * as m from '#lib/paraglide/messages.js';
 	import { invalidateAll } from '$app/navigation';
 	import { tick } from 'svelte';
 	import { SvelteMap } from 'svelte/reactivity';
 	import { toast } from 'svelte-sonner';
-	import * as Card from '$lib/components/ui/card/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { statusColorBg, executionStatusLabel } from '$lib/execution-status';
-	import PriorityBadge from '$lib/components/PriorityBadge.svelte';
-	import AttachmentManager from '$lib/components/AttachmentManager.svelte';
-	import CommentSection from '$lib/components/CommentSection.svelte';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { statusColorBg, executionStatusLabel } from '#lib/execution-status.ts';
+	import PriorityBadge from '#lib/components/PriorityBadge.svelte';
+	import AttachmentManager from '#lib/components/AttachmentManager.svelte';
+	import CommentSection from '#lib/components/CommentSection.svelte';
 	import ExecutionRow from './ExecutionRow.svelte';
 
 	interface FailureRecord {

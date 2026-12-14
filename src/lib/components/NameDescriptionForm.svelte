@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
 	import { superForm, type SuperValidated } from 'sveltekit-superforms';
-	import { lazyZodValidators } from '$lib/form-utils';
-	import * as m from '$lib/paraglide/messages.js';
-	import UnsavedChangesGuard from '$lib/components/UnsavedChangesGuard.svelte';
-	import FormErrorSummary from '$lib/components/patterns/FormErrorSummary.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
-	import { Textarea } from '$lib/components/ui/textarea';
+	import { lazyZodValidators } from '#lib/form-utils.ts';
+	import * as m from '#lib/paraglide/messages.js';
+	import UnsavedChangesGuard from '#lib/components/UnsavedChangesGuard.svelte';
+	import FormErrorSummary from '#lib/components/patterns/FormErrorSummary.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import { Textarea } from '#lib/components/ui/textarea/index.ts';
 
 	let {
 		initial,
@@ -36,8 +36,8 @@
 		{
 			validators: lazyZodValidators(async () =>
 				untrack(() => team)
-					? (await import('$lib/schemas/team.schema')).createTeamSchema
-					: (await import('$lib/schemas/project.schema')).createProjectSchema
+					? (await import('#lib/schemas/team.schema.ts')).createTeamSchema
+					: (await import('#lib/schemas/project.schema.ts')).createProjectSchema
 			),
 			autoFocusOnError: false,
 			scrollToError: 'off',

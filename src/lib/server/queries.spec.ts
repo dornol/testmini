@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createMockDb, mockSelectResult } from '$lib/server/test-helpers/mock-db';
+import { createMockDb, mockSelectResult } from '#lib/server/test-helpers/mock-db.ts';
 
 const mockDb = createMockDb();
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	tag: { id: 'tag.id', name: 'tag.name', color: 'tag.color', projectId: 'tag.project_id' },
 	testCaseTag: { tagId: 'tct.tag_id', testCaseId: 'tct.test_case_id' },
 	testCaseAssignee: { userId: 'tca.user_id', testCaseId: 'tca.test_case_id' },
@@ -26,8 +26,19 @@ vi.mock('$lib/server/db/schema', () => ({
 		isDefault: 'ec.is_default',
 		projectId: 'ec.project_id'
 	},
-	team: { id: 'team.id', name: 'team.name', description: 'team.description', createdAt: 'team.created_at' },
-	teamMember: { id: 'tm.id', teamId: 'tm.team_id', userId: 'tm.user_id', role: 'tm.role', joinedAt: 'tm.joined_at' }
+	team: {
+		id: 'team.id',
+		name: 'team.name',
+		description: 'team.description',
+		createdAt: 'team.created_at'
+	},
+	teamMember: {
+		id: 'tm.id',
+		teamId: 'tm.team_id',
+		userId: 'tm.user_id',
+		role: 'tm.role',
+		joinedAt: 'tm.joined_at'
+	}
 }));
 vi.mock('drizzle-orm', () => ({
 	eq: vi.fn((a: unknown, b: unknown) => [a, b]),
@@ -48,7 +59,7 @@ const {
 	loadUserTeams,
 	getNextPosition
 } = await import('./queries');
-const { priorityConfig, environmentConfig } = await import('$lib/server/db/schema');
+const { priorityConfig, environmentConfig } = await import('#lib/server/db/schema.ts');
 
 describe('queries', () => {
 	beforeEach(() => {
@@ -289,9 +300,15 @@ describe('queries', () => {
 	describe('loadTestCaseMetadata', () => {
 		it('should return combined metadata from all sub-queries', async () => {
 			const tags = [{ id: 1, name: 'smoke', color: '#ff0000' }];
-			const projectTags = [{ id: 1, name: 'smoke', color: '#ff0000' }, { id: 2, name: 'api', color: '#0000ff' }];
+			const projectTags = [
+				{ id: 1, name: 'smoke', color: '#ff0000' },
+				{ id: 2, name: 'api', color: '#0000ff' }
+			];
 			const assignees = [{ userId: 'user-1', userName: 'Alice', userImage: null }];
-			const members = [{ userId: 'user-1', userName: 'Alice', userImage: null }, { userId: 'user-2', userName: 'Bob', userImage: null }];
+			const members = [
+				{ userId: 'user-1', userName: 'Alice', userImage: null },
+				{ userId: 'user-2', userName: 'Bob', userImage: null }
+			];
 
 			// loadTestCaseMetadata calls 4 functions in parallel via Promise.all
 			// Each call invokes db.select(), so we build separate chainable mocks
@@ -341,8 +358,24 @@ describe('queries', () => {
 	describe('loadTeamMembers', () => {
 		it('should return members for a team', async () => {
 			const members = [
-				{ id: 1, userId: 'user-1', role: 'OWNER', joinedAt: new Date(), userName: 'Alice', userEmail: 'alice@example.com', userImage: null },
-				{ id: 2, userId: 'user-2', role: 'MEMBER', joinedAt: new Date(), userName: 'Bob', userEmail: 'bob@example.com', userImage: null }
+				{
+					id: 1,
+					userId: 'user-1',
+					role: 'OWNER',
+					joinedAt: new Date(),
+					userName: 'Alice',
+					userEmail: 'alice@example.com',
+					userImage: null
+				},
+				{
+					id: 2,
+					userId: 'user-2',
+					role: 'MEMBER',
+					joinedAt: new Date(),
+					userName: 'Bob',
+					userEmail: 'bob@example.com',
+					userImage: null
+				}
 			];
 			mockSelectResult(mockDb, members);
 
@@ -428,11 +461,7 @@ describe('queries', () => {
 		});
 
 		it('should return maxPosition + 1 when items exist', async () => {
-			mockSelectResult(mockDb, [
-				{ position: 0 },
-				{ position: 1 },
-				{ position: 2 }
-			]);
+			mockSelectResult(mockDb, [{ position: 0 }, { position: 1 }, { position: 2 }]);
 
 			const result = await getNextPosition(priorityConfig, 1);
 
@@ -440,11 +469,7 @@ describe('queries', () => {
 		});
 
 		it('should return maxPosition + 1 with non-sequential positions', async () => {
-			mockSelectResult(mockDb, [
-				{ position: 0 },
-				{ position: 5 },
-				{ position: 10 }
-			]);
+			mockSelectResult(mockDb, [{ position: 0 }, { position: 5 }, { position: 10 }]);
 
 			const result = await getNextPosition(environmentConfig, 2);
 
@@ -495,11 +520,7 @@ describe('queries', () => {
 		});
 
 		it('should return correct next position with environmentConfig table', async () => {
-			mockSelectResult(mockDb, [
-				{ position: 0 },
-				{ position: 1 },
-				{ position: 2 }
-			]);
+			mockSelectResult(mockDb, [{ position: 0 }, { position: 1 }, { position: 2 }]);
 
 			const result = await getNextPosition(environmentConfig, 5);
 
@@ -535,11 +556,7 @@ describe('queries', () => {
 		});
 
 		it('should handle large position values', async () => {
-			mockSelectResult(mockDb, [
-				{ position: 100 },
-				{ position: 500 },
-				{ position: 999 }
-			]);
+			mockSelectResult(mockDb, [{ position: 100 }, { position: 500 }, { position: 999 }]);
 
 			const result = await getNextPosition(priorityConfig, 1);
 

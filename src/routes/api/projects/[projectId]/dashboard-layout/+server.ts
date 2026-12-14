@@ -1,16 +1,16 @@
 import { json, error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { dashboardLayout } from '$lib/server/db/schema';
-import type { WidgetConfig } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { dashboardLayout } from '#lib/server/db/schema.ts';
+import type { WidgetConfig } from '#lib/server/db/schema.ts';
 import { and, eq } from 'drizzle-orm';
-import { withProjectAccess } from '$lib/server/api-handler';
+import { withProjectAccess } from '#lib/server/api-handler.ts';
 import {
 	MAX_LAYOUT_ITEMS,
 	reconcileDashboardLayout,
 	validateWidgetConfig
-} from '$lib/server/dashboard-layout';
-import { parseJsonBody } from '$lib/server/auth-utils';
-import { isPlainRecord } from '$lib/server/object-validation';
+} from '#lib/server/dashboard-layout.ts';
+import { parseJsonBody } from '#lib/server/auth-utils.ts';
+import { isPlainRecord } from '#lib/server/object-validation.ts';
 
 function validateRequestBody(body: unknown): Record<string, unknown> {
 	if (!isPlainRecord(body)) {

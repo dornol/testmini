@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createMockEvent } from '$lib/server/test-helpers/mock-event';
-import { testUser, adminUser } from '$lib/server/test-helpers/fixtures';
+import { createMockEvent } from '#lib/server/test-helpers/mock-event.ts';
+import { testUser, adminUser } from '#lib/server/test-helpers/fixtures.ts';
 
 const mockLookup = vi.fn();
 const mockFetch = vi.fn();
 
-vi.mock('$lib/server/db', () => ({ db: {} }));
+vi.mock('#lib/server/db/index.ts', () => ({ db: {} }));
 vi.mock('node:dns/promises', () => ({
 	lookup: mockLookup
 }));

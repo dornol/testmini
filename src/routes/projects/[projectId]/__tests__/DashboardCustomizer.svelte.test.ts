@@ -1,11 +1,11 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_LAYOUT } from '$lib/dashboard-widgets';
+import { DEFAULT_LAYOUT } from '#lib/dashboard-widgets.ts';
 import DashboardCustomizer from '../DashboardCustomizer.svelte';
 
 const { apiFetch } = vi.hoisted(() => ({ apiFetch: vi.fn().mockResolvedValue({}) }));
 
-vi.mock('$lib/api-client', () => ({ apiFetch }));
+vi.mock('#lib/api-client.ts', () => ({ apiFetch }));
 
 describe('DashboardCustomizer', () => {
 	beforeEach(() => {

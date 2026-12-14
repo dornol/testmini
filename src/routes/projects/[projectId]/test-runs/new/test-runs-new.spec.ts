@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createMockDb, mockSelectResult } from '$lib/server/test-helpers/mock-db';
-import { createMockEvent } from '$lib/server/test-helpers/mock-event';
-import { testUser, sampleTestCase, sampleTestRun } from '$lib/server/test-helpers/fixtures';
+import { createMockDb, mockSelectResult } from '#lib/server/test-helpers/mock-db.ts';
+import { createMockEvent } from '#lib/server/test-helpers/mock-event.ts';
+import { testUser, sampleTestCase, sampleTestRun } from '#lib/server/test-helpers/fixtures.ts';
 
 const mockDb = createMockDb();
 
@@ -9,8 +9,8 @@ const mockRequireAuth = vi.fn();
 const mockRequireProjectRole = vi.fn();
 const mockLoadProjectTags = vi.fn();
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	testCase: { id: 'id', projectId: 'project_id', key: 'key', latestVersionId: 'latest_version_id' },
 	testCaseVersion: { id: 'id', title: 'title', priority: 'priority' },
 	testRun: {
@@ -42,12 +42,12 @@ vi.mock('drizzle-orm', () => ({
 		{ raw: (s: string) => s }
 	)
 }));
-vi.mock('$lib/server/auth-utils', () => ({
+vi.mock('#lib/server/auth-utils.ts', () => ({
 	requireAuth: (...args: unknown[]) => mockRequireAuth(...args),
 	requireProjectRole: (...args: unknown[]) => mockRequireProjectRole(...args),
 	parseId: vi.fn((raw: string) => Number(raw))
 }));
-vi.mock('$lib/server/queries', () => ({
+vi.mock('#lib/server/queries.ts', () => ({
 	loadProjectTags: (...args: unknown[]) => mockLoadProjectTags(...args)
 }));
 

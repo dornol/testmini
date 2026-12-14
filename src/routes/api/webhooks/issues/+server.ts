@@ -1,14 +1,14 @@
 import type { RequestHandler } from './$types';
 import { json } from '@sveltejs/kit';
-import { badRequest, payloadTooLarge, MAX_WEBHOOK_BODY_SIZE } from '$lib/server/errors';
-import { db } from '$lib/server/db';
-import { issueLink, issueTrackerConfig, testCase } from '$lib/server/db/schema';
+import { badRequest, payloadTooLarge, MAX_WEBHOOK_BODY_SIZE } from '#lib/server/errors.ts';
+import { db } from '#lib/server/db/index.ts';
+import { issueLink, issueTrackerConfig, testCase } from '#lib/server/db/schema.ts';
 import { eq, and, or, inArray } from 'drizzle-orm';
-import { childLogger } from '$lib/server/logger';
+import { childLogger } from '#lib/server/logger.ts';
 import crypto from 'node:crypto';
-import { readRequestText } from '$lib/server/auth-utils';
-import { parseContentLengthHeader } from '$lib/server/request-size';
-import { redactSecrets } from '$lib/server/secret-redaction';
+import { readRequestText } from '#lib/server/auth-utils.ts';
+import { parseContentLengthHeader } from '#lib/server/request-size.ts';
+import { redactSecrets } from '#lib/server/secret-redaction.ts';
 
 const log = childLogger('issue-webhook');
 const MAX_ACTION_LENGTH = 100;

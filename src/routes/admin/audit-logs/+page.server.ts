@@ -1,8 +1,8 @@
 import type { PageServerLoad } from './$types';
-import { db } from '$lib/server/db';
-import { auditLog, user } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { auditLog, user } from '#lib/server/db/schema.ts';
 import { and, eq, gte, lte, count, desc } from 'drizzle-orm';
-import { parseCanonicalPositiveInteger } from '$lib/server/search-param-validation';
+import { parseCanonicalPositiveInteger } from '#lib/server/search-param-validation.ts';
 
 const LIMIT = 50;
 

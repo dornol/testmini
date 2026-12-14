@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { updateTestCaseSchema } from '$lib/schemas/test-case.schema';
-	import FormErrorSummary from '$lib/components/patterns/FormErrorSummary.svelte';
-	import { testCaseFieldTarget, localizeTestCaseErrors } from '$lib/test-case-form';
-	import { getLocale } from '$lib/paraglide/runtime';
+	import { updateTestCaseSchema } from '#lib/schemas/test-case.schema.ts';
+	import FormErrorSummary from '#lib/components/patterns/FormErrorSummary.svelte';
+	import { testCaseFieldTarget, localizeTestCaseErrors } from '#lib/test-case-form.ts';
+	import { getLocale } from '#lib/paraglide/runtime.js';
 	let editErrors = $state<{ path: string; messages: string[] }[]>([]);
 	let editErrorSummary = $state<HTMLDivElement | null>(null);
 	function editFieldTarget(path: string) {
@@ -14,27 +14,27 @@
 	function editFieldErrors(path: string) {
 		return editErrors.find((error) => error.path === path)?.messages ?? [];
 	}
-	import * as Sheet from '$lib/components/ui/sheet/index.js';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
-	import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
-	import * as Popover from '$lib/components/ui/popover/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Label } from '$lib/components/ui/label/index.js';
-	import { Textarea } from '$lib/components/ui/textarea/index.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
-	import TagBadge from '$lib/components/TagBadge.svelte';
-	import PriorityBadge from '$lib/components/PriorityBadge.svelte';
-	import StepsEditor from '$lib/components/StepsEditor.svelte';
+	import * as Sheet from '#lib/components/ui/sheet/index.js';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
+	import * as Popover from '#lib/components/ui/popover/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import TagBadge from '#lib/components/TagBadge.svelte';
+	import PriorityBadge from '#lib/components/PriorityBadge.svelte';
+	import StepsEditor from '#lib/components/StepsEditor.svelte';
 	import DetailSheetStepsTab from './DetailSheetStepsTab.svelte';
 	import DetailSheetCommentsTab from './DetailSheetCommentsTab.svelte';
 	import DetailSheetCustomFieldsTab from './DetailSheetCustomFieldsTab.svelte';
 	import VersionDiffDialog from './VersionDiffDialog.svelte';
-	import * as m from '$lib/paraglide/messages.js';
-	import { approvalStatusLabel } from '$lib/execution-status';
+	import * as m from '#lib/paraglide/messages.js';
+	import { approvalStatusLabel } from '#lib/execution-status.ts';
 	import { toast } from 'svelte-sonner';
-	import { apiFetch, apiPut, apiDelete, apiPost } from '$lib/api-client';
-	import { TAG_PALETTE } from '$lib/constants';
+	import { apiFetch, apiPut, apiDelete, apiPost } from '#lib/api-client.ts';
+	import { TAG_PALETTE } from '#lib/constants.ts';
 
 	let {
 		projectId,

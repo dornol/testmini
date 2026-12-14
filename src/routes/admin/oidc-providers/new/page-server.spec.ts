@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createMockDb, mockSelectResult } from '$lib/server/test-helpers/mock-db';
-import { adminUser, testUser } from '$lib/server/test-helpers/fixtures';
+import { createMockDb, mockSelectResult } from '#lib/server/test-helpers/mock-db.ts';
+import { adminUser, testUser } from '#lib/server/test-helpers/fixtures.ts';
 
 const mockDb = createMockDb();
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	oidcProvider: {
 		id: 'id',
 		slug: 'slug'
@@ -14,12 +14,12 @@ vi.mock('$lib/server/db/schema', () => ({
 vi.mock('drizzle-orm', () => ({
 	eq: vi.fn((a: unknown, b: unknown) => [a, b])
 }));
-vi.mock('$lib/server/crypto', () => ({
+vi.mock('#lib/server/crypto.ts', () => ({
 	encrypt: vi.fn((s: string) => `encrypted:${s}`)
 }));
 const mockValidateOidcProviderUrls = vi.hoisted(() => vi.fn());
 const mockValidateOidcProviderFields = vi.hoisted(() => vi.fn());
-vi.mock('$lib/server/oidc-provider-validation', () => ({
+vi.mock('#lib/server/oidc-provider-validation.ts', () => ({
 	validateOidcProviderFields: mockValidateOidcProviderFields,
 	validateOidcProviderUrls: mockValidateOidcProviderUrls
 }));

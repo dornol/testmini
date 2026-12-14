@@ -1,10 +1,10 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { db } from '$lib/server/db';
-import { testCycle } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { testCycle } from '#lib/server/db/schema.ts';
 import { ok, err, requireProjectCreator, mcpPositiveIdSchema } from '../helpers';
 import { eq, and, sql } from 'drizzle-orm';
-import { createTestCycleSchema, updateTestCycleSchema } from '$lib/schemas/test-cycle.schema';
+import { createTestCycleSchema, updateTestCycleSchema } from '#lib/schemas/test-cycle.schema.ts';
 
 function firstValidationError(error: { issues: Array<{ message: string }> }): string {
 	return error.issues[0]?.message ?? 'Invalid test cycle';

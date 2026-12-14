@@ -1,15 +1,15 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
 	import { page } from '$app/state';
-	import { apiFetch } from '$lib/api-client';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog';
-	import * as Dialog from '$lib/components/ui/dialog';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Textarea } from '$lib/components/ui/textarea';
-	import PageHeader from '$lib/components/patterns/PageHeader.svelte';
-	import * as m from '$lib/paraglide/messages.js';
-	import { getLocale } from '$lib/paraglide/runtime';
+	import { apiFetch } from '#lib/api-client.ts';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.ts';
+	import * as Dialog from '#lib/components/ui/dialog/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Textarea } from '#lib/components/ui/textarea/index.ts';
+	import PageHeader from '#lib/components/patterns/PageHeader.svelte';
+	import * as m from '#lib/paraglide/messages.js';
+	import { getLocale } from '#lib/paraglide/runtime.js';
 
 	let { data } = $props();
 	type ApiKey = {
@@ -23,7 +23,7 @@
 	type Agent = 'Claude Code' | 'Cursor' | 'Windsurf';
 
 	const endpoint = $derived(`/api/projects/${data.project.id}/api-keys`);
-	const mcpEndpoint = $derived(new URL('/api/mcp', page.url).href);
+	const mcpEndpoint = $derived(new URL('/api/mcp', page.url.href).href);
 	const mcpName = $derived(
 		data.project.name
 			.toLowerCase()

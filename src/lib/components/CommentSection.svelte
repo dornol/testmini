@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
-	import { apiFetch, apiPost, apiPatch, apiDelete } from '$lib/api-client';
-	import * as Card from '$lib/components/ui/card/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
-	import * as m from '$lib/paraglide/messages.js';
+	import { apiFetch, apiPost, apiPatch, apiDelete } from '#lib/api-client.ts';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import * as m from '#lib/paraglide/messages.js';
 	import CommentItem from './CommentItem.svelte';
 	import CommentForm from './CommentForm.svelte';
 

@@ -1,12 +1,12 @@
 import type { PageServerLoad, Actions } from './$types';
 import { error, redirect, fail } from '@sveltejs/kit';
 import { message } from 'sveltekit-superforms';
-import { childLogger } from '$lib/server/logger';
-import { createTeamSchema, type CreateTeamInput } from '$lib/schemas/team.schema';
-import { emptyForm, validateForm } from '$lib/server/form-utils';
-import { db } from '$lib/server/db';
-import { team, teamMember } from '$lib/server/db/schema';
-import { assertContentLengthUnderLimit } from '$lib/server/request-size';
+import { childLogger } from '#lib/server/logger.ts';
+import { createTeamSchema, type CreateTeamInput } from '#lib/schemas/team.schema.ts';
+import { emptyForm, validateForm } from '#lib/server/form-utils.ts';
+import { db } from '#lib/server/db/index.ts';
+import { team, teamMember } from '#lib/server/db/schema.ts';
+import { assertContentLengthUnderLimit } from '#lib/server/request-size.ts';
 
 const log = childLogger('team-create');
 const MAX_TEAM_CREATE_FORM_BODY_SIZE = 16 * 1024;

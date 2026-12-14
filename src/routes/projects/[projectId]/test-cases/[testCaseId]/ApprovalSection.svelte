@@ -1,11 +1,11 @@
 <script lang="ts">
-	import * as Card from '$lib/components/ui/card/index.js';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Textarea } from '$lib/components/ui/textarea/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import { toast } from 'svelte-sonner';
-	import { apiPost, apiFetch } from '$lib/api-client';
-	import * as m from '$lib/paraglide/messages.js';
+	import { apiPost, apiFetch } from '#lib/api-client.ts';
+	import * as m from '#lib/paraglide/messages.js';
 
 	export interface ApprovalHistoryEntry {
 		id: number;
@@ -26,7 +26,8 @@
 		editing: boolean;
 	}
 
-	let { projectId, testCaseId, initialApprovalStatus, userRole, canEdit, editing }: Props = $props();
+	let { projectId, testCaseId, initialApprovalStatus, userRole, canEdit, editing }: Props =
+		$props();
 
 	let approvalStatus = $state('DRAFT');
 	let approvalHistory = $state<ApprovalHistoryEntry[]>([]);
@@ -43,10 +44,12 @@
 		const projId = projectId;
 		apiFetch<{ approvalStatus: string; history: ApprovalHistoryEntry[] }>(
 			`/api/projects/${projId}/test-cases/${tcId}/approval`
-		).then((result) => {
-			approvalStatus = result.approvalStatus;
-			approvalHistory = result.history;
-		}).catch(() => {});
+		)
+			.then((result) => {
+				approvalStatus = result.approvalStatus;
+				approvalHistory = result.history;
+			})
+			.catch(() => {});
 	});
 
 	async function handleApprovalAction(action: string, comment?: string) {
@@ -76,50 +79,83 @@
 
 	function getApprovalBadgeClass(status: string): string {
 		switch (status) {
-			case 'IN_REVIEW': return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400';
-			case 'APPROVED': return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400';
-			case 'REJECTED': return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400';
-			default: return 'bg-muted text-muted-foreground';
+			case 'IN_REVIEW':
+				return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400';
+			case 'APPROVED':
+				return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400';
+			case 'REJECTED':
+				return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400';
+			default:
+				return 'bg-muted text-muted-foreground';
 		}
 	}
 
 	function getApprovalLabel(status: string): string {
 		switch (status) {
-			case 'DRAFT': return m.approval_draft();
-			case 'IN_REVIEW': return m.approval_in_review();
-			case 'APPROVED': return m.approval_approved();
-			case 'REJECTED': return m.approval_rejected();
-			default: return status;
+			case 'DRAFT':
+				return m.approval_draft();
+			case 'IN_REVIEW':
+				return m.approval_in_review();
+			case 'APPROVED':
+				return m.approval_approved();
+			case 'REJECTED':
+				return m.approval_rejected();
+			default:
+				return status;
 		}
 	}
 
 	const canApproveReject = $derived(userRole === 'PROJECT_ADMIN' || userRole === 'QA');
 	const latestRejection = $derived(
-		approvalStatus === 'REJECTED'
-			? approvalHistory.find((h) => h.toStatus === 'REJECTED')
-			: null
+		approvalStatus === 'REJECTED' ? approvalHistory.find((h) => h.toStatus === 'REJECTED') : null
 	);
 </script>
 
 <!-- Status + Actions row -->
 <div class="flex items-center gap-2 flex-wrap">
-	<span class="inline-flex items-center rounded px-2 py-0.5 text-xs font-medium {getApprovalBadgeClass(approvalStatus)}">
+	<span
+		class="inline-flex items-center rounded px-2 py-0.5 text-xs font-medium {getApprovalBadgeClass(
+			approvalStatus
+		)}"
+	>
 		{getApprovalLabel(approvalStatus)}
 	</span>
 	{#if canEdit && !editing}
 		{#if approvalStatus === 'DRAFT'}
-			<Button variant="outline" size="sm" disabled={approvalLoading} onclick={() => handleApprovalAction('submit_review')}>
+			<Button
+				variant="outline"
+				size="sm"
+				disabled={approvalLoading}
+				onclick={() => handleApprovalAction('submit_review')}
+			>
 				{m.approval_submit_review()}
 			</Button>
 		{:else if approvalStatus === 'IN_REVIEW' && canApproveReject}
-			<Button variant="outline" size="sm" class="text-green-700 border-green-300 hover:bg-green-50 dark:text-green-400 dark:border-green-700 dark:hover:bg-green-950" disabled={approvalLoading} onclick={() => handleApprovalAction('approve')}>
+			<Button
+				variant="outline"
+				size="sm"
+				class="text-green-700 border-green-300 hover:bg-green-50 dark:text-green-400 dark:border-green-700 dark:hover:bg-green-950"
+				disabled={approvalLoading}
+				onclick={() => handleApprovalAction('approve')}
+			>
 				{m.approval_approve()}
 			</Button>
-			<Button variant="outline" size="sm" class="text-red-700 border-red-300 hover:bg-red-50 dark:text-red-400 dark:border-red-700 dark:hover:bg-red-950" disabled={approvalLoading} onclick={() => (rejectDialogOpen = true)}>
+			<Button
+				variant="outline"
+				size="sm"
+				class="text-red-700 border-red-300 hover:bg-red-50 dark:text-red-400 dark:border-red-700 dark:hover:bg-red-950"
+				disabled={approvalLoading}
+				onclick={() => (rejectDialogOpen = true)}
+			>
 				{m.approval_reject()}
 			</Button>
 		{:else if approvalStatus === 'APPROVED' || approvalStatus === 'REJECTED'}
-			<Button variant="outline" size="sm" disabled={approvalLoading} onclick={() => handleApprovalAction('revert_draft')}>
+			<Button
+				variant="outline"
+				size="sm"
+				disabled={approvalLoading}
+				onclick={() => handleApprovalAction('revert_draft')}
+			>
 				{m.approval_revert_draft()}
 			</Button>
 		{/if}
@@ -142,7 +178,16 @@
 				<div class="absolute left-1.5 top-1 bottom-1 w-px bg-border"></div>
 				{#each approvalHistory as entry (entry.id)}
 					<div class="relative">
-						<div class="absolute -left-4 top-1 h-3 w-3 rounded-full border-2 border-background {entry.toStatus === 'APPROVED' ? 'bg-green-500' : entry.toStatus === 'REJECTED' ? 'bg-red-500' : entry.toStatus === 'IN_REVIEW' ? 'bg-yellow-500' : 'bg-muted-foreground'}"></div>
+						<div
+							class="absolute -left-4 top-1 h-3 w-3 rounded-full border-2 border-background {entry.toStatus ===
+							'APPROVED'
+								? 'bg-green-500'
+								: entry.toStatus === 'REJECTED'
+									? 'bg-red-500'
+									: entry.toStatus === 'IN_REVIEW'
+										? 'bg-yellow-500'
+										: 'bg-muted-foreground'}"
+						></div>
 						<div class="text-sm">
 							<span class="font-medium">{entry.userName}</span>
 							<span class="text-muted-foreground">
@@ -181,7 +226,11 @@
 				/>
 			</div>
 			<AlertDialog.Footer>
-				<AlertDialog.Cancel onclick={() => { rejectComment = ''; }}>{m.common_cancel()}</AlertDialog.Cancel>
+				<AlertDialog.Cancel
+					onclick={() => {
+						rejectComment = '';
+					}}>{m.common_cancel()}</AlertDialog.Cancel
+				>
 				<Button
 					variant="destructive"
 					disabled={approvalLoading || !rejectComment.trim()}

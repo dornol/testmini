@@ -6,14 +6,14 @@ import {
 	mockInsertReturning,
 	mockTransactionDeleteReturning,
 	mockUpdateReturning
-} from '$lib/server/test-helpers/mock-db';
+} from '#lib/server/test-helpers/mock-db.ts';
 import {
 	sampleProject,
 	sampleTestCase,
 	sampleTestCaseVersion,
 	sampleTestRun,
 	sampleExecution
-} from '$lib/server/test-helpers/fixtures';
+} from '#lib/server/test-helpers/fixtures.ts';
 
 /** Extract text from MCP resource content (handles TextResourceContents union) */
 function getResourceText(content: { uri: string; text?: string; blob?: string }): string {
@@ -23,11 +23,11 @@ function getResourceText(content: { uri: string; text?: string; blob?: string })
 const mockDb = createMockDb();
 const mockFindTestCaseWithLatestVersion = vi.fn();
 
-vi.mock('$lib/server/db', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({
 	db: mockDb,
 	findTestCaseWithLatestVersion: mockFindTestCaseWithLatestVersion
 }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/schema.ts', () => ({
 	project: {
 		id: 'id',
 		name: 'name',

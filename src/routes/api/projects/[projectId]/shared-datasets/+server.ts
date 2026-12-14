@@ -1,9 +1,9 @@
 import { error, json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { sharedDataSet } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { sharedDataSet } from '#lib/server/db/schema.ts';
 import { eq, asc } from 'drizzle-orm';
-import { parseJsonBody } from '$lib/server/auth-utils';
-import { withProjectAccess, withProjectRole } from '$lib/server/api-handler';
+import { parseJsonBody } from '#lib/server/auth-utils.ts';
+import { withProjectAccess, withProjectRole } from '#lib/server/api-handler.ts';
 import {
 	SHARED_DATASET_FIELDS,
 	validateDataSetName,
@@ -11,7 +11,7 @@ import {
 	validateDataSetRows,
 	validateRequestFields,
 	validateRequestBody
-} from '$lib/server/shared-dataset-validation';
+} from '#lib/server/shared-dataset-validation.ts';
 
 export const GET = withProjectAccess(async ({ projectId }) => {
 	const dataSets = await db

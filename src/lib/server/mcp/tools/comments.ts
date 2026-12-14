@@ -1,16 +1,16 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	testCase,
 	testRun,
 	testExecution,
 	testCaseComment,
 	executionComment
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema.ts';
 import { ok, err, requireProjectCreator, mcpPositiveIdSchema } from '../helpers';
 import { eq, and, desc, sql } from 'drizzle-orm';
-import { validateCommentContent } from '$lib/server/crud-helpers';
+import { validateCommentContent } from '#lib/server/crud-helpers.ts';
 
 async function mcpValidationError(
 	response: Response,

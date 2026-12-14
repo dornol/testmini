@@ -1,7 +1,7 @@
-import { badRequest } from '$lib/server/errors';
-import { validateRequestBody } from '$lib/server/id-list-validation';
-import { isPlainRecord } from '$lib/server/object-validation';
-import type { TestStep } from '$lib/server/db/schema';
+import { badRequest } from '#lib/server/errors.ts';
+import { validateRequestBody } from '#lib/server/id-list-validation.ts';
+import { isPlainRecord } from '#lib/server/object-validation.ts';
+import type { TestStep } from '#lib/server/db/schema.ts';
 
 const MAX_NAME_LENGTH = 200;
 const MAX_TEXT_LENGTH = 10000;

@@ -1,14 +1,14 @@
 import type { PageServerLoad, Actions } from './$types';
 import { error, fail, redirect } from '@sveltejs/kit';
 import { message } from 'sveltekit-superforms';
-import { addTeamMemberSchema } from '$lib/schemas/team.schema';
-import { emptyForm, validateForm, parsePositiveFormId } from '$lib/server/form-utils';
-import { db } from '$lib/server/db';
-import { teamMember, user } from '$lib/server/db/schema';
+import { addTeamMemberSchema } from '#lib/schemas/team.schema.ts';
+import { emptyForm, validateForm, parsePositiveFormId } from '#lib/server/form-utils.ts';
+import { db } from '#lib/server/db/index.ts';
+import { teamMember, user } from '#lib/server/db/schema.ts';
 import { eq, and, count } from 'drizzle-orm';
-import { requireAuth, isGlobalAdmin, parseId } from '$lib/server/auth-utils';
-import { loadTeamMembers } from '$lib/server/queries';
-import { assertContentLengthUnderLimit } from '$lib/server/request-size';
+import { requireAuth, isGlobalAdmin, parseId } from '#lib/server/auth-utils.ts';
+import { loadTeamMembers } from '#lib/server/queries.ts';
+import { assertContentLengthUnderLimit } from '#lib/server/request-size.ts';
 
 const TEAM_ROLES = ['OWNER', 'ADMIN', 'MEMBER'] as const;
 type TeamRole = (typeof TEAM_ROLES)[number];

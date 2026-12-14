@@ -1,13 +1,13 @@
 import { json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { testCase } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { testCase } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
-import { withProjectRole } from '$lib/server/api-handler';
-import { parseJsonObjectBody, parseId } from '$lib/server/auth-utils';
-import { updateRiskSchema } from '$lib/schemas/risk.schema';
-import { computeRiskLevel } from '$lib/server/risk-matrix';
-import { badRequest, notFound } from '$lib/server/errors';
-import { cacheDeleteProjectAnalytics } from '$lib/server/cache';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { parseJsonObjectBody, parseId } from '#lib/server/auth-utils.ts';
+import { updateRiskSchema } from '#lib/schemas/risk.schema.ts';
+import { computeRiskLevel } from '#lib/server/risk-matrix.ts';
+import { badRequest, notFound } from '#lib/server/errors.ts';
+import { cacheDeleteProjectAnalytics } from '#lib/server/cache.ts';
 
 export const GET = withProjectRole(
 	['PROJECT_ADMIN', 'QA', 'DEV', 'VIEWER'],

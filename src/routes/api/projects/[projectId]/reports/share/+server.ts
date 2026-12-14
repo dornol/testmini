@@ -1,11 +1,11 @@
 import { json, error } from '@sveltejs/kit';
-import { withProjectAccess, withProjectRole } from '$lib/server/api-handler';
-import { db } from '$lib/server/db';
-import { sharedReport } from '$lib/server/db/schema';
+import { withProjectAccess, withProjectRole } from '#lib/server/api-handler.ts';
+import { db } from '#lib/server/db/index.ts';
+import { sharedReport } from '#lib/server/db/schema.ts';
 import { eq } from 'drizzle-orm';
 import crypto from 'crypto';
-import { parseJsonObjectBody } from '$lib/server/auth-utils';
-import { isPlainRecord } from '$lib/server/object-validation';
+import { parseJsonObjectBody } from '#lib/server/auth-utils.ts';
+import { isPlainRecord } from '#lib/server/object-validation.ts';
 
 const MAX_NAME_LENGTH = 120;
 const MAX_EXPIRES_IN_DAYS = 365;

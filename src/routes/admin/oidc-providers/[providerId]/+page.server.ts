@@ -1,15 +1,15 @@
 import type { PageServerLoad, Actions } from './$types';
 import { fail, redirect, error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { oidcProvider, oidcAccount } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { oidcProvider, oidcAccount } from '#lib/server/db/schema.ts';
 import { eq, and, ne, count } from 'drizzle-orm';
-import { requireAuth, isGlobalAdmin, parseId } from '$lib/server/auth-utils';
-import { encrypt } from '$lib/server/crypto';
+import { requireAuth, isGlobalAdmin, parseId } from '#lib/server/auth-utils.ts';
+import { encrypt } from '#lib/server/crypto.ts';
 import {
 	validateOidcProviderFields,
 	validateOidcProviderUrls
-} from '$lib/server/oidc-provider-validation';
-import { assertContentLengthUnderLimit } from '$lib/server/request-size';
+} from '#lib/server/oidc-provider-validation.ts';
+import { assertContentLengthUnderLimit } from '#lib/server/request-size.ts';
 
 const MAX_OIDC_PROVIDER_FORM_BODY_SIZE = 16 * 1024;
 

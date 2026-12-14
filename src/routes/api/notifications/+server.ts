@@ -1,13 +1,13 @@
 import { json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { notification } from '$lib/server/db/schema';
-import { withAuth } from '$lib/server/api-handler';
+import { db } from '#lib/server/db/index.ts';
+import { notification } from '#lib/server/db/schema.ts';
+import { withAuth } from '#lib/server/api-handler.ts';
 import { and, eq, lt, desc } from 'drizzle-orm';
-import { badRequest } from '$lib/server/errors';
+import { badRequest } from '#lib/server/errors.ts';
 import {
 	parseOptionalPositiveIntegerSearchParam,
 	parsePositiveIntegerSearchParamStrict
-} from '$lib/server/search-param-validation';
+} from '#lib/server/search-param-validation.ts';
 
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;

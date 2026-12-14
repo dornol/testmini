@@ -1,11 +1,11 @@
 import type { PageServerLoad, Actions } from './$types';
 import { fail } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { oidcProvider, oidcAccount } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { oidcProvider, oidcAccount } from '#lib/server/db/schema.ts';
 import { eq, count, asc } from 'drizzle-orm';
-import { requireAuth, isGlobalAdmin } from '$lib/server/auth-utils';
-import { parsePositiveFormId } from '$lib/server/form-utils';
-import { assertContentLengthUnderLimit } from '$lib/server/request-size';
+import { requireAuth, isGlobalAdmin } from '#lib/server/auth-utils.ts';
+import { parsePositiveFormId } from '#lib/server/form-utils.ts';
+import { assertContentLengthUnderLimit } from '#lib/server/request-size.ts';
 
 const MAX_OIDC_PROVIDER_FORM_BODY_SIZE = 16 * 1024;
 

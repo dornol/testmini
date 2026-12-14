@@ -23,6 +23,10 @@ export default defineConfig({
 	snapshotPathTemplate: '{testDir}/{testFilePath}-snapshots/{arg}{ext}',
 	use: {
 		baseURL,
+		// A browser sends Origin on every change request, and SvelteKit 3 turns away one with neither
+		// Origin nor Content-Type (a body-less DELETE in a test's cleanup, for example). A request that
+		// sets its own origin, such as one posing as another site, still wins over this default.
+		extraHTTPHeaders: { origin: new URL(baseURL).origin },
 		trace: 'on-first-retry'
 	},
 	projects: [

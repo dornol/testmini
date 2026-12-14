@@ -1,12 +1,12 @@
 import type { PageServerLoad, Actions } from './$types';
 import { fail } from '@sveltejs/kit';
-import { db, col } from '$lib/server/db';
-import { project, projectMember } from '$lib/server/db/schema';
+import { db, col } from '#lib/server/db/index.ts';
+import { project, projectMember } from '#lib/server/db/schema.ts';
 import { eq, ilike, count, desc, sql } from 'drizzle-orm';
-import { requireAuth, isGlobalAdmin } from '$lib/server/auth-utils';
-import { parsePositiveIntegerSearchParam } from '$lib/server/search-param-validation';
-import { parsePositiveFormId } from '$lib/server/form-utils';
-import { assertContentLengthUnderLimit } from '$lib/server/request-size';
+import { requireAuth, isGlobalAdmin } from '#lib/server/auth-utils.ts';
+import { parsePositiveIntegerSearchParam } from '#lib/server/search-param-validation.ts';
+import { parsePositiveFormId } from '#lib/server/form-utils.ts';
+import { assertContentLengthUnderLimit } from '#lib/server/request-size.ts';
 
 const MAX_ADMIN_PROJECT_FORM_BODY_SIZE = 16 * 1024;
 

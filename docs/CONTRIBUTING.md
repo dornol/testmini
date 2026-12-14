@@ -498,6 +498,8 @@ E2E tests live in `e2e/tests/` and use Playwright with a custom auth fixture. Ru
 
 CI runs `pnpm test:e2e:build` instead, against the production build: some transforms only happen there. To reproduce CI, run `pnpm build` first; the command starts its own server on the port of `PLAYWRIGHT_BASE_URL` (default 5173, which must be free) and never reuses a running one. CI also starts from an empty database, so a spec must create the data it relies on.
 
+CI splits the suite into 4 shards that run side by side, each with its own server, database and Redis, so specs must not depend on one another. To run one shard locally: `pnpm test:e2e:build --shard=2/4`.
+
 **Structure:**
 - `e2e/global-setup.ts` — Registers a test user, saves auth state
 - `e2e/fixtures/auth.fixture.ts` — Reuses stored auth state

@@ -5,41 +5,22 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # The release workflow runs these same checks before it builds an image.
+  workflow_call:
+
+env:
+  DATABASE_URL: "postgres://ci:ci@localhost:5432/ci"
+  REDIS_URL: "redis://localhost:6379"
+  BETTER_AUTH_SECRET: "ci-test-secret-at-least-32-characters"
+  ORIGIN: "http://localhost:5173"
+  ADMIN_EMAIL: "admin@admin.local"
+  ADMIN_PASSWORD: "admin1234"
+  ADMIN_NAME: "admin"
 
 jobs:
-  ci:
+  # Everything that needs no database: a few minutes.
+  checks:
     runs-on: ubuntu-24.04
-    services:
-      postgres:
-        image: postgres:17-alpine
-        env:
-          POSTGRES_USER: ci
-          POSTGRES_PASSWORD: ci
-          POSTGRES_DB: ci
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U ci -d ci"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-      redis:
-        image: redis:7-alpine
-        ports:
-          - 6379:6379
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-    env:
-      DATABASE_URL: "postgres://ci:ci@localhost:5432/ci"
-      REDIS_URL: "redis://localhost:6379"
-      BETTER_AUTH_SECRET: "ci-test-secret-at-least-32-characters"
-      ORIGIN: "http://localhost:5173"
-      ADMIN_EMAIL: "admin@admin.local"
-      ADMIN_PASSWORD: "admin1234"
-      ADMIN_NAME: "admin"
     steps:
       - uses: actions/checkout@v5
 
@@ -75,12 +56,61 @@ jobs:
       - name: Build
         run: pnpm build
 
+  # The browser tests take most of the time, so they run as shards side by side. Each shard has its
+  # own server, database and Redis, so the specs must not depend on one another; the suite passes
+  # as 4 shards run one after the other on empty databases.
+  e2e:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v5
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
       - name: Install Playwright browser
         run: pnpm exec playwright install --with-deps chromium
 
       # Runs against the production build from the Build step, not the dev server.
-      - name: E2E tests
-        run: pnpm test:e2e:build
+      - name: E2E tests (shard ${{ matrix.shard }} of ${{ strategy.job-total }})
+        run: pnpm test:e2e:build --shard=${{ matrix.shard }}/${{ strategy.job-total }}
 
       # Also kept when the job passes, so the trace of a flaky test (it failed, then passed on the
       # retry) can be opened. A report with no failures is small.
@@ -88,7 +118,18 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v6
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: playwright-report/
           retention-days: 14
           if-no-files-found: ignore
+
+  # One status for the whole run, whatever the number of shards.
+  ci:
+    needs: [checks, e2e]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: All checks and every shard passed
+        run: |
+          echo "checks: ${{ needs.checks.result }}, e2e: ${{ needs.e2e.result }}"
+          [ "${{ needs.checks.result }}" = "success" ] && [ "${{ needs.e2e.result }}" = "success" ]

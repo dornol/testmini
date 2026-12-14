@@ -33,90 +33,10 @@ jobs:
             exit 1
           fi
 
-  # --- Verify before building ---
+  # --- Verify before building: the same checks and e2e shards as CI ---
   verify:
     needs: validate-tag
-    runs-on: ubuntu-24.04
-    services:
-      postgres:
-        image: postgres:17-alpine
-        env:
-          POSTGRES_USER: ci
-          POSTGRES_PASSWORD: ci
-          POSTGRES_DB: ci
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U ci -d ci"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-      redis:
-        image: redis:7-alpine
-        ports:
-          - 6379:6379
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-    env:
-      DATABASE_URL: "postgres://ci:ci@localhost:5432/ci"
-      REDIS_URL: "redis://localhost:6379"
-      BETTER_AUTH_SECRET: "ci-test-secret-at-least-32-characters"
-      ORIGIN: "http://localhost:5173"
-      ADMIN_EMAIL: "admin@admin.local"
-      ADMIN_PASSWORD: "admin1234"
-      ADMIN_NAME: "admin"
-    steps:
-      - uses: actions/checkout@v5
-
-      - uses: pnpm/action-setup@v5
-        with:
-          version: 10
-
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 24
-          cache: pnpm
-
-      - run: pnpm install --frozen-lockfile
-
-      - name: Production dependency audit
-        run: pnpm audit:prod
-
-      - name: Format check
-        run: pnpm format:check
-
-      - name: Lint
-        run: pnpm lint
-
-      - name: Svelte/type check
-        run: pnpm check
-
-      - name: Migration integrity
-        run: pnpm db:check
-
-      - name: Unit tests
-        run: pnpm test
-
-      - name: Build
-        run: pnpm build
-
-      - name: Install Playwright browser
-        run: pnpm exec playwright install --with-deps chromium
-
-      # Runs against the production build from the Build step, not the dev server.
-      - name: E2E tests
-        run: pnpm test:e2e:build
-
-      - name: Upload Playwright report
-        if: failure()
-        uses: actions/upload-artifact@v6
-        with:
-          name: playwright-report
-          path: playwright-report/
-          if-no-files-found: ignore
+    uses: ./.github/workflows/ci.yml
 
   # --- Build and push Docker image ---
   build-and-push:

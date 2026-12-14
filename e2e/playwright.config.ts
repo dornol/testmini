@@ -27,7 +27,9 @@ export default defineConfig({
 		// Origin nor Content-Type (a body-less DELETE in a test's cleanup, for example). A request that
 		// sets its own origin, such as one posing as another site, still wins over this default.
 		extraHTTPHeaders: { origin: new URL(baseURL).origin },
-		trace: 'on-first-retry'
+		// The trace of an attempt that failed, even when its retry passes: a flaky test is otherwise
+		// seen only as one line in the log.
+		trace: 'retain-on-failure'
 	},
 	projects: [
 		{

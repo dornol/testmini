@@ -104,9 +104,12 @@ test.describe.serial('Admin OIDC providers list UX', () => {
 	}) => {
 		await page.goto('/admin/oidc-providers');
 		await page.waitForLoadState('networkidle');
-		await page.getByRole('button', { name: `${name} 삭제` }).press('Enter');
 		const dialog = page.getByRole('alertdialog', { name: '삭제' });
-		await expect(dialog).toContainText(name);
+		// A key pressed before the page is hydrated is ignored, so press again until the dialog opens.
+		await expect(async () => {
+			await page.getByRole('button', { name: `${name} 삭제` }).press('Enter');
+			await expect(dialog).toContainText(name, { timeout: 2000 });
+		}).toPass({ timeout: 20_000 });
 		await dialog.getByRole('button', { name: '삭제', exact: true }).press('Enter');
 		await expect(page.getByRole('button', { name: `${name} 삭제` })).toBeHidden();
 	});

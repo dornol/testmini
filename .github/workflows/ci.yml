@@ -82,10 +82,13 @@ jobs:
       - name: E2E tests
         run: pnpm test:e2e:build
 
+      # Also kept when the job passes, so the trace of a flaky test (it failed, then passed on the
+      # retry) can be opened. A report with no failures is small.
       - name: Upload Playwright report
-        if: failure()
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v6
         with:
           name: playwright-report
           path: playwright-report/
+          retention-days: 14
           if-no-files-found: ignore

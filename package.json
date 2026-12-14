@@ -3,6 +3,9 @@
 	"private": true,
 	"version": "0.0.7",
 	"type": "module",
+	"engines": {
+		"node": ">=24"
+	},
 	"scripts": {
 		"dev": "vite dev --host",
 		"build": "node scripts/with-i18n-lock.mjs pnpm exec vite build && pnpm bundle:check",

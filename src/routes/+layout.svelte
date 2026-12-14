@@ -103,7 +103,11 @@
 <CommandPalette />
 
 {#if showProgress}
-	<div class="bg-muted-foreground/20 fixed top-0 right-0 left-0 z-50 h-0.5 overflow-hidden">
+	<div
+		role="progressbar"
+		aria-label={m.common_loading()}
+		class="bg-muted-foreground/20 fixed top-0 right-0 left-0 z-50 h-0.5 overflow-hidden"
+	>
 		<div
 			class="bg-muted-foreground/30 h-full w-1/3 animate-[shimmer_1.5s_ease-in-out_infinite]"
 		></div>

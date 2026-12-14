@@ -1601,7 +1601,9 @@
 							items: dndGroups,
 							flipDurationMs,
 							type: 'groups',
-							dragDisabled: dndDisabled
+							dragDisabled: dndDisabled,
+							// An empty or locked zone has nothing to drag, so it is not a Tab stop.
+							zoneTabIndex: dndDisabled || dndGroups.length === 0 ? -1 : 0
 						}}
 						onconsider={(e) => handleGroupDndConsider(e)}
 						onfinalize={(e) => handleGroupDndFinalize(e)}
@@ -1669,7 +1671,8 @@
 												items: group.items,
 												flipDurationMs,
 												type: 'testcases',
-												dragDisabled: dndDisabled
+												dragDisabled: dndDisabled,
+												zoneTabIndex: dndDisabled || group.items.length === 0 ? -1 : 0
 											}}
 											onconsider={(e) => handleTcDndConsider(group.id, e)}
 											onfinalize={(e) => handleTcDndFinalize(group.id, e)}
@@ -1716,7 +1719,8 @@
 										items: dndUncategorized,
 										flipDurationMs,
 										type: 'testcases',
-										dragDisabled: dndDisabled
+										dragDisabled: dndDisabled,
+										zoneTabIndex: dndDisabled || dndUncategorized.length === 0 ? -1 : 0
 									}}
 									onconsider={(e) => handleTcDndConsider(null, e)}
 									onfinalize={(e) => handleTcDndFinalize(null, e)}

@@ -141,6 +141,28 @@ describe('profile page: password', () => {
 		await waitFor(() => expect(document.activeElement).toBe(alert));
 	});
 
+	it.each([
+		['password_rate_limited', 429, 'Too many attempts'],
+		['password_server_error', 500, 'Something went wrong on the server'],
+		['password_unavailable', 400, 'no password to change']
+	])('shows %s as that, and does not blame the current password', async (code, status, text) => {
+		view();
+		await userEvent.type(field('Current Password'), 'old-password');
+		await userEvent.type(field('New Password'), 'new-password-1');
+		await userEvent.type(field('Confirm New Password'), 'new-password-1');
+		await submitForm('?/changePassword', {
+			type: 'failure',
+			status,
+			data: { passwordError: code }
+		});
+		const alert = await screen.findByRole('alert');
+		expect(alert.textContent).toContain(text);
+		expect(alert.textContent).not.toContain('incorrect');
+		expect(field('Current Password').getAttribute('aria-invalid')).not.toBe('true');
+		// The typed values are kept so a retry does not start from nothing.
+		expect(field('New Password').value).toBe('new-password-1');
+	});
+
 	it('hides the password section for accounts without a password', () => {
 		view({ hasPassword: false });
 		expect(screen.queryByLabelText('Current Password')).toBeNull();

@@ -9,6 +9,7 @@ import { auth } from '$lib/server/auth';
 import { parsePositiveFormId } from '$lib/server/form-utils';
 import { unlinkOidcAccount } from '$lib/server/oidc-account-links';
 import { assertContentLengthUnderLimit } from '$lib/server/request-size';
+import { logger } from '$lib/server/logger';
 
 const MAX_PROFILE_NAME_LENGTH = 100;
 const MAX_PASSWORD_LENGTH = 1024;
@@ -104,6 +105,27 @@ export const load: PageServerLoad = async ({ locals }) => {
 	};
 };
 
+/**
+ * What a failed Better Auth password change means for the user. Reading every failure as "wrong
+ * password" made a rate limit or a server error look like a typo in the current password.
+ */
+function passwordChangeFailure(err: unknown): { status: number; code: string } {
+	const { statusCode, body } = (err ?? {}) as { statusCode?: unknown; body?: { code?: unknown } };
+	const status = typeof statusCode === 'number' ? statusCode : 500;
+	const code = typeof body?.code === 'string' ? body.code : '';
+	if (status === 429) return { status: 429, code: 'password_rate_limited' };
+	if (code === 'INVALID_PASSWORD') return { status: 400, code: 'password_wrong' };
+	if (code === 'PASSWORD_TOO_SHORT') {
+		return { status: 400, code: 'Password must be at least 8 characters' };
+	}
+	if (code === 'PASSWORD_TOO_LONG') {
+		return { status: 400, code: `Password must be ${MAX_PASSWORD_LENGTH} characters or less` };
+	}
+	if (code === 'CREDENTIAL_ACCOUNT_NOT_FOUND') return { status: 400, code: 'password_unavailable' };
+	if (status >= 500) return { status: 500, code: 'password_server_error' };
+	return { status: 400, code: 'password_failed' };
+}
+
 export const actions: Actions = {
 	updateName: async ({ request, locals }) => {
 		const authUser = requireAuth(locals);
@@ -172,8 +194,10 @@ export const actions: Actions = {
 					newPassword
 				}
 			});
-		} catch {
-			return fail(400, { passwordError: 'password_wrong' });
+		} catch (err) {
+			const failure = passwordChangeFailure(err);
+			if (failure.status >= 500) logger.error({ err }, 'Password change failed');
+			return fail(failure.status, { passwordError: failure.code });
 		}
 
 		return { passwordSuccess: true };

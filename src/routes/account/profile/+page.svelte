@@ -103,6 +103,9 @@
 		const text = typeof raw === 'string' ? raw : '';
 		if (text === 'password_mismatch') return ['confirmPassword', m.profile_password_mismatch()];
 		if (text === 'password_wrong') return ['currentPassword', m.profile_password_wrong()];
+		if (text === 'password_rate_limited') return [null, m.profile_password_rate_limited()];
+		if (text === 'password_unavailable') return [null, m.profile_password_unavailable()];
+		if (text === 'password_server_error') return [null, m.profile_password_server_error()];
 		if (text.startsWith('Password must be at least'))
 			return ['newPassword', m.profile_password_too_short()];
 		if (text.startsWith('Password must be')) return ['newPassword', m.profile_password_too_long()];

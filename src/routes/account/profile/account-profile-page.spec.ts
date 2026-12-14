@@ -5,6 +5,7 @@ import { testUser } from '$lib/server/test-helpers/fixtures';
 
 const mockDb = createMockDb();
 const mockChangePassword = vi.fn();
+const mockLogError = vi.fn();
 
 vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
 vi.mock('$lib/server/db/schema', () => ({
@@ -46,6 +47,9 @@ vi.mock('drizzle-orm', () => ({
 	and: vi.fn((...args: unknown[]) => args),
 	asc: vi.fn((a: unknown) => ['asc', a]),
 	count: vi.fn(() => 'count')
+}));
+vi.mock('$lib/server/logger', () => ({
+	logger: { error: (...args: unknown[]) => mockLogError(...args) }
 }));
 vi.mock('$lib/server/auth-utils', () => ({
 	requireAuth: vi.fn().mockReturnValue(testUser)
@@ -246,6 +250,102 @@ describe('/account/profile +page.server', () => {
 				data: { passwordError: 'Password must be 1024 characters or less' }
 			});
 			expect(mockChangePassword).not.toHaveBeenCalled();
+		});
+	});
+
+	describe('actions.changePassword when Better Auth refuses', () => {
+		/** What Better Auth throws: an APIError carries a numeric statusCode and body.code. */
+		const refusal = (statusCode: number, code?: string) =>
+			Object.assign(new Error(code ?? 'refused'), { statusCode, body: { code, message: code } });
+
+		const attempt = async () =>
+			actions.changePassword(
+				createMockEvent({
+					method: 'POST',
+					formData: createPasswordFormData({
+						currentPassword: 'current-password',
+						newPassword: 'new-password',
+						confirmPassword: 'new-password'
+					}),
+					user: testUser
+				})
+			);
+
+		beforeEach(() => {
+			mockChangePassword.mockReset();
+			mockLogError.mockReset();
+		});
+
+		it('reports success', async () => {
+			mockChangePassword.mockResolvedValue({});
+			expect(await attempt()).toEqual({ passwordSuccess: true });
+		});
+
+		it('says the current password is wrong only when it is', async () => {
+			mockChangePassword.mockRejectedValue(refusal(400, 'INVALID_PASSWORD'));
+			expect(await attempt()).toMatchObject({
+				status: 400,
+				data: { passwordError: 'password_wrong' }
+			});
+		});
+
+		it('reports a rate limit as one, not as a wrong password', async () => {
+			mockChangePassword.mockRejectedValue(refusal(429, 'TOO_MANY_REQUESTS'));
+			expect(await attempt()).toMatchObject({
+				status: 429,
+				data: { passwordError: 'password_rate_limited' }
+			});
+			expect(mockLogError).not.toHaveBeenCalled();
+		});
+
+		it('reports a server failure as one and logs it', async () => {
+			const failure = new Error('connection refused');
+			mockChangePassword.mockRejectedValue(failure);
+			expect(await attempt()).toMatchObject({
+				status: 500,
+				data: { passwordError: 'password_server_error' }
+			});
+			expect(mockLogError).toHaveBeenCalledWith({ err: failure }, 'Password change failed');
+		});
+
+		it('treats a 5xx response from Better Auth as a server failure too', async () => {
+			mockChangePassword.mockRejectedValue(refusal(500, 'FAILED_TO_UPDATE_USER'));
+			expect(await attempt()).toMatchObject({
+				status: 500,
+				data: { passwordError: 'password_server_error' }
+			});
+		});
+
+		it('keeps the length messages the form already maps to the new password field', async () => {
+			mockChangePassword.mockRejectedValue(refusal(400, 'PASSWORD_TOO_SHORT'));
+			expect(await attempt()).toMatchObject({
+				data: { passwordError: 'Password must be at least 8 characters' }
+			});
+			mockChangePassword.mockRejectedValue(refusal(400, 'PASSWORD_TOO_LONG'));
+			expect(await attempt()).toMatchObject({
+				data: { passwordError: 'Password must be 1024 characters or less' }
+			});
+		});
+
+		it('tells an account without a password apart', async () => {
+			mockChangePassword.mockRejectedValue(refusal(400, 'CREDENTIAL_ACCOUNT_NOT_FOUND'));
+			expect(await attempt()).toMatchObject({ data: { passwordError: 'password_unavailable' } });
+		});
+
+		it('falls back to a generic failure for any other client error', async () => {
+			mockChangePassword.mockRejectedValue(refusal(403, 'SOMETHING_ELSE'));
+			expect(await attempt()).toMatchObject({
+				status: 400,
+				data: { passwordError: 'password_failed' }
+			});
+		});
+
+		it('does not break on a thrown value that is not an error object', async () => {
+			mockChangePassword.mockRejectedValue(undefined);
+			expect(await attempt()).toMatchObject({
+				status: 500,
+				data: { passwordError: 'password_server_error' }
+			});
 		});
 	});
 

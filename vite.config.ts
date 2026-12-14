@@ -1,12 +1,17 @@
+import adapter from '@sveltejs/adapter-node';
 import { defineConfig } from 'vitest/config';
 
 import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import tailwindcss from '@tailwindcss/vite';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { visualizer } from 'rollup-plugin-visualizer';
-import { paraglideDirectImports } from './scripts/vite-paraglide-direct-imports';
+import { paraglideDirectImports } from './scripts/vite-paraglide-direct-imports.ts';
 
 const analyze = process.env.ANALYZE === 'true';
+const dev = process.env.NODE_ENV !== 'production';
+type ConnectSrc = NonNullable<
+	NonNullable<NonNullable<Parameters<typeof sveltekit>[0]>['csp']>['directives']
+>['connect-src'];
 
 export default defineConfig({
 	server: {
@@ -17,7 +22,23 @@ export default defineConfig({
 	},
 	plugins: [
 		tailwindcss(),
-		sveltekit(),
+		sveltekit({
+			adapter: adapter(),
+			csp: {
+				directives: {
+					'default-src': ['self'],
+					'script-src': dev ? ['self', 'unsafe-inline'] : ['self'],
+					'style-src': ['self', 'unsafe-inline'],
+					'img-src': ['self', 'data:', 'blob:', 'https:'],
+					'font-src': ['self'],
+					// A development host name is not one of the source forms the type knows about.
+					'connect-src': (dev
+						? ['self', 'ws://localhost:5173', 'ws://127.0.0.1:5173', 'ws://home-macmini:5173']
+						: ['self']) as ConnectSrc,
+					'frame-ancestors': ['none']
+				}
+			}
+		}),
 		paraglideVitePlugin({ project: './project.inlang', outdir: './src/lib/paraglide' }),
 		paraglideDirectImports('./messages/ko.json'),
 		analyze &&

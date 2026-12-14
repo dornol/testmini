@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { Textarea } from '$lib/components/ui/textarea/index.js';
-	import { Label } from '$lib/components/ui/label/index.js';
-	import { parseGherkin, stepsToGherkin, type GherkinStep } from '$lib/gherkin-parser';
-	import * as m from '$lib/paraglide/messages.js';
+	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import { parseGherkin, stepsToGherkin, type GherkinStep } from '#lib/gherkin-parser.ts';
+	import * as m from '#lib/paraglide/messages.js';
 
 	const generatedId = $props.id();
 	let {

@@ -1,10 +1,10 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { db } from '$lib/server/db';
-import { testCase, tag, testCaseTag } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { testCase, tag, testCaseTag } from '#lib/server/db/schema.ts';
 import { ok, err, requireProjectCreator, mcpPositiveIdSchema } from '../helpers';
 import { eq, and, sql } from 'drizzle-orm';
-import { createTagSchema, updateTagSchema } from '$lib/schemas/tag.schema';
+import { createTagSchema, updateTagSchema } from '#lib/schemas/tag.schema.ts';
 
 function firstValidationError(error: { issues: Array<{ message: string }> }): string {
 	return error.issues[0]?.message ?? 'Invalid tag';

@@ -1,11 +1,11 @@
-import { json, error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { testCaseVersion, user } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { db } from '#lib/server/db/index.ts';
+import { testCaseVersion, user } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
-import { parseId } from '$lib/server/auth-utils';
-import { withProjectAccess } from '$lib/server/api-handler';
-import { requireTestCase } from '$lib/server/queries';
-import { parseCanonicalPositiveInteger } from '$lib/server/search-param-validation';
+import { parseId } from '#lib/server/auth-utils.ts';
+import { withProjectAccess } from '#lib/server/api-handler.ts';
+import { requireTestCase } from '#lib/server/queries.ts';
+import { parseCanonicalPositiveInteger } from '#lib/server/search-param-validation.ts';
 
 function parseVersionNo(value: string | null, label: string): number {
 	if (value === null || value === '') {
@@ -68,5 +68,5 @@ export const GET = withProjectAccess(async ({ params, url, projectId }) => {
 		error(404, 'One or both versions not found');
 	}
 
-	return json({ v1: ver1Row, v2: ver2Row });
+	return Response.json({ v1: ver1Row, v2: ver2Row });
 });

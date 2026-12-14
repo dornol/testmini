@@ -1,12 +1,12 @@
-import { json, error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { issueLink, issueTrackerConfig, testCase } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { db } from '#lib/server/db/index.ts';
+import { issueLink, issueTrackerConfig, testCase } from '#lib/server/db/schema.ts';
 import { and, eq } from 'drizzle-orm';
-import { withProjectRole } from '$lib/server/api-handler';
-import { notFound, badRequest } from '$lib/server/errors';
-import { updateIssueState } from '$lib/server/issue-tracker';
-import { parseJsonBody, parseId } from '$lib/server/auth-utils';
-import { isPlainRecord } from '$lib/server/object-validation';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { notFound, badRequest } from '#lib/server/errors.ts';
+import { updateIssueState } from '#lib/server/issue-tracker.ts';
+import { parseJsonBody, parseId } from '#lib/server/auth-utils.ts';
+import { isPlainRecord } from '#lib/server/object-validation.ts';
 
 function validateRequestBody(body: unknown): Record<string, unknown> | Response {
 	if (!isPlainRecord(body)) {
@@ -100,6 +100,6 @@ export const POST = withProjectRole(
 			}
 		}
 
-		return json({ success: true, state });
+		return Response.json({ success: true, state });
 	}
 );

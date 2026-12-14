@@ -1,40 +1,40 @@
 <script lang="ts">
-	import FormErrorSummary from '$lib/components/patterns/FormErrorSummary.svelte';
+	import FormErrorSummary from '#lib/components/patterns/FormErrorSummary.svelte';
 	import {
 		testCaseFieldTarget,
 		localizeTestCaseErrors,
 		testCaseErrorMessage
-	} from '$lib/test-case-form';
+	} from '#lib/test-case-form.ts';
 	import { tick } from 'svelte';
 	let errorSummary = $state<HTMLDivElement | null>(null);
 	import { superForm } from 'sveltekit-superforms';
-	import { lazyZodValidators } from '$lib/form-utils';
-	import * as Card from '$lib/components/ui/card/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Label } from '$lib/components/ui/label/index.js';
-	import { Textarea } from '$lib/components/ui/textarea/index.js';
-	import { Checkbox } from '$lib/components/ui/checkbox/index.js';
-	import StepsEditor from '$lib/components/StepsEditor.svelte';
-	import GherkinEditor from '$lib/components/GherkinEditor.svelte';
-	import * as Select from '$lib/components/ui/select/index.js';
-	import * as Tabs from '$lib/components/ui/tabs/index.js';
+	import { lazyZodValidators } from '#lib/form-utils.ts';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
+	import StepsEditor from '#lib/components/StepsEditor.svelte';
+	import GherkinEditor from '#lib/components/GherkinEditor.svelte';
+	import * as Select from '#lib/components/ui/select/index.js';
+	import * as Tabs from '#lib/components/ui/tabs/index.js';
 	import {
 		parseGherkin,
 		stepsToGherkin,
 		stepsToGherkinSteps,
 		gherkinStepsToSteps
-	} from '$lib/gherkin-parser';
+	} from '#lib/gherkin-parser.ts';
 	import TemplateSelector from '../TemplateSelector.svelte';
-	import UnsavedChangesGuard from '$lib/components/UnsavedChangesGuard.svelte';
-	import PriorityBadge from '$lib/components/PriorityBadge.svelte';
-	import * as m from '$lib/paraglide/messages.js';
+	import UnsavedChangesGuard from '#lib/components/UnsavedChangesGuard.svelte';
+	import PriorityBadge from '#lib/components/PriorityBadge.svelte';
+	import * as m from '#lib/paraglide/messages.js';
 
 	let { data } = $props();
 	let formDirty = $state(false);
 
 	const validators = lazyZodValidators(() =>
-		import('$lib/schemas/test-case.schema').then((module) => module.createTestCaseSchema)
+		import('#lib/schemas/test-case.schema.ts').then((module) => module.createTestCaseSchema)
 	);
 	const { form, errors, allErrors, enhance, submitting, tainted } = superForm(
 		// svelte-ignore state_referenced_locally

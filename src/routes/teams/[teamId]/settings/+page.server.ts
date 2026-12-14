@@ -1,13 +1,17 @@
 import type { PageServerLoad, Actions } from './$types';
 import { error, fail, redirect } from '@sveltejs/kit';
 import { superValidate, message } from 'sveltekit-superforms';
-import { createTeamSchema, updateTeamSchema, type UpdateTeamInput } from '$lib/schemas/team.schema';
-import { zodAdapter } from '$lib/server/form-utils';
-import { childLogger } from '$lib/server/logger';
-import { db } from '$lib/server/db';
-import { team, teamMember, project } from '$lib/server/db/schema';
+import {
+	createTeamSchema,
+	updateTeamSchema,
+	type UpdateTeamInput
+} from '#lib/schemas/team.schema.ts';
+import { zodAdapter } from '#lib/server/form-utils.ts';
+import { childLogger } from '#lib/server/logger.ts';
+import { db } from '#lib/server/db/index.ts';
+import { team, teamMember, project } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
-import { requireAuth, isGlobalAdmin, parseId } from '$lib/server/auth-utils';
+import { requireAuth, isGlobalAdmin, parseId } from '#lib/server/auth-utils.ts';
 
 const fullForm = zodAdapter(createTeamSchema);
 const partialForm = zodAdapter(updateTeamSchema);

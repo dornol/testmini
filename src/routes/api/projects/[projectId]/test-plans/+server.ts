@@ -1,15 +1,15 @@
-import { error, json } from '@sveltejs/kit';
-import { validationError } from '$lib/server/errors';
-import { db, col } from '$lib/server/db';
-import { testPlan, testPlanTestCase, testRun, user } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { validationError } from '#lib/server/errors.ts';
+import { db, col } from '#lib/server/db/index.ts';
+import { testPlan, testPlanTestCase, testRun, user } from '#lib/server/db/schema.ts';
 import { eq, sql } from 'drizzle-orm';
-import { parseJsonObjectBody } from '$lib/server/auth-utils';
-import { withProjectAccess, withProjectRole } from '$lib/server/api-handler';
-import { createTestPlanSchema } from '$lib/schemas/test-plan.schema';
+import { parseJsonObjectBody } from '#lib/server/auth-utils.ts';
+import { withProjectAccess, withProjectRole } from '#lib/server/api-handler.ts';
+import { createTestPlanSchema } from '#lib/schemas/test-plan.schema.ts';
 import {
 	validateOptionalReleaseId,
 	validateTestCaseIdsInProject
-} from '$lib/server/project-reference-validation';
+} from '#lib/server/project-reference-validation.ts';
 
 export const GET = withProjectAccess(async ({ projectId, url }) => {
 	const statusFilter = url.searchParams.get('status');
@@ -82,7 +82,7 @@ export const GET = withProjectAccess(async ({ projectId, url }) => {
 		)
 		.orderBy(testPlan.createdAt);
 
-	return json(plans);
+	return Response.json(plans);
 });
 
 export const POST = withProjectRole(
@@ -137,6 +137,6 @@ export const POST = withProjectRole(
 			return created;
 		});
 
-		return json({ id: plan.id }, { status: 201 });
+		return Response.json({ id: plan.id }, { status: 201 });
 	}
 );

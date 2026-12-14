@@ -1,11 +1,11 @@
-import { error, json } from '@sveltejs/kit';
-import { conflict } from '$lib/server/errors';
-import { db } from '$lib/server/db';
-import { testCaseGroup, testCase } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { conflict } from '#lib/server/errors.ts';
+import { db } from '#lib/server/db/index.ts';
+import { testCaseGroup, testCase } from '#lib/server/db/schema.ts';
 import { eq, sql, count, asc } from 'drizzle-orm';
-import { parseJsonBody } from '$lib/server/auth-utils';
-import { withProjectAccess, withProjectRole } from '$lib/server/api-handler';
-import { validateCreateTestCaseGroupInput } from '$lib/server/test-case-group-validation';
+import { parseJsonBody } from '#lib/server/auth-utils.ts';
+import { withProjectAccess, withProjectRole } from '#lib/server/api-handler.ts';
+import { validateCreateTestCaseGroupInput } from '#lib/server/test-case-group-validation.ts';
 
 export const GET = withProjectAccess(async ({ projectId }) => {
 	const groups = await db
@@ -22,7 +22,7 @@ export const GET = withProjectAccess(async ({ projectId }) => {
 		.groupBy(testCaseGroup.id)
 		.orderBy(asc(testCaseGroup.sortOrder));
 
-	return json(groups);
+	return Response.json(groups);
 });
 
 export const POST = withProjectRole(
@@ -59,6 +59,6 @@ export const POST = withProjectRole(
 
 		if (!created) error(500, 'Failed to create test case group');
 
-		return json(created, { status: 201 });
+		return Response.json(created, { status: 201 });
 	}
 );

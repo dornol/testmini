@@ -5,7 +5,7 @@
 		SHORTCUTS_CONTEXT_KEY,
 		SHORTCUT_COMBOS,
 		type ShortcutsContext
-	} from '$lib/shortcuts';
+	} from '#lib/shortcuts.ts';
 	import ShortcutHintPanel from './ShortcutHintPanel.svelte';
 
 	// Hint panel visibility state

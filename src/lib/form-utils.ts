@@ -10,7 +10,7 @@ type ClientAdapter<T extends FormSchema> = ReturnType<typeof zod4Client<T>>;
  * The server validates every submission anyway, so the page is already usable without them.
  *
  * Pass the schema as a dynamic import so it stays out of the page's first download:
- * `lazyZodValidators(() => import('$lib/schemas/x.schema').then((m) => m.xSchema))`.
+ * `lazyZodValidators(() => import('#lib/schemas/x.schema').then((m) => m.xSchema))`.
  */
 export function lazyZodValidators<T extends FormSchema>(load: () => Promise<T>): ClientAdapter<T> {
 	let adapter: Promise<ClientAdapter<T>> | undefined;

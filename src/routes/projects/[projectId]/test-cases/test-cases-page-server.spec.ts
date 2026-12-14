@@ -1,14 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createMockDb, mockUpdateReturning } from '$lib/server/test-helpers/mock-db';
-import { createMockEvent } from '$lib/server/test-helpers/mock-event';
-import { testUser } from '$lib/server/test-helpers/fixtures';
+import { createMockDb, mockUpdateReturning } from '#lib/server/test-helpers/mock-db.ts';
+import { createMockEvent } from '#lib/server/test-helpers/mock-event.ts';
+import { testUser } from '#lib/server/test-helpers/fixtures.ts';
 
 const mockDb = createMockDb();
 mockDb.query.issueTrackerConfig = { findFirst: vi.fn() };
 const mockRequireProjectRole = vi.fn();
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	testCase: {
 		id: 'id',
 		projectId: 'project_id',
@@ -84,7 +84,7 @@ vi.mock('drizzle-orm', () => ({
 		values
 	}))
 }));
-vi.mock('$lib/server/auth-utils', () => ({
+vi.mock('#lib/server/auth-utils.ts', () => ({
 	requireAuth: vi.fn((locals: App.Locals) => {
 		if (!locals.user) throw new Error('Authentication required');
 		return locals.user;
@@ -92,12 +92,12 @@ vi.mock('$lib/server/auth-utils', () => ({
 	requireProjectRole: mockRequireProjectRole,
 	parseId: vi.fn((raw: string | undefined) => Number(raw))
 }));
-vi.mock('$lib/server/queries', () => ({
+vi.mock('#lib/server/queries.ts', () => ({
 	loadProjectTags: vi.fn().mockResolvedValue([]),
 	loadBatchTags: vi.fn().mockResolvedValue({}),
 	loadBatchAssignees: vi.fn().mockResolvedValue({})
 }));
-vi.mock('$lib/server/test-case-filters', () => ({
+vi.mock('#lib/server/test-case-filters.ts', () => ({
 	applyExecutionStatusFilter: vi.fn((testCases: unknown[]) => testCases),
 	buildTestCaseConditions: vi.fn(() => []),
 	loadTestCaseExecutionMap: vi.fn().mockResolvedValue({}),

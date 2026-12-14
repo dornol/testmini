@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createMockDb } from '$lib/server/test-helpers/mock-db';
-import { createMockEvent } from '$lib/server/test-helpers/mock-event';
-import { testUser } from '$lib/server/test-helpers/fixtures';
+import { createMockDb } from '#lib/server/test-helpers/mock-db.ts';
+import { createMockEvent } from '#lib/server/test-helpers/mock-event.ts';
+import { testUser } from '#lib/server/test-helpers/fixtures.ts';
 
 const mockDb = createMockDb();
 
@@ -18,8 +18,8 @@ function mockSelectResults(...results: unknown[][]) {
 	mockDb.select.mockImplementation(() => chainResult(results.shift() ?? []));
 }
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	testCase: {
 		id: 'test_case.id',
 		key: 'test_case.key',
@@ -73,9 +73,10 @@ vi.mock('drizzle-orm', () => ({
 	ilike: vi.fn((field: unknown, value: unknown) => ['ilike', field, value]),
 	or: vi.fn((...args: unknown[]) => ['or', ...args])
 }));
-vi.mock('$lib/server/auth-utils', async () => {
-	const actual =
-		await vi.importActual<typeof import('$lib/server/auth-utils')>('$lib/server/auth-utils');
+vi.mock('#lib/server/auth-utils.ts', async () => {
+	const actual = await vi.importActual<typeof import('#lib/server/auth-utils.ts')>(
+		'#lib/server/auth-utils.ts'
+	);
 	return {
 		...actual,
 		requireProjectAccess: vi.fn().mockResolvedValue({ role: 'QA' })
@@ -84,7 +85,7 @@ vi.mock('$lib/server/auth-utils', async () => {
 
 const { GET } = await import('./+server');
 const drizzle = await import('drizzle-orm');
-const authUtils = await import('$lib/server/auth-utils');
+const authUtils = await import('#lib/server/auth-utils.ts');
 
 describe('/api/projects/[projectId]/search', () => {
 	beforeEach(() => {

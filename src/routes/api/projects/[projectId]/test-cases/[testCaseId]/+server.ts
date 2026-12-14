@@ -1,16 +1,16 @@
-import { json, error } from '@sveltejs/kit';
-import { db, findTestCaseWithLatestVersion } from '$lib/server/db';
-import { testCase, testCaseVersion, user, customField } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { db, findTestCaseWithLatestVersion } from '#lib/server/db/index.ts';
+import { testCase, testCaseVersion, user, customField } from '#lib/server/db/schema.ts';
 import { eq, and, desc } from 'drizzle-orm';
-import { parseJsonBody, parseId } from '$lib/server/auth-utils';
-import { withProjectAccess, withProjectRole } from '$lib/server/api-handler';
-import { loadTestCaseMetadata, requireTestCase } from '$lib/server/queries';
-import { badRequest, conflict } from '$lib/server/errors';
+import { parseJsonBody, parseId } from '#lib/server/auth-utils.ts';
+import { withProjectAccess, withProjectRole } from '#lib/server/api-handler.ts';
+import { loadTestCaseMetadata, requireTestCase } from '#lib/server/queries.ts';
+import { badRequest, conflict } from '#lib/server/errors.ts';
 import {
 	validateTestCasePatchPayload,
 	validateTestCasePutPayload
-} from '$lib/server/test-case-update-validation';
-import { cacheDeleteProjectAnalytics } from '$lib/server/cache';
+} from '#lib/server/test-case-update-validation.ts';
+import { cacheDeleteProjectAnalytics } from '#lib/server/cache.ts';
 
 export const GET = withProjectAccess(async ({ params, projectId }) => {
 	const testCaseId = parseId(params.testCaseId, 'test case ID');
@@ -38,7 +38,7 @@ export const GET = withProjectAccess(async ({ params, projectId }) => {
 	const { assignedTags, projectTags, assignedAssignees, projectMembers } =
 		await loadTestCaseMetadata(testCaseId, projectId);
 
-	return json({
+	return Response.json({
 		testCase: {
 			id: tc.id,
 			key: tc.key,
@@ -172,7 +172,7 @@ export const PATCH = withProjectRole(
 		}
 
 		cacheDeleteProjectAnalytics(projectId);
-		return json({ success: true });
+		return Response.json({ success: true });
 	}
 );
 
@@ -232,7 +232,7 @@ export const PUT = withProjectRole(
 		});
 
 		cacheDeleteProjectAnalytics(projectId);
-		return json({ success: true });
+		return Response.json({ success: true });
 	}
 );
 
@@ -249,5 +249,5 @@ export const DELETE = withProjectRole(['PROJECT_ADMIN'], async ({ params, projec
 	}
 
 	cacheDeleteProjectAnalytics(projectId);
-	return json({ success: true });
+	return Response.json({ success: true });
 });

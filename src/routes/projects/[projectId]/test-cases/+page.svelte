@@ -1,15 +1,15 @@
 <script lang="ts">
-	import { executionStatusLabel } from '$lib/execution-status';
-	import TouchCheckbox from '$lib/components/TouchCheckbox.svelte';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { executionStatusLabel } from '#lib/execution-status.ts';
+	import TouchCheckbox from '#lib/components/TouchCheckbox.svelte';
+	import { goto, refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
-	import TagBadge from '$lib/components/TagBadge.svelte';
-	import * as m from '$lib/paraglide/messages.js';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import TagBadge from '#lib/components/TagBadge.svelte';
+	import * as m from '#lib/paraglide/messages.js';
 	import { toast } from 'svelte-sonner';
-	import { apiPut, apiPost, apiPatch, apiDelete } from '$lib/api-client';
+	import { apiPut, apiPost, apiPatch, apiDelete } from '#lib/api-client.ts';
 	import {
 		dragHandleZone,
 		dragHandle,
@@ -18,11 +18,11 @@
 	} from 'svelte-dnd-action';
 	import { flip } from 'svelte/animate';
 	import { untrack } from 'svelte';
-	import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
-	import * as Select from '$lib/components/ui/select/index.js';
-	import * as Popover from '$lib/components/ui/popover/index.js';
-	import VirtualList from '$lib/components/VirtualList.svelte';
-	import AddCircleButton from '$lib/components/AddCircleButton.svelte';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
+	import * as Select from '#lib/components/ui/select/index.js';
+	import * as Popover from '#lib/components/ui/popover/index.js';
+	import VirtualList from '#lib/components/VirtualList.svelte';
+	import AddCircleButton from '#lib/components/AddCircleButton.svelte';
 	import TestCaseOverlays from './TestCaseOverlays.svelte';
 	import TestCaseFilterBar from './TestCaseFilterBar.svelte';
 	import TestCaseBulkActionBar from './TestCaseBulkActionBar.svelte';
@@ -34,8 +34,8 @@
 	import TestCaseGroupHeaderContent from './TestCaseGroupHeaderContent.svelte';
 	import TestCaseUncategorizedHeaderContent from './TestCaseUncategorizedHeaderContent.svelte';
 	import TestCaseAvatarStack from './TestCaseAvatarStack.svelte';
-	import PriorityBadge from '$lib/components/PriorityBadge.svelte';
-	import { TAG_PALETTE } from '$lib/constants';
+	import PriorityBadge from '#lib/components/PriorityBadge.svelte';
+	import { TAG_PALETTE } from '#lib/constants.ts';
 
 	type ProjectPriority = { name: string; color: string };
 
@@ -202,7 +202,7 @@
 
 	function addRunColumn(runId: string) {
 		if (!runId) return;
-		const params = new URLSearchParams(page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		const current = data.selectedRunIds;
 		const id = Number(runId);
 		if (current.includes(id)) return;
@@ -213,7 +213,7 @@
 	}
 
 	function removeRunColumn(runId: number) {
-		const params = new URLSearchParams(page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		const newIds = data.selectedRunIds.filter((id) => id !== runId);
 		params.set('runIds', newIds.join(','));
 		params.set('page', '1');
@@ -221,14 +221,14 @@
 	}
 
 	function buildPageUrl(targetPage: number): string {
-		const params = new URLSearchParams(page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		params.set('page', String(targetPage));
 		if (data.pagination.limit !== 100) params.set('limit', String(data.pagination.limit));
 		return `${basePath}?${params.toString()}`;
 	}
 
 	function buildExportUrl(format: 'csv' | 'json'): string {
-		const params = new URLSearchParams(page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		params.delete('page');
 		params.delete('limit');
 		params.set('format', format);
@@ -286,7 +286,7 @@
 				`/api/projects/${data.project.id}/test-runs/${runId}/executions/${executionId}/status`,
 				{ status: newStatus }
 			);
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			// error toast handled by apiPut
 		} finally {
@@ -303,7 +303,7 @@
 			await apiDelete(
 				`/api/projects/${data.project.id}/test-runs/${runId}/executions/${executionId}`
 			);
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			// error toast handled by apiDelete
 		} finally {
@@ -313,7 +313,7 @@
 	}
 
 	async function addExecution(tcId: number, runId: number, event: MouseEvent) {
-		// Capture position before async operations (element may unmount after invalidateAll)
+		// Capture position before async operations (element may unmount after refreshAll)
 		const btn = event.currentTarget as HTMLElement;
 		const pos = popoverPosition(btn, 128, 240, 2);
 
@@ -321,7 +321,7 @@
 			await apiPost(`/api/projects/${data.project.id}/test-runs/${runId}/executions`, {
 				testCaseId: tcId
 			});
-			await invalidateAll();
+			await refreshAll();
 			// Open status dropdown at the captured position
 			openDropdown = { tcId, runId, x: pos.x, y: pos.y };
 		} catch {
@@ -424,7 +424,7 @@
 
 	let colConfig = $state(buildAllColumns());
 
-	// Re-sync when server data changes (e.g. after invalidateAll)
+	// Re-sync when server data changes (e.g. after refreshAll)
 	$effect(() => {
 		// Track references
 		data.columnSettings;
@@ -588,7 +588,7 @@
 			await apiPatch(`/api/projects/${data.project.id}/test-cases/${tcId}`, {
 				[field]: value.trim()
 			});
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			// error toast handled by apiPatch
 		}
@@ -639,7 +639,7 @@
 			await apiPatch(`/api/projects/${data.project.id}/test-cases/${tcId}`, {
 				priority: newPriority
 			});
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			// error toast handled by apiPatch
 		} finally {
@@ -680,7 +680,7 @@
 			await apiPatch(`/api/projects/${data.project.id}/test-cases/${tcId}`, {
 				customFields: { [String(cfId)]: value }
 			});
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			// error toast handled by apiPatch
 		} finally {
@@ -715,7 +715,7 @@
 				testCaseIds: [tcId],
 				userId
 			});
-			await invalidateAll();
+			await refreshAll();
 			if (savedPopover) assigneePopover = savedPopover;
 		} catch {
 			toast.error(m.error_operation_failed());
@@ -754,7 +754,7 @@
 				testCaseIds: [tcId],
 				tagId
 			});
-			await invalidateAll();
+			await refreshAll();
 			if (savedPopover) tagPopover = savedPopover;
 		} catch {
 			toast.error(m.error_operation_failed());
@@ -778,7 +778,7 @@
 			toast.success(m.tag_created());
 			tagSearchInput = '';
 			newTagColor = TAG_PALETTE[0];
-			await invalidateAll();
+			await refreshAll();
 			if (savedPopover) tagPopover = savedPopover;
 		} catch {
 			toast.error(m.error_operation_failed());
@@ -842,7 +842,7 @@
 		try {
 			await apiPatch(`/api/projects/${data.project.id}/test-case-groups/${gId}`, { name: newName });
 			toast.success(m.group_updated());
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			// error toast handled by apiPatch
 		}
@@ -863,7 +863,7 @@
 			toast.success(m.group_deleted());
 			deleteGroupOpen = false;
 			deleteGroupId = null;
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			// error toast handled by apiDelete
 		}
@@ -888,7 +888,7 @@
 			});
 		} catch {
 			// error toast handled by apiPut
-			await invalidateAll();
+			await refreshAll();
 		}
 	}
 
@@ -940,7 +940,7 @@
 			await apiPut(`/api/projects/${data.project.id}/test-cases/reorder`, { items });
 		} catch {
 			// error toast handled by apiPut
-			await invalidateAll();
+			await refreshAll();
 		}
 	}
 </script>
@@ -1035,7 +1035,7 @@
 			}}
 			oncomplete={() => {
 				selectedTcIds = new Set();
-				invalidateAll();
+				refreshAll();
 			}}
 			onclear={() => {
 				selectedTcIds = new Set();
@@ -1609,7 +1609,7 @@
 						onfinalize={(e) => handleGroupDndFinalize(e)}
 					>
 						{#each dndGroups as group (group.id)}
-							<div animate:flip={{ duration: flipDurationMs }}>
+							<div role="listitem" animate:flip={{ duration: flipDurationMs }}>
 								{#if !hasActiveFilters || group.items.length > 0}
 									<!-- Group separator row -->
 									<div
@@ -1680,6 +1680,7 @@
 										>
 											{#each group.items as tc (tc.id)}
 												<div
+													role="listitem"
 													animate:flip={{ duration: flipDurationMs }}
 													class="flex items-center gap-2 px-3 py-1.5 border-b hover:bg-muted/30 group/row text-xs"
 												>
@@ -1728,6 +1729,7 @@
 								>
 									{#each dndUncategorized as tc (tc.id)}
 										<div
+											role="listitem"
 											animate:flip={{ duration: flipDurationMs }}
 											class="flex items-center gap-2 px-3 py-1.5 border-b hover:bg-muted/30 group/row text-xs"
 										>
@@ -2147,5 +2149,5 @@
 	currentUserId={data.user?.id ?? ''}
 	userRole={data.userRole}
 	hasIssueTracker={data.hasIssueTracker}
-	onchange={() => invalidateAll()}
+	onchange={() => refreshAll()}
 />

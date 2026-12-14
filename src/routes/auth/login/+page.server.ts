@@ -1,11 +1,11 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { db } from '$lib/server/db';
-import { oidcProvider } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { oidcProvider } from '#lib/server/db/schema.ts';
 import { eq, asc } from 'drizzle-orm';
-import { auth } from '$lib/server/auth';
-import { parseOptionalFormString } from '$lib/server/form-utils';
-import { assertContentLengthUnderLimit } from '$lib/server/request-size';
+import { auth } from '#lib/server/auth.ts';
+import { parseOptionalFormString } from '#lib/server/form-utils.ts';
+import { assertContentLengthUnderLimit } from '#lib/server/request-size.ts';
 
 const MAX_AUTH_FORM_BODY_SIZE = 16 * 1024;
 

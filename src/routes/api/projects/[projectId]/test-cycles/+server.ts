@@ -1,12 +1,12 @@
-import { error, json } from '@sveltejs/kit';
-import { db, col } from '$lib/server/db';
-import { testCycle, testRun, user } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { db, col } from '#lib/server/db/index.ts';
+import { testCycle, testRun, user } from '#lib/server/db/schema.ts';
 import { eq, and, sql } from 'drizzle-orm';
-import { withProjectAccess, withProjectRole } from '$lib/server/api-handler';
-import { parseJsonObjectBody } from '$lib/server/auth-utils';
-import { createTestCycleSchema } from '$lib/schemas/test-cycle.schema';
-import { validationError, conflict } from '$lib/server/errors';
-import { validateOptionalReleaseId } from '$lib/server/project-reference-validation';
+import { withProjectAccess, withProjectRole } from '#lib/server/api-handler.ts';
+import { parseJsonObjectBody } from '#lib/server/auth-utils.ts';
+import { createTestCycleSchema } from '#lib/schemas/test-cycle.schema.ts';
+import { validationError, conflict } from '#lib/server/errors.ts';
+import { validateOptionalReleaseId } from '#lib/server/project-reference-validation.ts';
 
 export const GET = withProjectAccess(async ({ projectId, url }) => {
 	const statusFilter = url.searchParams.get('status');
@@ -37,7 +37,7 @@ export const GET = withProjectAccess(async ({ projectId, url }) => {
 		.where(and(...conditions))
 		.orderBy(testCycle.cycleNumber);
 
-	return json(cycles);
+	return Response.json(cycles);
 });
 
 export const POST = withProjectRole(
@@ -77,6 +77,6 @@ export const POST = withProjectRole(
 
 		if (!created) error(500, 'Failed to create test cycle');
 
-		return json(created, { status: 201 });
+		return Response.json(created, { status: 201 });
 	}
 );

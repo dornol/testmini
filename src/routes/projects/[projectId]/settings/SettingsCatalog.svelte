@@ -1,16 +1,15 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { enhance } from '$app/forms';
-	import { invalidateAll } from '$app/navigation';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import { enhance, type SubmitFunction } from '$app/forms';
+	import { refreshAll } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Textarea } from '$lib/components/ui/textarea';
-	import PageHeader from '$lib/components/patterns/PageHeader.svelte';
-	import { TAG_PALETTE } from '$lib/constants';
-	import * as m from '$lib/paraglide/messages.js';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Textarea } from '#lib/components/ui/textarea/index.ts';
+	import PageHeader from '#lib/components/patterns/PageHeader.svelte';
+	import { TAG_PALETTE } from '#lib/constants.ts';
+	import * as m from '#lib/paraglide/messages.js';
 
 	type Kind = 'tag' | 'priority' | 'environment';
 	type Item = {
@@ -138,7 +137,7 @@
 			return async ({ result }) => {
 				try {
 					if (result.type === 'success') {
-						await invalidateAll();
+						await refreshAll();
 						pending = null;
 						if (action === 'create') {
 							formElement.reset();
@@ -348,9 +347,9 @@
 								<details class="min-w-0 basis-full sm:flex-1">
 									<summary
 										class="cursor-pointer rounded-sm py-1 text-sm focus-visible:outline-2 focus-visible:outline-ring"
+										>{@render itemLabel(item)}</summary
 									>
-										{@render itemLabel(item)}
-									</summary>
+
 									<dl class="mt-3 space-y-2 border-s pl-3 text-sm [overflow-wrap:anywhere]">
 										{#each [{ value: item.baseUrl, label: m.env_base_url() }, { value: item.credentials, label: m.env_credentials() }, { value: item.memo, label: m.env_memo() }] as detail}
 											{#if detail.value}

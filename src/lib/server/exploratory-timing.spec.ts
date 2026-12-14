@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { exploratoryElapsedSeconds } from '$lib/exploratory-time';
+import { exploratoryElapsedSeconds } from '#lib/exploratory-time.ts';
 import { exploratoryTimingUpdate } from './exploratory-timing';
 
 const paused = {

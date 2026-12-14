@@ -1,8 +1,8 @@
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
 import postgres from 'postgres';
 import { drizzle } from 'drizzle-orm/postgres-js';
-import { logger } from '$lib/server/logger';
-import { env } from '$env/dynamic/private';
+import { logger } from '#lib/server/logger.ts';
+import { DATABASE_URL } from '$app/env/private';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -28,7 +28,8 @@ function checkMigrationIntegrity(migrationsFolder: string) {
 	const unregistered = sqlFiles.filter((f) => !registeredTags.has(f));
 
 	if (unregistered.length > 0) {
-		const msg = `Unregistered migration files found: ${unregistered.join(', ')}. ` +
+		const msg =
+			`Unregistered migration files found: ${unregistered.join(', ')}. ` +
 			`These will NOT be applied. Use "pnpm db:generate" to create migrations properly, ` +
 			`or add entries to drizzle/meta/_journal.json manually.`;
 		logger.error(msg);
@@ -39,7 +40,8 @@ function checkMigrationIntegrity(migrationsFolder: string) {
 	// the last DB migration's created_at and silently skips if when <= created_at
 	for (let i = 1; i < entries.length; i++) {
 		if (entries[i].when <= entries[i - 1].when) {
-			const msg = `Migration timestamp order violation: ${entries[i].tag} (when=${entries[i].when}) ` +
+			const msg =
+				`Migration timestamp order violation: ${entries[i].tag} (when=${entries[i].when}) ` +
 				`<= ${entries[i - 1].tag} (when=${entries[i - 1].when}). ` +
 				`Drizzle will silently skip this migration. Fix the "when" value in _journal.json.`;
 			logger.error(msg);
@@ -57,12 +59,12 @@ function checkMigrationIntegrity(migrationsFolder: string) {
 export async function runMigrations() {
 	if (g[key]) return;
 
-	if (!env.DATABASE_URL) throw new Error('DATABASE_URL is not set');
+	if (!DATABASE_URL) throw new Error('DATABASE_URL is not set');
 
 	const migrationsFolder = 'drizzle';
 	checkMigrationIntegrity(migrationsFolder);
 
-	const migrationClient = postgres(env.DATABASE_URL, { max: 1 });
+	const migrationClient = postgres(DATABASE_URL, { max: 1 });
 
 	try {
 		const migrationDb = drizzle(migrationClient);
@@ -76,7 +78,8 @@ export async function runMigrations() {
 			SELECT count(*)::int as count FROM drizzle.__drizzle_migrations
 		`;
 		if (count < expectedCount) {
-			const msg = `Migration verification failed: DB has ${count} migrations but journal has ${expectedCount} entries. ` +
+			const msg =
+				`Migration verification failed: DB has ${count} migrations but journal has ${expectedCount} entries. ` +
 				`Some migrations were silently skipped. Check journal "when" timestamps are strictly ascending.`;
 			logger.error(msg);
 			throw new Error(msg);

@@ -13,8 +13,10 @@ const mockLog = vi.hoisted(() => ({
 vi.mock('nodemailer', () => ({
 	default: { createTransport: mockCreateTransport }
 }));
-vi.mock('$env/dynamic/private', () => ({ env: mockEnv }));
-vi.mock('$lib/server/logger', () => ({
+vi.mock('$app/env/private', async () =>
+	(await import('#lib/server/test-helpers/env-mock.ts')).envModule(() => mockEnv)
+);
+vi.mock('#lib/server/logger.ts', () => ({
 	childLogger: () => mockLog
 }));
 

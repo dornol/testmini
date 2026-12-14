@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createMockEvent } from '$lib/server/test-helpers/mock-event';
-import { testUser, adminUser } from '$lib/server/test-helpers/fixtures';
+import { createMockEvent } from '#lib/server/test-helpers/mock-event.ts';
+import { testUser, adminUser } from '#lib/server/test-helpers/fixtures.ts';
 
 // ---------------------------------------------------------------------------
 // Mock lock utilities before importing the route handler
@@ -12,20 +12,21 @@ const mockRefreshLock = vi.fn();
 const mockGetLockInfo = vi.fn();
 const mockRequireTestCase = vi.fn();
 
-vi.mock('$lib/server/lock', () => ({
+vi.mock('#lib/server/lock.ts', () => ({
 	acquireLock: mockAcquireLock,
 	releaseLock: mockReleaseLock,
 	refreshLock: mockRefreshLock,
 	getLockInfo: mockGetLockInfo
 }));
 
-vi.mock('$lib/server/queries', () => ({
+vi.mock('#lib/server/queries.ts', () => ({
 	requireTestCase: mockRequireTestCase
 }));
 
-vi.mock('$lib/server/auth-utils', async () => {
-	const actual =
-		await vi.importActual<typeof import('$lib/server/auth-utils')>('$lib/server/auth-utils');
+vi.mock('#lib/server/auth-utils.ts', async () => {
+	const actual = await vi.importActual<typeof import('#lib/server/auth-utils.ts')>(
+		'#lib/server/auth-utils.ts'
+	);
 	return {
 		...actual,
 		requireProjectRole: vi.fn().mockResolvedValue({ role: 'QA' })
@@ -33,7 +34,7 @@ vi.mock('$lib/server/auth-utils', async () => {
 });
 
 const { GET, POST, PUT, DELETE } = await import('./+server');
-const authUtils = await import('$lib/server/auth-utils');
+const authUtils = await import('#lib/server/auth-utils.ts');
 
 // ---------------------------------------------------------------------------
 // Constants

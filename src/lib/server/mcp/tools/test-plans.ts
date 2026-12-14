@@ -1,6 +1,6 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	testCase,
 	testCaseVersion,
@@ -9,10 +9,10 @@ import {
 	testPlan,
 	testPlanTestCase,
 	testPlanSignoff
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema.ts';
 import { ok, err, requireProjectCreator, mcpPositiveIdSchema, mcpIdListSchema } from '../helpers';
 import { eq, and, sql, inArray } from 'drizzle-orm';
-import { createTestPlanSchema, updateTestPlanSchema } from '$lib/schemas/test-plan.schema';
+import { createTestPlanSchema, updateTestPlanSchema } from '#lib/schemas/test-plan.schema.ts';
 
 function firstValidationError(error: { issues: Array<{ message: string }> }): string {
 	return error.issues[0]?.message ?? 'Invalid test plan';

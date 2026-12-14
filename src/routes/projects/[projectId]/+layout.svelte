@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import { cn } from '$lib/utils';
-	import * as m from '$lib/paraglide/messages.js';
-	import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
+	import { cn } from '#lib/utils.ts';
+	import * as m from '#lib/paraglide/messages.js';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 
 	let { data, children } = $props();
 	let tabList: HTMLDivElement;

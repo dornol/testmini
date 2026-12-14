@@ -2,7 +2,7 @@ import { page } from 'vitest/browser';
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import NotificationBell from './NotificationBell.svelte';
-import { setLocale } from '$lib/paraglide/runtime';
+import { setLocale } from '#lib/paraglide/runtime.js';
 
 function mockFetch(data: unknown = { items: [], nextCursor: null, hasMore: false }) {
 	return vi.fn().mockResolvedValue({

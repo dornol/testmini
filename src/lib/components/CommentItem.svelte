@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Textarea } from '$lib/components/ui/textarea/index.js';
-	import * as m from '$lib/paraglide/messages.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import * as m from '#lib/paraglide/messages.js';
 
 	interface Comment {
 		id: number;
@@ -81,7 +81,9 @@
 </script>
 
 <div class="flex gap-3">
-	<div class="bg-muted flex {avatarSize} flex-shrink-0 items-center justify-center rounded-full text-xs font-medium">
+	<div
+		class="bg-muted flex {avatarSize} flex-shrink-0 items-center justify-center rounded-full text-xs font-medium"
+	>
 		{#if comment.userImage}
 			<img
 				src={comment.userImage}
@@ -106,11 +108,7 @@
 			<div class="mt-2 space-y-2">
 				<Textarea bind:value={editContent} rows={isReply ? 2 : 3} class="text-sm" />
 				<div class="flex gap-2">
-					<Button
-						size="sm"
-						disabled={editSubmitting || !editContent.trim()}
-						onclick={onsaveedit}
-					>
+					<Button size="sm" disabled={editSubmitting || !editContent.trim()} onclick={onsaveedit}>
 						{m.comment_save()}
 					</Button>
 					<Button size="sm" variant="outline" onclick={oncanceledit}>
@@ -122,26 +120,17 @@
 			<p class="mt-1 whitespace-pre-wrap text-sm">{comment.content}</p>
 			<div class="mt-1.5 flex items-center gap-2">
 				{#if canReply}
-					<button
-						class="text-muted-foreground hover:text-foreground text-xs"
-						onclick={onreply}
-					>
+					<button class="text-muted-foreground hover:text-foreground text-xs" onclick={onreply}>
 						{m.comment_reply()}
 					</button>
 				{/if}
 				{#if canEdit}
-					<button
-						class="text-muted-foreground hover:text-foreground text-xs"
-						onclick={onedit}
-					>
+					<button class="text-muted-foreground hover:text-foreground text-xs" onclick={onedit}>
 						{m.comment_edit()}
 					</button>
 				{/if}
 				{#if canDelete}
-					<button
-						class="text-destructive/70 hover:text-destructive text-xs"
-						onclick={ondelete}
-					>
+					<button class="text-destructive/70 hover:text-destructive text-xs" onclick={ondelete}>
 						{m.comment_delete()}
 					</button>
 				{/if}

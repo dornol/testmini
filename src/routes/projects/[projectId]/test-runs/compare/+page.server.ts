@@ -1,10 +1,10 @@
 import type { PageServerLoad } from './$types';
 import { error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { testRun, testExecution, testCaseVersion, testCase } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { testRun, testExecution, testCaseVersion, testCase } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
-import { parseId } from '$lib/server/auth-utils';
-import { parseCanonicalPositiveInteger } from '$lib/server/search-param-validation';
+import { parseId } from '#lib/server/auth-utils.ts';
+import { parseCanonicalPositiveInteger } from '#lib/server/search-param-validation.ts';
 
 type ComparisonRow = {
 	testCaseId: number;

@@ -7,10 +7,10 @@ const mockLog = vi.hoisted(() => ({
 	error: vi.fn()
 }));
 
-vi.mock('$lib/server/api-key-auth', () => ({
+vi.mock('#lib/server/api-key-auth.ts', () => ({
 	authenticateApiKey: mockAuthenticateApiKey
 }));
-vi.mock('$lib/server/logger', () => ({
+vi.mock('#lib/server/logger.ts', () => ({
 	childLogger: () => mockLog
 }));
 

@@ -1,4 +1,4 @@
-import { isPlainRecord } from '$lib/server/object-validation';
+import { isPlainRecord } from '#lib/server/object-validation.ts';
 
 const MAX_CUSTOM_TEMPLATE_JSON_LENGTH = 20_000;
 const MAX_TEMPLATE_STRING_LENGTH = 4_000;

@@ -1,11 +1,11 @@
-import { json, error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { testExecution, testFailureDetail } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { db } from '#lib/server/db/index.ts';
+import { testExecution, testFailureDetail } from '#lib/server/db/schema.ts';
 import { eq, and, sql } from 'drizzle-orm';
-import { withProjectRole } from '$lib/server/api-handler';
-import { requireEditableRun } from '$lib/server/crud-helpers';
-import { parseId } from '$lib/server/auth-utils';
-import { cacheDeleteProjectAnalytics } from '$lib/server/cache';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { requireEditableRun } from '#lib/server/crud-helpers.ts';
+import { parseId } from '#lib/server/auth-utils.ts';
+import { cacheDeleteProjectAnalytics } from '#lib/server/cache.ts';
 
 export const DELETE = withProjectRole(
 	['PROJECT_ADMIN', 'QA', 'DEV'],
@@ -47,6 +47,6 @@ export const DELETE = withProjectRole(
 		});
 
 		cacheDeleteProjectAnalytics(projectId);
-		return json({ success: true });
+		return Response.json({ success: true });
 	}
 );

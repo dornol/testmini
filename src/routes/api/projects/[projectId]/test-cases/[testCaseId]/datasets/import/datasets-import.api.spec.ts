@@ -3,15 +3,15 @@ import {
 	createMockDb,
 	mockSelectResult,
 	mockInsertReturning
-} from '$lib/server/test-helpers/mock-db';
-import { createMockEvent } from '$lib/server/test-helpers/mock-event';
-import { testUser } from '$lib/server/test-helpers/fixtures';
+} from '#lib/server/test-helpers/mock-db.ts';
+import { createMockEvent } from '#lib/server/test-helpers/mock-event.ts';
+import { testUser } from '#lib/server/test-helpers/fixtures.ts';
 
 const mockDb = createMockDb();
 const mockRequireTestCase = vi.fn().mockResolvedValue({ id: 10, projectId: 1 });
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	testCaseParameter: {
 		id: 'id',
 		testCaseId: 'test_case_id',
@@ -31,16 +31,17 @@ vi.mock('drizzle-orm', () => ({
 	and: vi.fn((...args: unknown[]) => args),
 	asc: vi.fn((a: unknown) => ['asc', a])
 }));
-vi.mock('$lib/server/auth-utils', async () => {
-	const actual =
-		await vi.importActual<typeof import('$lib/server/auth-utils')>('$lib/server/auth-utils');
+vi.mock('#lib/server/auth-utils.ts', async () => {
+	const actual = await vi.importActual<typeof import('#lib/server/auth-utils.ts')>(
+		'#lib/server/auth-utils.ts'
+	);
 	return {
 		...actual,
 		requireProjectRole: vi.fn().mockResolvedValue({ role: 'QA' }),
 		requireProjectAccess: vi.fn().mockResolvedValue({ role: 'QA' })
 	};
 });
-vi.mock('$lib/server/queries', () => ({
+vi.mock('#lib/server/queries.ts', () => ({
 	requireTestCase: mockRequireTestCase
 }));
 

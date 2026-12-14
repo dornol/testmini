@@ -6,7 +6,7 @@ vi.mock('$app/state', () => ({ page: { data: { user: { id: 'me' } } } }));
 vi.mock('$app/forms', () => ({ enhance: () => ({ destroy() {} }) }));
 
 import { goto } from '$app/navigation';
-import { overwriteGetLocale } from '$lib/paraglide/runtime.js';
+import { overwriteGetLocale } from '#lib/paraglide/runtime.js';
 import UsersPage from '../+page.svelte';
 
 const user = (over: Record<string, unknown> = {}) => ({

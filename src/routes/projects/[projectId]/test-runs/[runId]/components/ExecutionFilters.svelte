@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import * as m from '$lib/paraglide/messages.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as m from '#lib/paraglide/messages.js';
 
 	interface StatusTab {
 		key: string;
@@ -20,14 +20,14 @@
 	let { statusTabs, statusFilter, executionCount, onFilterChange }: Props = $props();
 
 	function setStatusFilter(status: string) {
-		const params = new URLSearchParams(page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		if (status) {
 			params.set('status', status);
 		} else {
 			params.delete('status');
 		}
 		onFilterChange?.(() => {});
-		goto(`?${params.toString()}`, { keepFocus: true });
+		goto(`?${params.toString()}`, { reset: false });
 	}
 </script>
 

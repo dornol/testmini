@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	testRun,
 	testExecution,
@@ -7,11 +7,11 @@ import {
 	testCase,
 	testFailureDetail,
 	user as userTable
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema.ts';
 import { eq, and, gt, inArray } from 'drizzle-orm';
-import { formatCsvRow } from '$lib/server/csv-utils';
-import { withProjectAccess } from '$lib/server/api-handler';
-import { parseRequiredCanonicalPositiveIntegerList } from '$lib/server/search-param-validation';
+import { formatCsvRow } from '#lib/server/csv-utils.ts';
+import { withProjectAccess } from '#lib/server/api-handler.ts';
+import { parseRequiredCanonicalPositiveIntegerList } from '#lib/server/search-param-validation.ts';
 
 const BATCH_SIZE = 100;
 const MAX_RUN_IDS = 20;

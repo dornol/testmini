@@ -1,13 +1,13 @@
 import type { PageServerLoad, Actions } from './$types';
 import { fail } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { oidcProvider, oidcAccount } from '$lib/server/db/schema';
-import { account } from '$lib/server/db/auth.schema';
+import { db } from '#lib/server/db/index.ts';
+import { oidcProvider, oidcAccount } from '#lib/server/db/schema.ts';
+import { account } from '#lib/server/db/auth.schema.ts';
 import { eq, and, asc } from 'drizzle-orm';
-import { requireAuth } from '$lib/server/auth-utils';
-import { parsePositiveFormId } from '$lib/server/form-utils';
-import { unlinkOidcAccount } from '$lib/server/oidc-account-links';
-import { assertContentLengthUnderLimit } from '$lib/server/request-size';
+import { requireAuth } from '#lib/server/auth-utils.ts';
+import { parsePositiveFormId } from '#lib/server/form-utils.ts';
+import { unlinkOidcAccount } from '#lib/server/oidc-account-links.ts';
+import { assertContentLengthUnderLimit } from '#lib/server/request-size.ts';
 
 const MAX_ACCOUNT_FORM_BODY_SIZE = 16 * 1024;
 

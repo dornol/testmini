@@ -1,5 +1,5 @@
 import type { LayoutServerLoad } from './$types';
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	project,
 	projectMember,
@@ -7,10 +7,10 @@ import {
 	userPreference,
 	notification,
 	appConfig
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema.ts';
 import { and, eq, count } from 'drizzle-orm';
-import { loadUserTeams } from '$lib/server/queries';
-import { cacheGet, cacheSet } from '$lib/server/cache';
+import { loadUserTeams } from '#lib/server/queries.ts';
+import { cacheGet, cacheSet } from '#lib/server/cache.ts';
 
 function localBrandingUrl(url: string | null): string | null {
 	return url?.startsWith('/api/branding/') ? url : null;

@@ -1,7 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { db } from '$lib/server/db';
-import { testCase, approvalHistory } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { testCase, approvalHistory } from '#lib/server/db/schema.ts';
 import { ok, err, requireProjectCreator, mcpPositiveIdSchema } from '../helpers';
 import { eq, and } from 'drizzle-orm';
 

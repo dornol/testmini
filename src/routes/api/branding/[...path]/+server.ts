@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { getFile } from '$lib/server/storage';
+import { getFile } from '#lib/server/storage.ts';
 
 const MIME_TYPES: Record<string, string> = {
 	png: 'image/png',

@@ -1,11 +1,11 @@
-import { json, error } from '@sveltejs/kit';
-import { badRequest } from '$lib/server/errors';
-import { db } from '$lib/server/db';
-import { projectWebhook } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { badRequest } from '#lib/server/errors.ts';
+import { db } from '#lib/server/db/index.ts';
+import { projectWebhook } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
-import { withProjectRole } from '$lib/server/api-handler';
-import { parseJsonObjectBody, parseId } from '$lib/server/auth-utils';
-import { validateWebhookFields } from '$lib/server/webhook-validation';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { parseJsonObjectBody, parseId } from '#lib/server/auth-utils.ts';
+import { validateWebhookFields } from '#lib/server/webhook-validation.ts';
 
 export const PATCH = withProjectRole(['PROJECT_ADMIN'], async ({ request, params, projectId }) => {
 	const webhookId = parseId(params.webhookId, 'webhook ID');
@@ -38,7 +38,7 @@ export const PATCH = withProjectRole(['PROJECT_ADMIN'], async ({ request, params
 		.returning();
 	if (!updated) error(404, 'Webhook not found');
 
-	return json({
+	return Response.json({
 		id: updated.id,
 		name: updated.name,
 		url: updated.url,
@@ -63,5 +63,5 @@ export const DELETE = withProjectRole(['PROJECT_ADMIN'], async ({ params, projec
 
 	if (!deleted) error(404, 'Webhook not found');
 
-	return json({ success: true });
+	return Response.json({ success: true });
 });

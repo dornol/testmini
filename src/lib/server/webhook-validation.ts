@@ -1,6 +1,6 @@
-import { badRequest } from '$lib/server/errors';
-import { isPlainRecord } from '$lib/server/object-validation';
-import { validatePublicHttpUrl } from '$lib/server/url-safety';
+import { badRequest } from '#lib/server/errors.ts';
+import { isPlainRecord } from '#lib/server/object-validation.ts';
+import { validatePublicHttpUrl } from '#lib/server/url-safety.ts';
 
 export const VALID_WEBHOOK_EVENTS = [
 	'TEST_RUN_COMPLETED',

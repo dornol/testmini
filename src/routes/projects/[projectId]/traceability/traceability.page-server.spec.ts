@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createMockDb, mockSelectResult } from '$lib/server/test-helpers/mock-db';
-import { testUser } from '$lib/server/test-helpers/fixtures';
+import { createMockDb, mockSelectResult } from '#lib/server/test-helpers/mock-db.ts';
+import { testUser } from '#lib/server/test-helpers/fixtures.ts';
 
 const mockDb = createMockDb();
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	testCase: {
 		id: 'id',
 		key: 'key',
@@ -20,7 +20,7 @@ vi.mock('$lib/server/db/schema', () => ({
 vi.mock('drizzle-orm', () => ({
 	eq: vi.fn((a: unknown, b: unknown) => [a, b])
 }));
-vi.mock('$lib/server/auth-utils', () => ({
+vi.mock('#lib/server/auth-utils.ts', () => ({
 	requireAuth: vi.fn().mockReturnValue(testUser),
 	requireProjectAccess: vi.fn().mockResolvedValue({ role: 'QA' }),
 	parseId: vi.fn((raw: string) => Number(raw))
@@ -55,7 +55,7 @@ describe('traceability +page.server.ts load', () => {
 	it('should return projectId and allTestCases', async () => {
 		mockSelectResult(mockDb, sampleTestCases);
 
-		const result = await load(createLoadEvent('5')) as TraceabilityLoadData;
+		const result = (await load(createLoadEvent('5'))) as TraceabilityLoadData;
 
 		expect(result.projectId).toBe(5);
 		expect(result.allTestCases).toEqual(sampleTestCases);
@@ -64,25 +64,23 @@ describe('traceability +page.server.ts load', () => {
 	it('should return empty array when no test cases exist', async () => {
 		mockSelectResult(mockDb, []);
 
-		const result = await load(createLoadEvent('1')) as TraceabilityLoadData;
+		const result = (await load(createLoadEvent('1'))) as TraceabilityLoadData;
 
 		expect(result.projectId).toBe(1);
 		expect(result.allTestCases).toEqual([]);
 	});
 
 	it('should call requireAuth with locals', async () => {
-		const { requireAuth } = await import('$lib/server/auth-utils');
+		const { requireAuth } = await import('#lib/server/auth-utils.ts');
 		mockSelectResult(mockDb, []);
 
 		await load(createLoadEvent('1'));
 
-		expect(requireAuth).toHaveBeenCalledWith(
-			expect.objectContaining({ user: testUser })
-		);
+		expect(requireAuth).toHaveBeenCalledWith(expect.objectContaining({ user: testUser }));
 	});
 
 	it('should call requireProjectAccess with correct projectId', async () => {
-		const { requireProjectAccess } = await import('$lib/server/auth-utils');
+		const { requireProjectAccess } = await import('#lib/server/auth-utils.ts');
 		mockSelectResult(mockDb, []);
 
 		await load(createLoadEvent('7'));
@@ -110,7 +108,7 @@ describe('traceability +page.server.ts load', () => {
 		}));
 		mockSelectResult(mockDb, manyTestCases);
 
-		const result = await load(createLoadEvent('1')) as {
+		const result = (await load(createLoadEvent('1'))) as {
 			projectId: number;
 			allTestCases: typeof manyTestCases;
 		};

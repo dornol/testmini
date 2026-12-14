@@ -1,7 +1,7 @@
 <script lang="ts">
-	import * as m from '$lib/paraglide/messages.js';
-	import PageHeader from '$lib/components/patterns/PageHeader.svelte';
-	import NameDescriptionForm from '$lib/components/NameDescriptionForm.svelte';
+	import * as m from '#lib/paraglide/messages.js';
+	import PageHeader from '#lib/components/patterns/PageHeader.svelte';
+	import NameDescriptionForm from '#lib/components/NameDescriptionForm.svelte';
 
 	let { data, form } = $props();
 </script>

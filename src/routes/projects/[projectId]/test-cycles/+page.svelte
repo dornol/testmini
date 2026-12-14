@@ -1,23 +1,23 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import FormErrorSummary from '$lib/components/patterns/FormErrorSummary.svelte';
-	import { createTestCycleSchema } from '$lib/schemas/test-cycle.schema';
-	import { feedbackFor, workflowFormFeedback, type FormFeedback } from '$lib/form-feedback';
-	import PageHeader from '$lib/components/patterns/PageHeader.svelte';
-	import StatusFilter from '$lib/components/patterns/StatusFilter.svelte';
-	import EmptyState from '$lib/components/patterns/EmptyState.svelte';
+	import FormErrorSummary from '#lib/components/patterns/FormErrorSummary.svelte';
+	import { createTestCycleSchema } from '#lib/schemas/test-cycle.schema.ts';
+	import { feedbackFor, workflowFormFeedback, type FormFeedback } from '#lib/form-feedback.ts';
+	import PageHeader from '#lib/components/patterns/PageHeader.svelte';
+	import StatusFilter from '#lib/components/patterns/StatusFilter.svelte';
+	import EmptyState from '#lib/components/patterns/EmptyState.svelte';
 	import { page } from '$app/state';
-	import { goto, invalidateAll } from '$app/navigation';
-	import * as m from '$lib/paraglide/messages.js';
-	import * as Card from '$lib/components/ui/card/index.js';
-	import * as Dialog from '$lib/components/ui/dialog/index.js';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
-	import * as Select from '$lib/components/ui/select/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Label } from '$lib/components/ui/label/index.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
-	import { apiDelete, apiFetch, apiPut } from '$lib/api-client';
+	import { goto, refreshAll } from '$app/navigation';
+	import * as m from '#lib/paraglide/messages.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import * as Select from '#lib/components/ui/select/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { apiDelete, apiFetch, apiPut } from '#lib/api-client.ts';
 	import { toast } from 'svelte-sonner';
 
 	let { data } = $props();
@@ -29,13 +29,10 @@
 
 	const statusFilter = $derived(page.url.searchParams.get('status') ?? '');
 	function setStatusFilter(status: string) {
-		const params = new URLSearchParams(page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		if (status) params.set('status', status);
 		else params.delete('status');
-		goto(`${page.url.pathname}${params.size ? `?${params}` : ''}`, {
-			keepFocus: true,
-			noScroll: true
-		});
+		goto(`${page.url.pathname}${params.size ? `?${params}` : ''}`, { reset: false });
 	}
 	let createOpen = $state(false);
 	let createSaving = $state(false);
@@ -131,14 +128,14 @@
 		}
 		toast.success(m.cycle_created());
 		createOpen = false;
-		await invalidateAll();
+		await refreshAll();
 	}
 
 	async function updateStatus(id: number, status: string) {
 		try {
 			await apiPut(`${basePath}/${id}`, { status });
 			toast.success(m.cycle_updated());
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			// error toast handled by apiPut
 		}
@@ -151,7 +148,7 @@
 			await apiDelete(`${basePath}/${deleteTarget.id}`);
 			toast.success(m.cycle_deleted());
 			deleteTarget = null;
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			// error toast handled by apiDelete
 		} finally {

@@ -15,11 +15,11 @@ type MockTransport = {
 const createdTransports: MockTransport[] = [];
 const createdTransportOptions: TransportOptions[] = [];
 
-vi.mock('$lib/server/api-key-auth', () => ({
+vi.mock('#lib/server/api-key-auth.ts', () => ({
 	authenticateApiKey: mockAuthenticateApiKey
 }));
 
-vi.mock('$lib/server/mcp/server', () => ({
+vi.mock('#lib/server/mcp/server.ts', () => ({
 	createMcpServer: vi.fn(() => ({
 		connect: mockConnect
 	}))

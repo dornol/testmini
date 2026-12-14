@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { Input } from '$lib/components/ui/input';
-	import { Button } from '$lib/components/ui/button';
-	import * as Select from '$lib/components/ui/select';
-	import * as Popover from '$lib/components/ui/popover';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import * as Select from '#lib/components/ui/select/index.ts';
+	import * as Popover from '#lib/components/ui/popover/index.ts';
 	import { Info } from '@lucide/svelte';
-	import PriorityBadge from '$lib/components/PriorityBadge.svelte';
-	import VirtualList from '$lib/components/VirtualList.svelte';
-	import * as m from '$lib/paraglide/messages.js';
+	import PriorityBadge from '#lib/components/PriorityBadge.svelte';
+	import VirtualList from '#lib/components/VirtualList.svelte';
+	import * as m from '#lib/paraglide/messages.js';
 
 	interface PickerCase {
 		id: number;

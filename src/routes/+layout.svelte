@@ -1,17 +1,17 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { navigating } from '$app/stores';
+	import { navigating } from '$app/state';
 	import './layout.css';
-	import favicon from '$lib/assets/favicon.svg';
+	import favicon from '#lib/assets/favicon.svg';
 	import { ModeWatcher, setMode } from 'mode-watcher';
-	import { Toaster } from '$lib/components/ui/sonner/index.js';
-	import Header from '$lib/components/Header.svelte';
-	import Sidebar from '$lib/components/Sidebar.svelte';
-	import KeyboardShortcuts from '$lib/components/KeyboardShortcuts.svelte';
-	import CommandPalette from '$lib/components/CommandPalette.svelte';
-	import { setLocale } from '$lib/paraglide/runtime';
+	import { Toaster } from '#lib/components/ui/sonner/index.js';
+	import Header from '#lib/components/Header.svelte';
+	import Sidebar from '#lib/components/Sidebar.svelte';
+	import KeyboardShortcuts from '#lib/components/KeyboardShortcuts.svelte';
+	import CommandPalette from '#lib/components/CommandPalette.svelte';
+	import { setLocale } from '#lib/paraglide/runtime.js';
 	import { onMount } from 'svelte';
-	import * as m from '$lib/paraglide/messages.js';
+	import * as m from '#lib/paraglide/messages.js';
 
 	let { children, data } = $props();
 
@@ -21,7 +21,7 @@
 	let progressTimer: ReturnType<typeof setTimeout> | undefined;
 
 	$effect(() => {
-		if ($navigating) {
+		if (navigating.to) {
 			progressTimer = setTimeout(() => {
 				showProgress = true;
 			}, 300);

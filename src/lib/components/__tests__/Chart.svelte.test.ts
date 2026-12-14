@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { ChartConfiguration } from 'chart.js';
 
 const created: Array<{ config: unknown; destroy: ReturnType<typeof vi.fn> }> = [];
-vi.mock('$lib/chart-setup', async () => {
+vi.mock('#lib/chart-setup.ts', async () => {
 	return {
 		Chart: class {
 			destroy = vi.fn();

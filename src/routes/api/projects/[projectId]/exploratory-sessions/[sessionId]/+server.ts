@@ -1,12 +1,12 @@
-import { json, error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { exploratorySession, sessionNote, user } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { db } from '#lib/server/db/index.ts';
+import { exploratorySession, sessionNote, user } from '#lib/server/db/schema.ts';
 import { eq, and, asc } from 'drizzle-orm';
-import { withProjectAccess, withProjectRole } from '$lib/server/api-handler';
-import { badRequest, notFound } from '$lib/server/errors';
-import { exploratoryTimingUpdate } from '$lib/server/exploratory-timing';
-import { parseJsonBody, parseId } from '$lib/server/auth-utils';
-import { validateUpdateExploratorySessionPayload } from '$lib/server/exploratory-session-validation';
+import { withProjectAccess, withProjectRole } from '#lib/server/api-handler.ts';
+import { badRequest, notFound } from '#lib/server/errors.ts';
+import { exploratoryTimingUpdate } from '#lib/server/exploratory-timing.ts';
+import { parseJsonBody, parseId } from '#lib/server/auth-utils.ts';
+import { validateUpdateExploratorySessionPayload } from '#lib/server/exploratory-session-validation.ts';
 
 async function findSession(projectId: number, sessionId: number) {
 	return db.query.exploratorySession.findFirst({
@@ -31,7 +31,7 @@ export const GET = withProjectAccess(async ({ projectId, params }) => {
 		columns: { id: true, name: true, email: true }
 	});
 
-	return json({ ...session, notes, creator });
+	return Response.json({ ...session, notes, creator });
 });
 
 export const PATCH = withProjectRole(
@@ -108,7 +108,7 @@ export const PATCH = withProjectRole(
 			.returning();
 		if (!updated) return notFound('Session not found');
 
-		return json(updated);
+		return Response.json(updated);
 	}
 );
 
@@ -126,6 +126,6 @@ export const DELETE = withProjectRole(
 			.returning({ id: exploratorySession.id });
 		if (!deleted) return notFound('Session not found');
 
-		return json({ success: true });
+		return Response.json({ success: true });
 	}
 );

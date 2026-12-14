@@ -1,8 +1,8 @@
-import { json, error } from '@sveltejs/kit';
-import { acquireLock, releaseLock, refreshLock, getLockInfo } from '$lib/server/lock';
-import { parseId } from '$lib/server/auth-utils';
-import { withProjectRole } from '$lib/server/api-handler';
-import { requireTestCase } from '$lib/server/queries';
+import { error } from '@sveltejs/kit';
+import { acquireLock, releaseLock, refreshLock, getLockInfo } from '#lib/server/lock.ts';
+import { parseId } from '#lib/server/auth-utils.ts';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { requireTestCase } from '#lib/server/queries.ts';
 
 export const GET = withProjectRole(
 	['PROJECT_ADMIN', 'QA', 'DEV'],
@@ -11,7 +11,7 @@ export const GET = withProjectRole(
 		await requireTestCase(tcId, projectId);
 
 		const info = await getLockInfo(tcId);
-		return json({ locked: !!info, holder: info });
+		return Response.json({ locked: !!info, holder: info });
 	}
 );
 
@@ -23,10 +23,10 @@ export const POST = withProjectRole(
 
 		const result = await acquireLock(tcId, user.id, user.name);
 		if (!result.acquired) {
-			return json({ acquired: false, holder: result.holder }, { status: 409 });
+			return Response.json({ acquired: false, holder: result.holder }, { status: 409 });
 		}
 
-		return json({ acquired: true });
+		return Response.json({ acquired: true });
 	}
 );
 
@@ -38,10 +38,10 @@ export const PUT = withProjectRole(
 
 		const refreshed = await refreshLock(tcId, user.id);
 		if (!refreshed) {
-			return json({ refreshed: false }, { status: 409 });
+			return Response.json({ refreshed: false }, { status: 409 });
 		}
 
-		return json({ refreshed: true });
+		return Response.json({ refreshed: true });
 	}
 );
 
@@ -52,6 +52,6 @@ export const DELETE = withProjectRole(
 		await requireTestCase(tcId, projectId);
 
 		await releaseLock(tcId, user.id);
-		return json({ released: true });
+		return Response.json({ released: true });
 	}
 );

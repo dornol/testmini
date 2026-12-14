@@ -1,12 +1,11 @@
-import { json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { testCycle, testRun, testExecution, user } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { testCycle, testRun, testExecution, user } from '#lib/server/db/schema.ts';
 import { eq, and, sql } from 'drizzle-orm';
-import { withProjectAccess, withProjectRole } from '$lib/server/api-handler';
-import { parseJsonObjectBody, parseId } from '$lib/server/auth-utils';
-import { updateTestCycleSchema } from '$lib/schemas/test-cycle.schema';
-import { notFound, badRequest } from '$lib/server/errors';
-import { validateOptionalReleaseId } from '$lib/server/project-reference-validation';
+import { withProjectAccess, withProjectRole } from '#lib/server/api-handler.ts';
+import { parseJsonObjectBody, parseId } from '#lib/server/auth-utils.ts';
+import { updateTestCycleSchema } from '#lib/schemas/test-cycle.schema.ts';
+import { notFound, badRequest } from '#lib/server/errors.ts';
+import { validateOptionalReleaseId } from '#lib/server/project-reference-validation.ts';
 
 export const GET = withProjectAccess(async ({ params, projectId }) => {
 	const cycleId = parseId(params.cycleId, 'cycle ID');
@@ -50,7 +49,7 @@ export const GET = withProjectAccess(async ({ params, projectId }) => {
 	const totalTests = runs.reduce((s, r) => s + r.total, 0);
 	const totalPassed = runs.reduce((s, r) => s + r.passed, 0);
 
-	return json({
+	return Response.json({
 		...cycle,
 		runs,
 		summary: {
@@ -92,7 +91,7 @@ export const PUT = withProjectRole(
 			.returning();
 
 		if (!updated) return notFound('Test cycle not found');
-		return json(updated);
+		return Response.json(updated);
 	}
 );
 
@@ -105,5 +104,5 @@ export const DELETE = withProjectRole(['PROJECT_ADMIN'], async ({ params, projec
 		.returning({ id: testCycle.id });
 
 	if (!deleted) return notFound('Test cycle not found');
-	return json({ success: true });
+	return Response.json({ success: true });
 });

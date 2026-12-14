@@ -1,8 +1,7 @@
-import { json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { testRun, testExecution, testCase, testCaseVersion } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { testRun, testExecution, testCase, testCaseVersion } from '#lib/server/db/schema.ts';
 import { eq, and, desc, sql, count } from 'drizzle-orm';
-import { withProjectAccess } from '$lib/server/api-handler';
+import { withProjectAccess } from '#lib/server/api-handler.ts';
 
 /**
  * GET /api/projects/:projectId/reports/trends
@@ -20,10 +19,18 @@ export const GET = withProjectAccess(async ({ projectId }) => {
 			environment: testRun.environment,
 			finishedAt: testRun.finishedAt,
 			totalCount: sql<number>`count(${testExecution.id})`.as('total_count'),
-			passCount: sql<number>`count(case when ${testExecution.status} = 'PASS' then 1 end)`.as('pass_count'),
-			failCount: sql<number>`count(case when ${testExecution.status} = 'FAIL' then 1 end)`.as('fail_count'),
-			blockedCount: sql<number>`count(case when ${testExecution.status} = 'BLOCKED' then 1 end)`.as('blocked_count'),
-			skippedCount: sql<number>`count(case when ${testExecution.status} = 'SKIPPED' then 1 end)`.as('skipped_count')
+			passCount: sql<number>`count(case when ${testExecution.status} = 'PASS' then 1 end)`.as(
+				'pass_count'
+			),
+			failCount: sql<number>`count(case when ${testExecution.status} = 'FAIL' then 1 end)`.as(
+				'fail_count'
+			),
+			blockedCount: sql<number>`count(case when ${testExecution.status} = 'BLOCKED' then 1 end)`.as(
+				'blocked_count'
+			),
+			skippedCount: sql<number>`count(case when ${testExecution.status} = 'SKIPPED' then 1 end)`.as(
+				'skipped_count'
+			)
 		})
 		.from(testRun)
 		.leftJoin(testExecution, eq(testRun.id, testExecution.testRunId))
@@ -51,8 +58,12 @@ export const GET = withProjectAccess(async ({ projectId }) => {
 				testCaseId: testCase.id,
 				testCaseKey: testCase.key,
 				testCaseTitle: testCaseVersion.title,
-				passCount: sql<number>`count(case when ${testExecution.status} = 'PASS' then 1 end)`.as('pass_count'),
-				failCount: sql<number>`count(case when ${testExecution.status} = 'FAIL' then 1 end)`.as('fail_count'),
+				passCount: sql<number>`count(case when ${testExecution.status} = 'PASS' then 1 end)`.as(
+					'pass_count'
+				),
+				failCount: sql<number>`count(case when ${testExecution.status} = 'FAIL' then 1 end)`.as(
+					'fail_count'
+				),
 				totalRuns: count(testExecution.id).as('total_runs')
 			})
 			.from(testExecution)
@@ -60,7 +71,10 @@ export const GET = withProjectAccess(async ({ projectId }) => {
 			.innerJoin(testCase, eq(testCaseVersion.testCaseId, testCase.id))
 			.where(
 				and(
-					sql`${testExecution.testRunId} IN (${sql.join(recentRunIds.map((id) => sql`${id}`), sql`, `)})`,
+					sql`${testExecution.testRunId} IN (${sql.join(
+						recentRunIds.map((id) => sql`${id}`),
+						sql`, `
+					)})`,
 					sql`${testExecution.status} IN ('PASS', 'FAIL')`
 				)
 			)
@@ -74,7 +88,7 @@ export const GET = withProjectAccess(async ({ projectId }) => {
 		flakyTests = results;
 	}
 
-	return json({
+	return Response.json({
 		failureTrend: failureTrend.reverse(),
 		flakyTests
 	});

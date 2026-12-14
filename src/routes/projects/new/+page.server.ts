@@ -1,12 +1,17 @@
 import type { PageServerLoad, Actions } from './$types';
 import { error, redirect, fail } from '@sveltejs/kit';
 import { message } from 'sveltekit-superforms';
-import { childLogger } from '$lib/server/logger';
-import { createProjectSchema, type CreateProjectInput } from '$lib/schemas/project.schema';
-import { emptyForm, validateForm } from '$lib/server/form-utils';
-import { db } from '$lib/server/db';
-import { project, projectMember, priorityConfig, environmentConfig } from '$lib/server/db/schema';
-import { assertContentLengthUnderLimit } from '$lib/server/request-size';
+import { childLogger } from '#lib/server/logger.ts';
+import { createProjectSchema, type CreateProjectInput } from '#lib/schemas/project.schema.ts';
+import { emptyForm, validateForm } from '#lib/server/form-utils.ts';
+import { db } from '#lib/server/db/index.ts';
+import {
+	project,
+	projectMember,
+	priorityConfig,
+	environmentConfig
+} from '#lib/server/db/schema.ts';
+import { assertContentLengthUnderLimit } from '#lib/server/request-size.ts';
 
 const log = childLogger('project-create');
 const MAX_PROJECT_CREATE_FORM_BODY_SIZE = 16 * 1024;

@@ -1,5 +1,5 @@
-import { badRequest } from '$lib/server/errors';
-import { validateRequestBody } from '$lib/server/id-list-validation';
+import { badRequest } from '#lib/server/errors.ts';
+import { validateRequestBody } from '#lib/server/id-list-validation.ts';
 
 const MAX_PARAMETER_NAME_LENGTH = 200;
 const CONTROL_CHAR_PATTERN = /[\x00-\x1F\x7F]/;

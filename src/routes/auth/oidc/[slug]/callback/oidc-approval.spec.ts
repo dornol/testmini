@@ -15,7 +15,7 @@
  *   2: banned/approved check
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createMockDb } from '$lib/server/test-helpers/mock-db';
+import { createMockDb } from '#lib/server/test-helpers/mock-db.ts';
 
 const mockDb = createMockDb();
 const mockLogAudit = vi.fn();
@@ -46,8 +46,8 @@ function resolveChain(result: unknown[]) {
 	return c;
 }
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	oidcProvider: {
 		slug: 'slug',
 		enabled: 'enabled',
@@ -68,7 +68,7 @@ vi.mock('$lib/server/db/schema', () => ({
 		name: 'name'
 	}
 }));
-vi.mock('$lib/server/db/auth.schema', () => ({
+vi.mock('#lib/server/db/auth.schema.ts', () => ({
 	user: {
 		id: 'id',
 		name: 'name',
@@ -91,8 +91,8 @@ vi.mock('drizzle-orm', () => ({
 	and: vi.fn((...args: unknown[]) => args),
 	eq: vi.fn((a: unknown, b: unknown) => [a, b])
 }));
-vi.mock('$lib/server/crypto', () => ({ decrypt: vi.fn((v: string) => v) }));
-vi.mock('$lib/server/oidc-jwt', () => ({
+vi.mock('#lib/server/crypto.ts', () => ({ decrypt: vi.fn((v: string) => v) }));
+vi.mock('#lib/server/oidc-jwt.ts', () => ({
 	verifyIdToken: vi.fn(),
 	parseIdTokenPayload: vi.fn(() => ({
 		sub: 'oidc-sub-123',
@@ -100,10 +100,10 @@ vi.mock('$lib/server/oidc-jwt', () => ({
 		name: 'New User'
 	}))
 }));
-vi.mock('$env/dynamic/private', () => ({
-	env: mockEnv
-}));
-vi.mock('$lib/server/logger', () => ({
+vi.mock('$app/env/private', async () =>
+	(await import('#lib/server/test-helpers/env-mock.ts')).envModule(() => mockEnv)
+);
+vi.mock('#lib/server/logger.ts', () => ({
 	childLogger: () => ({
 		child: () => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() }),
 		info: vi.fn(),
@@ -111,9 +111,9 @@ vi.mock('$lib/server/logger', () => ({
 		error: vi.fn()
 	})
 }));
-vi.mock('$lib/server/audit', () => ({ logAudit: mockLogAudit }));
-vi.mock('$lib/server/notifications', () => ({ createNotification: mockCreateNotification }));
-vi.mock('$lib/server/url-safety', () => ({
+vi.mock('#lib/server/audit.ts', () => ({ logAudit: mockLogAudit }));
+vi.mock('#lib/server/notifications.ts', () => ({ createNotification: mockCreateNotification }));
+vi.mock('#lib/server/url-safety.ts', () => ({
 	validatePublicHttpsUrl: mockValidatePublicHttpsUrl
 }));
 vi.stubGlobal('fetch', mockFetch);

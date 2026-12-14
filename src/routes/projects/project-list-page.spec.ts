@@ -1,11 +1,11 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { createMockDb } from '$lib/server/test-helpers/mock-db';
-import { adminUser, testUser } from '$lib/server/test-helpers/fixtures';
+import { createMockDb } from '#lib/server/test-helpers/mock-db.ts';
+import { adminUser, testUser } from '#lib/server/test-helpers/fixtures.ts';
 
 const mockDb = createMockDb();
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	project: {
 		id: 'id',
 		name: 'name',
@@ -33,7 +33,7 @@ vi.mock('drizzle-orm', () => {
 		sql: sqlTag
 	};
 });
-vi.mock('$lib/server/auth-utils', () => ({
+vi.mock('#lib/server/auth-utils.ts', () => ({
 	isGlobalAdmin: vi.fn((user: { role?: string }) => user.role === 'admin')
 }));
 

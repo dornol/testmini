@@ -1,14 +1,14 @@
-import { error, json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { user, projectMember, teamMember } from '$lib/server/db/schema';
-import { withAuth } from '$lib/server/api-handler';
-import { isGlobalAdmin, requireProjectRole } from '$lib/server/auth-utils';
+import { error } from '@sveltejs/kit';
+import { db } from '#lib/server/db/index.ts';
+import { user, projectMember, teamMember } from '#lib/server/db/schema.ts';
+import { withAuth } from '#lib/server/api-handler.ts';
+import { isGlobalAdmin, requireProjectRole } from '#lib/server/auth-utils.ts';
 import { ilike, or, notInArray, and, eq } from 'drizzle-orm';
-import { badRequest } from '$lib/server/errors';
+import { badRequest } from '#lib/server/errors.ts';
 import {
 	parseNonNegativeIntegerSearchParam,
 	parseOptionalPositiveIntegerSearchParam
-} from '$lib/server/search-param-validation';
+} from '#lib/server/search-param-validation.ts';
 
 const MAX_OFFSET = 10_000;
 const MAX_QUERY_LENGTH = 100;
@@ -50,7 +50,7 @@ export const GET = withAuth(async ({ url, user: currentUser }) => {
 	}
 
 	if (!q || q.length < 2) {
-		return json({ data: [] });
+		return Response.json({ data: [] });
 	}
 
 	if (q.length > MAX_QUERY_LENGTH) {
@@ -102,5 +102,5 @@ export const GET = withAuth(async ({ url, user: currentUser }) => {
 		.limit(10)
 		.offset(offset);
 
-	return json({ data: users });
+	return Response.json({ data: users });
 });

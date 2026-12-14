@@ -3,19 +3,22 @@ import {
 	createMockDb,
 	mockInsertReturning,
 	mockSelectResult
-} from '$lib/server/test-helpers/mock-db';
-import { createMockEvent } from '$lib/server/test-helpers/mock-event';
+} from '#lib/server/test-helpers/mock-db.ts';
+import { createMockEvent } from '#lib/server/test-helpers/mock-event.ts';
 import {
 	adminUser,
 	sampleTestCase,
 	sampleTestCaseVersion
-} from '$lib/server/test-helpers/fixtures';
+} from '#lib/server/test-helpers/fixtures.ts';
 
 const mockDb = createMockDb();
 const mockFindTestCase = vi.fn();
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, findTestCaseWithLatestVersion: mockFindTestCase }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({
+	db: mockDb,
+	findTestCaseWithLatestVersion: mockFindTestCase
+}));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	testCase: {
 		id: 'id',
 		projectId: 'project_id',
@@ -52,15 +55,16 @@ vi.mock('drizzle-orm', () => ({
 		{ raw: (s: string) => s }
 	)
 }));
-vi.mock('$lib/server/auth-utils', async () => {
-	const actual =
-		await vi.importActual<typeof import('$lib/server/auth-utils')>('$lib/server/auth-utils');
+vi.mock('#lib/server/auth-utils.ts', async () => {
+	const actual = await vi.importActual<typeof import('#lib/server/auth-utils.ts')>(
+		'#lib/server/auth-utils.ts'
+	);
 	return {
 		...actual,
 		requireProjectRole: vi.fn().mockResolvedValue({ role: 'QA' })
 	};
 });
-vi.mock('$lib/server/queries', () => ({
+vi.mock('#lib/server/queries.ts', () => ({
 	loadTestCaseMetadata: vi.fn().mockResolvedValue({
 		assignedTags: [],
 		projectTags: [],
@@ -68,7 +72,7 @@ vi.mock('$lib/server/queries', () => ({
 		projectMembers: []
 	})
 }));
-vi.mock('$lib/server/errors', () => ({
+vi.mock('#lib/server/errors.ts', () => ({
 	badRequest: vi.fn((msg: string) => new Response(JSON.stringify({ error: msg }), { status: 400 })),
 	conflict: vi.fn((msg: string) => new Response(JSON.stringify({ error: msg }), { status: 409 }))
 }));

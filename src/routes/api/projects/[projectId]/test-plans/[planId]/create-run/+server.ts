@@ -1,6 +1,6 @@
-import { json, error } from '@sveltejs/kit';
-import { validationError } from '$lib/server/errors';
-import { db } from '$lib/server/db';
+import { error } from '@sveltejs/kit';
+import { validationError } from '#lib/server/errors.ts';
+import { db } from '#lib/server/db/index.ts';
 import {
 	testPlan,
 	testPlanTestCase,
@@ -8,12 +8,12 @@ import {
 	testCaseDataSet,
 	testRun,
 	testExecution
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema.ts';
 import { eq, and, inArray } from 'drizzle-orm';
-import { parseJsonObjectBody, parseId } from '$lib/server/auth-utils';
-import { withProjectRole } from '$lib/server/api-handler';
+import { parseJsonObjectBody, parseId } from '#lib/server/auth-utils.ts';
+import { withProjectRole } from '#lib/server/api-handler.ts';
 import { z } from 'zod';
-import { cacheDeleteProjectAnalytics } from '$lib/server/cache';
+import { cacheDeleteProjectAnalytics } from '#lib/server/cache.ts';
 
 const createRunFromPlanSchema = z
 	.object({
@@ -148,6 +148,6 @@ export const POST = withProjectRole(
 		});
 
 		cacheDeleteProjectAnalytics(projectId);
-		return json({ runId: newRun.id }, { status: 201 });
+		return Response.json({ runId: newRun.id }, { status: 201 });
 	}
 );

@@ -48,8 +48,8 @@ const { mockDb } = vi.hoisted(() => {
 	return { mockDb };
 });
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	testRun: {
 		id: 'id',
 		projectId: 'project_id',
@@ -84,7 +84,7 @@ vi.mock('$lib/server/db/schema', () => ({
 }));
 const mockCacheGet = vi.fn().mockReturnValue(undefined);
 const mockCacheSet = vi.fn();
-vi.mock('$lib/server/cache', () => ({
+vi.mock('#lib/server/cache.ts', () => ({
 	cacheGet: (...args: unknown[]) => mockCacheGet(...args),
 	cacheSet: (...args: unknown[]) => mockCacheSet(...args)
 }));

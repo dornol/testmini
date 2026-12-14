@@ -1,7 +1,14 @@
 import { mkdir, writeFile, readFile, unlink, stat } from 'node:fs/promises';
 import { join, dirname, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { env } from '$env/dynamic/private';
+
+import {
+	S3_BUCKET,
+	S3_ENDPOINT,
+	S3_ACCESS_KEY_ID,
+	S3_SECRET_ACCESS_KEY,
+	S3_REGION
+} from '$app/env/private';
 
 // ---------------------------------------------------------------------------
 // S3 client (lazy-initialized)
@@ -17,18 +24,18 @@ function getS3(): import('@aws-sdk/client-s3').S3Client {
 }
 
 function getS3Bucket(): string {
-	return env.S3_BUCKET!;
+	return S3_BUCKET!;
 }
 
 export function isS3Enabled(): boolean {
-	return !!(env.S3_BUCKET && env.S3_ENDPOINT);
+	return !!(S3_BUCKET && S3_ENDPOINT);
 }
 
 // Validate S3 config at startup — fail fast if partially configured
 if (isS3Enabled()) {
 	const missing: string[] = [];
-	if (!env.S3_ACCESS_KEY_ID) missing.push('S3_ACCESS_KEY_ID');
-	if (!env.S3_SECRET_ACCESS_KEY) missing.push('S3_SECRET_ACCESS_KEY');
+	if (!S3_ACCESS_KEY_ID) missing.push('S3_ACCESS_KEY_ID');
+	if (!S3_SECRET_ACCESS_KEY) missing.push('S3_SECRET_ACCESS_KEY');
 	if (missing.length > 0) {
 		throw new Error(
 			`S3 storage is enabled (S3_BUCKET and S3_ENDPOINT are set) but missing: ${missing.join(', ')}. ` +
@@ -41,11 +48,11 @@ async function initS3(): Promise<void> {
 	if (s3Client) return;
 	const { S3Client } = await import('@aws-sdk/client-s3');
 	s3Client = new S3Client({
-		endpoint: env.S3_ENDPOINT,
-		region: env.S3_REGION || 'us-east-1',
+		endpoint: S3_ENDPOINT,
+		region: S3_REGION || 'us-east-1',
 		credentials: {
-			accessKeyId: env.S3_ACCESS_KEY_ID || '',
-			secretAccessKey: env.S3_SECRET_ACCESS_KEY || ''
+			accessKeyId: S3_ACCESS_KEY_ID || '',
+			secretAccessKey: S3_SECRET_ACCESS_KEY || ''
 		},
 		forcePathStyle: true // Required for MinIO and most S3-compatible stores
 	});

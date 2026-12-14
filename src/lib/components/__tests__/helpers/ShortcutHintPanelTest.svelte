@@ -5,7 +5,7 @@
 		type ShortcutsContext,
 		type ShortcutDefinition,
 		ShortcutManager
-	} from '$lib/shortcuts';
+	} from '#lib/shortcuts.ts';
 	import ShortcutHintPanel from '../../ShortcutHintPanel.svelte';
 
 	interface Props {

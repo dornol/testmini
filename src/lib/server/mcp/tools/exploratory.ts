@@ -1,14 +1,14 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { db } from '$lib/server/db';
-import { exploratoryTimingUpdate } from '$lib/server/exploratory-timing';
-import { exploratorySession, sessionNote } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { exploratoryTimingUpdate } from '#lib/server/exploratory-timing.ts';
+import { exploratorySession, sessionNote } from '#lib/server/db/schema.ts';
 import { ok, err, requireProjectCreator, mcpPositiveIdSchema } from '../helpers';
 import { eq, and, desc, sql } from 'drizzle-orm';
 import {
 	validateCreateExploratorySessionPayload,
 	validateUpdateExploratorySessionPayload
-} from '$lib/server/exploratory-session-validation';
+} from '#lib/server/exploratory-session-validation.ts';
 
 const MAX_NOTE_CONTENT_LENGTH = 10_000;
 const DEFAULT_LIMIT = 20;

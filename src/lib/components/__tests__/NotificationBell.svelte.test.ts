@@ -1,9 +1,9 @@
 import { render, screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { apiFetch, apiPost } from '$lib/api-client';
+import { apiFetch, apiPost } from '#lib/api-client.ts';
 import NotificationBell from '../NotificationBell.svelte';
-import { setLocale } from '$lib/paraglide/runtime';
+import { setLocale } from '#lib/paraglide/runtime.js';
 
 const mockApiFetch = vi.mocked(apiFetch);
 const mockApiPost = vi.mocked(apiPost);

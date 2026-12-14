@@ -1,4 +1,4 @@
-import type { RunEvent } from '$lib/types/events';
+import type { RunEvent } from '#lib/types/events.ts';
 
 export function createRunEventSource(projectId: number, runId: number) {
 	let eventSource: EventSource | null = null;
@@ -8,9 +8,7 @@ export function createRunEventSource(projectId: number, runId: number) {
 	function connect() {
 		if (eventSource) return;
 
-		eventSource = new EventSource(
-			`/api/projects/${projectId}/test-runs/${runId}/events`
-		);
+		eventSource = new EventSource(`/api/projects/${projectId}/test-runs/${runId}/events`);
 
 		eventSource.onopen = () => {
 			connected = true;

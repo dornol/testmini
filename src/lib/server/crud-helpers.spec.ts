@@ -13,11 +13,11 @@ vi.mock('@sveltejs/kit', () => ({
 }));
 
 const mockParseJsonBody = vi.fn();
-vi.mock('$lib/server/auth-utils', () => ({
+vi.mock('#lib/server/auth-utils.ts', () => ({
 	parseJsonBody: (...args: unknown[]) => mockParseJsonBody(...args)
 }));
 
-vi.mock('$lib/server/errors', () => ({
+vi.mock('#lib/server/errors.ts', () => ({
 	badRequest: (msg: string) => new Response(JSON.stringify({ error: msg }), { status: 400 })
 }));
 
@@ -31,17 +31,17 @@ vi.mock('drizzle-orm', async (importOriginal) => {
 	};
 });
 
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/schema.ts', () => ({
 	testRun: { id: 'id', projectId: 'project_id', status: 'status' }
 }));
 
 // Mock $lib/server/db with a factory that uses inline mock creation
-vi.mock('$lib/server/db', async () => {
+vi.mock('#lib/server/db/index.ts', async () => {
 	const { createMockDb } = await import('./test-helpers/mock-db');
 	return { db: createMockDb() };
 });
 
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	findOrFail,
 	parseAndValidate,

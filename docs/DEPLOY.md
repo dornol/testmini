@@ -889,9 +889,15 @@ The application uses an in-memory TTL cache (`src/lib/server/cache.ts`) to reduc
 
 > **Note**: This is a per-process in-memory cache. In multi-server deployments, each instance maintains its own cache, so changes may take up to the TTL duration to propagate across instances. For single-server deployments this is not a concern.
 
+### Cross-site request forgery
+
+Two layers refuse forged requests. SvelteKit's own check (always on) turns away a change request (POST, PUT, PATCH, DELETE) that has no `Origin` header and no `Content-Type`, or a form-type `Content-Type` with a foreign `Origin`. In `src/hooks.server.ts`, `handleSameOrigin` also refuses browser requests marked cross-site (`Sec-Fetch-Site`) or carrying a foreign `Origin`, and lets API key requests through.
+
+`ORIGIN` is read by `adapter-node` at runtime and decides what "same origin" means for the first layer. Behind a reverse proxy that does not forward the host, set `ORIGIN` (or `PROTOCOL_HEADER`/`HOST_HEADER`), or form submissions fail with "Cross-site POST form submissions are forbidden".
+
 ### Content Security Policy
 
-CSP is configured in `svelte.config.js` with nonce-based `script-src`. SvelteKit automatically generates per-request nonces for inline scripts. `style-src` allows `unsafe-inline` for dynamic Svelte style attributes.
+CSP is configured in `vite.config.ts` (the `csp` option of the `sveltekit` plugin) with nonce-based `script-src`. SvelteKit automatically generates per-request nonces for inline scripts. `style-src` allows `unsafe-inline` for dynamic Svelte style attributes.
 
 ### Performance Monitoring
 

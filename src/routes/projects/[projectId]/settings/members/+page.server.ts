@@ -5,21 +5,21 @@ import {
 	addMemberSchema,
 	updateMemberRoleSchema,
 	type AddMemberInput
-} from '$lib/schemas/member.schema';
+} from '#lib/schemas/member.schema.ts';
 import {
 	emptyForm,
 	parseOptionalFormString,
 	parsePositiveFormId,
 	validateForm
-} from '$lib/server/form-utils';
-import { db } from '$lib/server/db';
-import { projectMember, user } from '$lib/server/db/schema';
+} from '#lib/server/form-utils.ts';
+import { db } from '#lib/server/db/index.ts';
+import { projectMember, user } from '#lib/server/db/schema.ts';
 import { eq, and, count } from 'drizzle-orm';
-import { requireAuth, requireProjectRole, parseId } from '$lib/server/auth-utils';
-import { logAudit } from '$lib/server/audit';
-import { createNotification } from '$lib/server/notifications';
-import { cacheDelete } from '$lib/server/cache';
-import { assertContentLengthUnderLimit } from '$lib/server/request-size';
+import { requireAuth, requireProjectRole, parseId } from '#lib/server/auth-utils.ts';
+import { logAudit } from '#lib/server/audit.ts';
+import { createNotification } from '#lib/server/notifications.ts';
+import { cacheDelete } from '#lib/server/cache.ts';
+import { assertContentLengthUnderLimit } from '#lib/server/request-size.ts';
 
 const MAX_PROJECT_MEMBER_FORM_BODY_SIZE = 16 * 1024;
 

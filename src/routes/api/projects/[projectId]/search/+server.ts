@@ -1,5 +1,4 @@
-import { json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	release,
 	requirement,
@@ -7,10 +6,10 @@ import {
 	testCaseVersion,
 	testPlan,
 	testRun
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema.ts';
 import { and, desc, eq, ilike, or } from 'drizzle-orm';
-import { withProjectAccess } from '$lib/server/api-handler';
-import { badRequest } from '$lib/server/errors';
+import { withProjectAccess } from '#lib/server/api-handler.ts';
+import { badRequest } from '#lib/server/errors.ts';
 
 const MAX_QUERY_LENGTH = 100;
 const MAX_RESULTS_PER_TYPE = 5;
@@ -25,7 +24,7 @@ type SearchResult = {
 
 export const GET = withProjectAccess(async ({ url, projectId }) => {
 	const q = (url.searchParams.get('q') ?? '').trim();
-	if (q.length < 2) return json({ results: [] });
+	if (q.length < 2) return Response.json({ results: [] });
 	if (q.length > MAX_QUERY_LENGTH) {
 		return badRequest(`q must be ${MAX_QUERY_LENGTH} characters or less`);
 	}
@@ -100,7 +99,10 @@ export const GET = withProjectAccess(async ({ url, projectId }) => {
 			})
 			.from(release)
 			.where(
-				and(eq(release.projectId, projectId), or(ilike(release.name, pattern), ilike(release.version, pattern)))
+				and(
+					eq(release.projectId, projectId),
+					or(ilike(release.name, pattern), ilike(release.version, pattern))
+				)
 			)
 			.orderBy(desc(release.createdAt))
 			.limit(MAX_RESULTS_PER_TYPE)
@@ -144,5 +146,5 @@ export const GET = withProjectAccess(async ({ url, projectId }) => {
 		}))
 	];
 
-	return json({ results });
+	return Response.json({ results });
 });

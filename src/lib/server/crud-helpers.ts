@@ -1,11 +1,11 @@
-import { json, error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { testRun } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { db } from '#lib/server/db/index.ts';
+import { testRun } from '#lib/server/db/schema.ts';
 import { eq, and, type Column } from 'drizzle-orm';
 import type { AnyPgTable } from 'drizzle-orm/pg-core';
-import { parseJsonBody } from '$lib/server/auth-utils';
-import { badRequest } from '$lib/server/errors';
-import { isPlainRecord } from '$lib/server/object-validation';
+import { parseJsonBody } from '#lib/server/auth-utils.ts';
+import { badRequest } from '#lib/server/errors.ts';
+import { isPlainRecord } from '#lib/server/object-validation.ts';
 
 export const COMMENT_CREATE_FIELDS = new Set(['content', 'parentId']);
 export const COMMENT_UPDATE_FIELDS = new Set(['content']);
@@ -119,7 +119,7 @@ export async function deleteResource(
 	if (!deleted) {
 		error(404, `${label} not found`);
 	}
-	return json({ success: true });
+	return Response.json({ success: true });
 }
 
 /**

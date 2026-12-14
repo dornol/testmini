@@ -5,9 +5,9 @@ import {
 	mockInsertReturning,
 	mockSelectResult,
 	mockUpdateReturning
-} from '$lib/server/test-helpers/mock-db';
-import { createMockEvent } from '$lib/server/test-helpers/mock-event';
-import { testUser, adminUser } from '$lib/server/test-helpers/fixtures';
+} from '#lib/server/test-helpers/mock-db.ts';
+import { createMockEvent } from '#lib/server/test-helpers/mock-event.ts';
+import { testUser, adminUser } from '#lib/server/test-helpers/fixtures.ts';
 
 const mockDb = createMockDb();
 
@@ -15,8 +15,8 @@ const mockDb = createMockDb();
 mockDb.query.team = { findFirst: vi.fn() };
 mockDb.query.teamMember = { findFirst: vi.fn() };
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	team: {
 		id: 'id',
 		name: 'name',
@@ -39,7 +39,7 @@ vi.mock('drizzle-orm', () => ({
 	count: vi.fn(() => 'count_fn'),
 	asc: vi.fn((a: unknown) => ['asc', a])
 }));
-vi.mock('$lib/server/auth-utils', () => ({
+vi.mock('#lib/server/auth-utils.ts', () => ({
 	requireAuth: vi.fn((locals: App.Locals) => {
 		if (!locals.user) throw new Error('Authentication required');
 		return locals.user;
@@ -49,7 +49,7 @@ vi.mock('$lib/server/auth-utils', () => ({
 }));
 
 const mockLoadTeamMembers = vi.fn();
-vi.mock('$lib/server/queries', () => ({
+vi.mock('#lib/server/queries.ts', () => ({
 	loadTeamMembers: (...args: unknown[]) => mockLoadTeamMembers(...args)
 }));
 

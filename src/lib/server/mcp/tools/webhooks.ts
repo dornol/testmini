@@ -1,7 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { db } from '$lib/server/db';
-import { projectWebhook } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { projectWebhook } from '#lib/server/db/schema.ts';
 import { ok, err, requireProjectCreator, mcpPositiveIdSchema } from '../helpers';
 import { eq, and } from 'drizzle-orm';
 import {
@@ -12,7 +12,7 @@ import {
 	validateWebhookFields,
 	validateWebhookSecret,
 	validateWebhookUrl
-} from '$lib/server/webhook-validation';
+} from '#lib/server/webhook-validation.ts';
 
 function publicWebhook(w: typeof projectWebhook.$inferSelect) {
 	return {

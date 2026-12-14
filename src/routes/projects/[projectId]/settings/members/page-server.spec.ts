@@ -4,15 +4,15 @@ import {
 	mockDeleteReturning,
 	mockInsertReturning,
 	mockUpdateReturning
-} from '$lib/server/test-helpers/mock-db';
-import { createMockEvent } from '$lib/server/test-helpers/mock-event';
-import { testUser } from '$lib/server/test-helpers/fixtures';
+} from '#lib/server/test-helpers/mock-db.ts';
+import { createMockEvent } from '#lib/server/test-helpers/mock-event.ts';
+import { testUser } from '#lib/server/test-helpers/fixtures.ts';
 
 const mockDb = createMockDb();
 const mockRequireProjectRole = vi.fn();
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	projectMember: {
 		id: 'id',
 		projectId: 'project_id',
@@ -31,7 +31,7 @@ vi.mock('drizzle-orm', () => ({
 	count: vi.fn(() => 'count'),
 	eq: vi.fn((a: unknown, b: unknown) => [a, b])
 }));
-vi.mock('$lib/server/auth-utils', () => ({
+vi.mock('#lib/server/auth-utils.ts', () => ({
 	requireAuth: vi.fn((locals: App.Locals) => {
 		if (!locals.user) throw new Error('Authentication required');
 		return locals.user;
@@ -39,17 +39,17 @@ vi.mock('$lib/server/auth-utils', () => ({
 	requireProjectRole: mockRequireProjectRole,
 	parseId: vi.fn((raw: string | undefined) => Number(raw))
 }));
-vi.mock('$lib/server/audit', () => ({ logAudit: vi.fn() }));
-vi.mock('$lib/server/notifications', () => ({ createNotification: vi.fn() }));
-vi.mock('$lib/server/cache', () => ({
+vi.mock('#lib/server/audit.ts', () => ({ logAudit: vi.fn() }));
+vi.mock('#lib/server/notifications.ts', () => ({ createNotification: vi.fn() }));
+vi.mock('#lib/server/cache.ts', () => ({
 	cacheDelete: vi.fn(),
 	cacheDeleteProjectAnalytics: vi.fn()
 }));
 
 const { actions } = await import('./+page.server');
-const { logAudit } = await import('$lib/server/audit');
-const { createNotification } = await import('$lib/server/notifications');
-const { cacheDelete } = await import('$lib/server/cache');
+const { logAudit } = await import('#lib/server/audit.ts');
+const { createNotification } = await import('#lib/server/notifications.ts');
+const { cacheDelete } = await import('#lib/server/cache.ts');
 const MAX_PROJECT_MEMBER_FORM_BODY_SIZE = 16 * 1024;
 
 function makeForm(values: Record<string, FormDataEntryValue>): FormData {

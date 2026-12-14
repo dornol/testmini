@@ -1,8 +1,8 @@
 <script lang="ts">
-	import * as Sheet from '$lib/components/ui/sheet/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import * as m from '$lib/paraglide/messages.js';
-	import { apiFetch } from '$lib/api-client';
+	import * as Sheet from '#lib/components/ui/sheet/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as m from '#lib/paraglide/messages.js';
+	import { apiFetch } from '#lib/api-client.ts';
 	import { toast } from 'svelte-sonner';
 
 	let {

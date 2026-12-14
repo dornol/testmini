@@ -1,14 +1,14 @@
-import { json, error } from '@sveltejs/kit';
-import { badRequest } from '$lib/server/errors';
-import { db } from '$lib/server/db';
-import { issueTrackerConfig } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { badRequest } from '#lib/server/errors.ts';
+import { db } from '#lib/server/db/index.ts';
+import { issueTrackerConfig } from '#lib/server/db/schema.ts';
 import { and, eq } from 'drizzle-orm';
-import { withProjectRole, withProjectAccess } from '$lib/server/api-handler';
-import { parseJsonBody } from '$lib/server/auth-utils';
-import { childLogger } from '$lib/server/logger';
-import { validatePublicHttpUrl } from '$lib/server/url-safety';
-import { validateCustomIssueTemplate } from '$lib/server/integrations/custom-template';
-import { isPlainRecord } from '$lib/server/object-validation';
+import { withProjectRole, withProjectAccess } from '#lib/server/api-handler.ts';
+import { parseJsonBody } from '#lib/server/auth-utils.ts';
+import { childLogger } from '#lib/server/logger.ts';
+import { validatePublicHttpUrl } from '#lib/server/url-safety.ts';
+import { validateCustomIssueTemplate } from '#lib/server/integrations/custom-template.ts';
+import { isPlainRecord } from '#lib/server/object-validation.ts';
 
 const log = childLogger('issue-tracker-config');
 
@@ -146,10 +146,10 @@ export const GET = withProjectAccess(async ({ projectId }) => {
 	});
 
 	if (!config) {
-		return json(null);
+		return Response.json(null);
 	}
 
-	return json({
+	return Response.json({
 		id: config.id,
 		provider: config.provider,
 		baseUrl: config.baseUrl,
@@ -168,7 +168,7 @@ export const DELETE = withProjectRole(['PROJECT_ADMIN'], async ({ projectId }) =
 		.where(eq(issueTrackerConfig.projectId, projectId))
 		.returning();
 	if (!deleted) error(404, 'Issue tracker config not found');
-	return json({ success: true });
+	return Response.json({ success: true });
 });
 
 export const POST = withProjectRole(['PROJECT_ADMIN'], async ({ request, user, projectId }) => {
@@ -226,7 +226,7 @@ export const POST = withProjectRole(['PROJECT_ADMIN'], async ({ request, user, p
 
 		if (!updated) error(404, 'Issue tracker config not found');
 
-		return json({
+		return Response.json({
 			id: updated.id,
 			provider: updated.provider,
 			baseUrl: updated.baseUrl,
@@ -257,7 +257,7 @@ export const POST = withProjectRole(['PROJECT_ADMIN'], async ({ request, user, p
 
 	if (!created) error(500, 'Failed to create issue tracker config');
 
-	return json(
+	return Response.json(
 		{
 			id: created.id,
 			provider: created.provider,

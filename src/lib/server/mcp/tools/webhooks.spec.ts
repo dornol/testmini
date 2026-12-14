@@ -5,14 +5,14 @@ import {
 	mockInsertReturning,
 	mockSelectResult,
 	mockUpdateReturning
-} from '$lib/server/test-helpers/mock-db';
-import { sampleProject } from '$lib/server/test-helpers/fixtures';
+} from '#lib/server/test-helpers/mock-db.ts';
+import { sampleProject } from '#lib/server/test-helpers/fixtures.ts';
 
 const mockDb = createMockDb();
 const mockValidatePublicHttpUrl = vi.fn();
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	project: { id: 'id', createdBy: 'created_by' },
 	projectWebhook: {
 		id: 'id',
@@ -30,7 +30,7 @@ vi.mock('drizzle-orm', () => ({
 	eq: vi.fn((a: unknown, b: unknown) => [a, b]),
 	and: vi.fn((...args: unknown[]) => args)
 }));
-vi.mock('$lib/server/url-safety', () => ({
+vi.mock('#lib/server/url-safety.ts', () => ({
 	validatePublicHttpUrl: mockValidatePublicHttpUrl
 }));
 vi.mock('../helpers', async () => {

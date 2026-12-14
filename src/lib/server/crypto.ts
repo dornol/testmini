@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, pbkdf2Sync, randomBytes } from 'crypto';
-import { env } from '$env/dynamic/private';
+import { BETTER_AUTH_SECRET } from '$app/env/private';
 
 const PBKDF2_SALT = 'testmini-encryption-salt';
 const PBKDF2_ITERATIONS = 100_000;
@@ -10,7 +10,7 @@ const AUTH_TAG_HEX_LENGTH = 32;
 const HEX_PATTERN = /^[0-9a-f]*$/i;
 
 function deriveKey(): Buffer {
-	const secret = env.BETTER_AUTH_SECRET;
+	const secret = BETTER_AUTH_SECRET;
 	if (!secret) throw new Error('BETTER_AUTH_SECRET is not set');
 	return pbkdf2Sync(secret, PBKDF2_SALT, PBKDF2_ITERATIONS, PBKDF2_KEY_LENGTH, PBKDF2_DIGEST);
 }

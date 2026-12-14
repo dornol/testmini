@@ -1,9 +1,9 @@
 import type { PageServerLoad } from './$types';
 import { redirect } from '@sveltejs/kit';
-import { db, col } from '$lib/server/db';
-import { team, teamMember } from '$lib/server/db/schema';
+import { db, col } from '#lib/server/db/index.ts';
+import { team, teamMember } from '#lib/server/db/schema.ts';
 import { and, eq, ilike, inArray, or, sql } from 'drizzle-orm';
-import { isGlobalAdmin } from '$lib/server/auth-utils';
+import { isGlobalAdmin } from '#lib/server/auth-utils.ts';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const user = locals.user;

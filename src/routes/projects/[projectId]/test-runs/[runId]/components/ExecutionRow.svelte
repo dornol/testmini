@@ -1,16 +1,16 @@
 <script lang="ts">
-	import TouchCheckbox from '$lib/components/TouchCheckbox.svelte';
-	import * as m from '$lib/paraglide/messages.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import PriorityBadge from '$lib/components/PriorityBadge.svelte';
-	import AttachmentManager from '$lib/components/AttachmentManager.svelte';
-	import CommentSection from '$lib/components/CommentSection.svelte';
+	import TouchCheckbox from '#lib/components/TouchCheckbox.svelte';
+	import * as m from '#lib/paraglide/messages.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import PriorityBadge from '#lib/components/PriorityBadge.svelte';
+	import AttachmentManager from '#lib/components/AttachmentManager.svelte';
+	import CommentSection from '#lib/components/CommentSection.svelte';
 	import { toast } from 'svelte-sonner';
 	import { CircleAlert } from 'lucide-svelte';
-	import { apiPost, apiDelete } from '$lib/api-client';
-	import { formatDurationFromDates } from '$lib/format-utils';
-	import { statusColorBg, executionStatusLabel } from '$lib/execution-status';
+	import { apiPost, apiDelete } from '#lib/api-client.ts';
+	import { formatDurationFromDates } from '#lib/format-utils.ts';
+	import { statusColorBg, executionStatusLabel } from '#lib/execution-status.ts';
 
 	interface IssueLinkRecord {
 		id: number;

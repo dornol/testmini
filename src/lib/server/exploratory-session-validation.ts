@@ -1,5 +1,5 @@
-import { badRequest } from '$lib/server/errors';
-import { isPlainRecord } from '$lib/server/object-validation';
+import { badRequest } from '#lib/server/errors.ts';
+import { isPlainRecord } from '#lib/server/object-validation.ts';
 
 import {
 	MAX_TITLE_LENGTH,
@@ -7,7 +7,7 @@ import {
 	MAX_ENVIRONMENT_LENGTH,
 	MAX_TAGS,
 	MAX_TAG_LENGTH
-} from '$lib/exploratory-session-limits';
+} from '#lib/exploratory-session-limits.ts';
 
 const SESSION_ACTIONS = ['pause', 'resume', 'complete'] as const;
 const CREATE_SESSION_FIELDS = new Set(['title', 'charter', 'environment', 'tags']);

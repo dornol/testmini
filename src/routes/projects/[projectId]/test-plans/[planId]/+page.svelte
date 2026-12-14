@@ -1,21 +1,21 @@
 <script lang="ts">
-	import { runStatusLabel } from '$lib/execution-status';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { runStatusLabel } from '#lib/execution-status.ts';
+	import { goto, refreshAll } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
-	import * as Card from '$lib/components/ui/card/index.js';
-	import * as Table from '$lib/components/ui/table/index.js';
-	import * as Dialog from '$lib/components/ui/dialog/index.js';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
-	import * as Select from '$lib/components/ui/select/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Label } from '$lib/components/ui/label/index.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
-	import { Textarea } from '$lib/components/ui/textarea/index.js';
-	import PriorityBadge from '$lib/components/PriorityBadge.svelte';
-	import TestCasePicker from '$lib/components/patterns/TestCasePicker.svelte';
-	import * as m from '$lib/paraglide/messages.js';
-	import { apiPatch, apiDelete, apiPost, apiFetch } from '$lib/api-client';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import * as Table from '#lib/components/ui/table/index.js';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import * as Select from '#lib/components/ui/select/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import PriorityBadge from '#lib/components/PriorityBadge.svelte';
+	import TestCasePicker from '#lib/components/patterns/TestCasePicker.svelte';
+	import * as m from '#lib/paraglide/messages.js';
+	import { apiPatch, apiDelete, apiPost, apiFetch } from '#lib/api-client.ts';
 
 	type ProjectEnvironment = { name: string; isDefault: boolean };
 	type ProjectPriority = { name: string; color: string };
@@ -88,7 +88,7 @@
 				status: newStatus
 			});
 			toast.success(m.tp_updated());
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			// error toast handled by apiPatch
 		}
@@ -121,7 +121,7 @@
 			});
 			addCasesDialogOpen = false;
 			toast.success(m.tp_updated());
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			// error toast handled by apiPost
 		} finally {
@@ -137,7 +137,7 @@
 				body: JSON.stringify({ testCaseIds: [testCaseId] })
 			});
 			toast.success(m.tp_updated());
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			// error toast handled by apiFetch
 		}
@@ -209,7 +209,7 @@
 			});
 			signoffDialogOpen = false;
 			toast.success(m.signoff_submitted());
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			/* handled */
 		} finally {
@@ -224,7 +224,7 @@
 				releaseId: releaseId ? Number(releaseId) : null
 			});
 			toast.success(m.tp_updated());
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			/* handled */
 		}

@@ -3,14 +3,14 @@ import {
 	createMockDb,
 	mockSelectResult,
 	mockInsertReturning
-} from '$lib/server/test-helpers/mock-db';
-import { createMockEvent } from '$lib/server/test-helpers/mock-event';
-import { testUser, adminUser, sampleTestCase } from '$lib/server/test-helpers/fixtures';
+} from '#lib/server/test-helpers/mock-db.ts';
+import { createMockEvent } from '#lib/server/test-helpers/mock-event.ts';
+import { testUser, adminUser, sampleTestCase } from '#lib/server/test-helpers/fixtures.ts';
 
 const mockDb = createMockDb();
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	testCase: { id: 'id', projectId: 'project_id', testCaseId: 'test_case_id' },
 	testCaseComment: {
 		id: 'id',
@@ -25,16 +25,17 @@ vi.mock('$lib/server/db/schema', () => ({
 	projectMember: { projectId: 'project_id', userId: 'user_id' },
 	testCaseAssignee: { testCaseId: 'test_case_id', userId: 'user_id' }
 }));
-vi.mock('$lib/server/notifications', () => ({ createNotification: vi.fn() }));
+vi.mock('#lib/server/notifications.ts', () => ({ createNotification: vi.fn() }));
 vi.mock('drizzle-orm', () => ({
 	eq: vi.fn((a: unknown, b: unknown) => [a, b]),
 	and: vi.fn((...args: unknown[]) => args),
 	asc: vi.fn((a: unknown) => ['asc', a]),
 	isNull: vi.fn((a: unknown) => ['isNull', a])
 }));
-vi.mock('$lib/server/auth-utils', async () => {
-	const actual =
-		await vi.importActual<typeof import('$lib/server/auth-utils')>('$lib/server/auth-utils');
+vi.mock('#lib/server/auth-utils.ts', async () => {
+	const actual = await vi.importActual<typeof import('#lib/server/auth-utils.ts')>(
+		'#lib/server/auth-utils.ts'
+	);
 	return {
 		...actual,
 		requireProjectAccess: vi.fn().mockResolvedValue({ role: 'PROJECT_ADMIN' }),
@@ -43,8 +44,8 @@ vi.mock('$lib/server/auth-utils', async () => {
 });
 
 const { GET, POST } = await import('./+server');
-const authUtils = await import('$lib/server/auth-utils');
-const notifications = await import('$lib/server/notifications');
+const authUtils = await import('#lib/server/auth-utils.ts');
+const notifications = await import('#lib/server/notifications.ts');
 
 const PARAMS = { projectId: '1', testCaseId: '10' };
 

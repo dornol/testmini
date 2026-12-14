@@ -1,14 +1,13 @@
 import type { RequestHandler } from './$types';
-import { json } from '@sveltejs/kit';
-import { badRequest, payloadTooLarge, MAX_WEBHOOK_BODY_SIZE } from '$lib/server/errors';
-import { db } from '$lib/server/db';
-import { issueLink, issueTrackerConfig, testCase } from '$lib/server/db/schema';
+import { badRequest, payloadTooLarge, MAX_WEBHOOK_BODY_SIZE } from '#lib/server/errors.ts';
+import { db } from '#lib/server/db/index.ts';
+import { issueLink, issueTrackerConfig, testCase } from '#lib/server/db/schema.ts';
 import { eq, and, or, inArray } from 'drizzle-orm';
-import { childLogger } from '$lib/server/logger';
+import { childLogger } from '#lib/server/logger.ts';
 import crypto from 'node:crypto';
-import { readRequestText } from '$lib/server/auth-utils';
-import { parseContentLengthHeader } from '$lib/server/request-size';
-import { redactSecrets } from '$lib/server/secret-redaction';
+import { readRequestText } from '#lib/server/auth-utils.ts';
+import { parseContentLengthHeader } from '#lib/server/request-size.ts';
+import { redactSecrets } from '#lib/server/secret-redaction.ts';
 
 const log = childLogger('issue-webhook');
 const MAX_ACTION_LENGTH = 100;
@@ -226,7 +225,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		request.headers.get('x-gitea-event') === 'ping' ||
 		request.headers.get('x-gitlab-event') === 'ping'
 	) {
-		return json({ received: true, message: 'Ping acknowledged' });
+		return Response.json({ received: true, message: 'Ping acknowledged' });
 	}
 
 	let event: ParsedEvent | null;
@@ -237,7 +236,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		return badRequest('Invalid issue webhook payload');
 	}
 	if (!event) {
-		return json({ received: true, message: 'Event type not handled' });
+		return Response.json({ received: true, message: 'Event type not handled' });
 	}
 
 	// Find matching issue tracker configs for this provider + repoKey
@@ -257,7 +256,7 @@ export const POST: RequestHandler = async ({ request }) => {
 			{ provider: event.provider, repoKey: event.repoKey },
 			'No matching issue tracker config'
 		);
-		return json({ received: true, matched: 0 });
+		return Response.json({ received: true, matched: 0 });
 	}
 
 	let totalUpdated = 0;
@@ -370,7 +369,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		'Issue webhook processed'
 	);
 
-	return json({
+	return Response.json({
 		received: true,
 		updated: totalUpdated,
 		retestMarked

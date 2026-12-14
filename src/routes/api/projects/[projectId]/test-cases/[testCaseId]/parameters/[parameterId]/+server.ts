@@ -1,12 +1,11 @@
-import { json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { testCaseParameter } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { testCaseParameter } from '#lib/server/db/schema.ts';
 import { eq, and, sql } from 'drizzle-orm';
-import { parseJsonBody, parseId } from '$lib/server/auth-utils';
-import { withProjectRole } from '$lib/server/api-handler';
-import { requireTestCase } from '$lib/server/queries';
-import { badRequest, notFound } from '$lib/server/errors';
-import { validateUpdateParameterInput } from '$lib/server/parameter-validation';
+import { parseJsonBody, parseId } from '#lib/server/auth-utils.ts';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { requireTestCase } from '#lib/server/queries.ts';
+import { badRequest, notFound } from '#lib/server/errors.ts';
+import { validateUpdateParameterInput } from '#lib/server/parameter-validation.ts';
 
 export const PATCH = withProjectRole(
 	['PROJECT_ADMIN', 'QA', 'DEV'],
@@ -56,7 +55,7 @@ export const PATCH = withProjectRole(
 			if (!updated) return notFound('Parameter not found');
 		}
 
-		return json({ success: true });
+		return Response.json({ success: true });
 	}
 );
 
@@ -87,6 +86,6 @@ export const DELETE = withProjectRole(
 			.returning({ id: testCaseParameter.id });
 		if (!deleted) return notFound('Parameter not found');
 
-		return json({ success: true });
+		return Response.json({ success: true });
 	}
 );

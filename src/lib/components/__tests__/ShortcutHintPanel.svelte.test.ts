@@ -1,8 +1,8 @@
 import { render, screen, fireEvent } from '@testing-library/svelte';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import ShortcutHintPanelTest from './helpers/ShortcutHintPanelTest.svelte';
-import { ShortcutManager } from '$lib/shortcuts';
-import { setLocale } from '$lib/paraglide/runtime';
+import { ShortcutManager } from '#lib/shortcuts.ts';
+import { setLocale } from '#lib/paraglide/runtime.js';
 
 function createManagerWithShortcuts() {
 	const manager = new ShortcutManager();

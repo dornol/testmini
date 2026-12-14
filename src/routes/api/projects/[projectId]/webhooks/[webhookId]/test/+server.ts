@@ -1,10 +1,10 @@
-import { json, error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { projectWebhook } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { db } from '#lib/server/db/index.ts';
+import { projectWebhook } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
-import { withProjectRole } from '$lib/server/api-handler';
-import { parseId } from '$lib/server/auth-utils';
-import { sendProjectWebhooks } from '$lib/server/webhooks';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { parseId } from '#lib/server/auth-utils.ts';
+import { sendProjectWebhooks } from '#lib/server/webhooks.ts';
 
 export const POST = withProjectRole(['PROJECT_ADMIN'], async ({ params, projectId }) => {
 	const webhookId = parseId(params.webhookId, 'webhook ID');
@@ -27,5 +27,5 @@ export const POST = withProjectRole(['PROJECT_ADMIN'], async ({ params, projectI
 		}
 	);
 
-	return json({ success: true });
+	return Response.json({ success: true });
 });

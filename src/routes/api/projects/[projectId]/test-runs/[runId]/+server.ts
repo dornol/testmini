@@ -1,13 +1,13 @@
-import { json, error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { testRun } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { db } from '#lib/server/db/index.ts';
+import { testRun } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
-import { parseJsonObjectBody, parseId } from '$lib/server/auth-utils';
-import { withProjectRole } from '$lib/server/api-handler';
-import { updateTestRunSchema } from '$lib/schemas/test-run.schema';
-import { badRequest, conflict, validationError } from '$lib/server/errors';
-import { validateOptionalReleaseId } from '$lib/server/project-reference-validation';
-import { cacheDeleteProjectAnalytics } from '$lib/server/cache';
+import { parseJsonObjectBody, parseId } from '#lib/server/auth-utils.ts';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { updateTestRunSchema } from '#lib/schemas/test-run.schema.ts';
+import { badRequest, conflict, validationError } from '#lib/server/errors.ts';
+import { validateOptionalReleaseId } from '#lib/server/project-reference-validation.ts';
+import { cacheDeleteProjectAnalytics } from '#lib/server/cache.ts';
 
 export const PATCH = withProjectRole(
 	['PROJECT_ADMIN', 'QA', 'DEV'],
@@ -55,7 +55,7 @@ export const PATCH = withProjectRole(
 		if (!updated) error(404, 'Test run not found');
 
 		cacheDeleteProjectAnalytics(projectId);
-		return json({ success: true });
+		return Response.json({ success: true });
 	}
 );
 
@@ -79,5 +79,5 @@ export const DELETE = withProjectRole(['PROJECT_ADMIN'], async ({ params, projec
 	if (!deleted) error(404, 'Test run not found');
 
 	cacheDeleteProjectAnalytics(projectId);
-	return json({ success: true });
+	return Response.json({ success: true });
 });

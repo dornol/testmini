@@ -11,17 +11,17 @@ const keys = new Set([
 	'custom_field_type_TEXT',
 	'webhook_event_TEST_RUN_COMPLETED'
 ]);
-const barrel = "import * as m from '$lib/paraglide/messages.js';";
+const barrel = "import * as m from '#lib/paraglide/messages.js';";
 const rewrite = (code: string, file = '/src/lib/x.ts') => rewriteMessageImports(code, file, keys);
 
 describe('rewriteMessageImports', () => {
 	it('replaces calls with direct per-message imports', () => {
 		const out = rewrite(`${barrel}\nconst a = m.nav_projects();\nconst b = m.common_save();`)!;
 		expect(out).toContain(
-			"import { common_save as __m_common_save } from '$lib/paraglide/messages/common_save.js';"
+			"import { common_save as __m_common_save } from '#lib/paraglide/messages/common_save.js';"
 		);
 		expect(out).toContain(
-			"import { nav_projects as __m_nav_projects } from '$lib/paraglide/messages/nav_projects.js';"
+			"import { nav_projects as __m_nav_projects } from '#lib/paraglide/messages/nav_projects.js';"
 		);
 		expect(out).toContain('const a = __m_nav_projects();');
 		expect(out).not.toContain('paraglide/messages.js');

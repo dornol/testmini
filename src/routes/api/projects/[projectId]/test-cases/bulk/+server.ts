@@ -1,5 +1,5 @@
-import { json, error } from '@sveltejs/kit';
-import { db, findTestCasesWithLatestVersions } from '$lib/server/db';
+import { error } from '@sveltejs/kit';
+import { db, findTestCasesWithLatestVersions } from '#lib/server/db/index.ts';
 import {
 	testCase,
 	testCaseVersion,
@@ -9,14 +9,14 @@ import {
 	projectMember,
 	priorityConfig,
 	testCaseGroup
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema.ts';
 import { eq, and, inArray, sql } from 'drizzle-orm';
-import { requireProjectRole, parseJsonBody } from '$lib/server/auth-utils';
-import { withProjectAccess } from '$lib/server/api-handler';
-import { badRequest, notFound } from '$lib/server/errors';
-import { createNotification } from '$lib/server/notifications';
-import { validateBulkTestCasePayload } from '$lib/server/test-case-bulk-validation';
-import { cacheDeleteProjectAnalytics } from '$lib/server/cache';
+import { requireProjectRole, parseJsonBody } from '#lib/server/auth-utils.ts';
+import { withProjectAccess } from '#lib/server/api-handler.ts';
+import { badRequest, notFound } from '#lib/server/errors.ts';
+import { createNotification } from '#lib/server/notifications.ts';
+import { validateBulkTestCasePayload } from '#lib/server/test-case-bulk-validation.ts';
+import { cacheDeleteProjectAnalytics } from '#lib/server/cache.ts';
 
 export const POST = withProjectAccess(async ({ request, user, projectId }) => {
 	const body = await parseJsonBody(request);
@@ -321,5 +321,5 @@ export const POST = withProjectAccess(async ({ request, user, projectId }) => {
 	if (transactionResult instanceof Response) return transactionResult;
 
 	cacheDeleteProjectAnalytics(projectId);
-	return json({ success: true, affected });
+	return Response.json({ success: true, affected });
 });

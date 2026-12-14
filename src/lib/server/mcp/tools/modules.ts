@@ -1,10 +1,10 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { db } from '$lib/server/db';
-import { module, moduleTestCase, testCase } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { module, moduleTestCase, testCase } from '#lib/server/db/schema.ts';
 import { ok, err, requireProjectCreator, mcpPositiveIdSchema, mcpIdListSchema } from '../helpers';
 import { eq, and, sql, inArray } from 'drizzle-orm';
-import { createModuleSchema, updateModuleSchema } from '$lib/schemas/module.schema';
+import { createModuleSchema, updateModuleSchema } from '#lib/schemas/module.schema.ts';
 
 function firstValidationError(error: { issues: Array<{ message: string }> }): string {
 	return error.issues[0]?.message ?? 'Invalid module';

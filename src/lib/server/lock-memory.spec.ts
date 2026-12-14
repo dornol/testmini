@@ -7,12 +7,14 @@ vi.mock('ioredis', () => {
 	}
 	return { default: RedisMock };
 });
-vi.mock('$env/dynamic/private', () => ({ env: {} }));
-vi.mock('$lib/server/logger', () => ({
+vi.mock('$app/env/private', async () =>
+	(await import('#lib/server/test-helpers/env-mock.ts')).envModule({})
+);
+vi.mock('#lib/server/logger.ts', () => ({
 	childLogger: () => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() })
 }));
 
-const { acquireLock, releaseLock, refreshLock, getLockInfo } = await import('$lib/server/lock');
+const { acquireLock, releaseLock, refreshLock, getLockInfo } = await import('#lib/server/lock.ts');
 
 const TC_ID = 100;
 

@@ -1,14 +1,13 @@
-import { json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	requirement,
 	requirementTestCase,
 	testCase,
-	testCaseVersion,
-} from '$lib/server/db/schema';
+	testCaseVersion
+} from '#lib/server/db/schema.ts';
 import { eq, inArray } from 'drizzle-orm';
-import { withProjectAccess } from '$lib/server/api-handler';
-import { loadLatestTestCaseExecutionMap } from '$lib/server/queries';
+import { withProjectAccess } from '#lib/server/api-handler.ts';
+import { loadLatestTestCaseExecutionMap } from '#lib/server/queries.ts';
 
 export const GET = withProjectAccess(async ({ projectId }) => {
 	const reqs = await db
@@ -22,7 +21,7 @@ export const GET = withProjectAccess(async ({ projectId }) => {
 		.where(eq(requirement.projectId, projectId))
 		.orderBy(requirement.id);
 
-	if (reqs.length === 0) return json({ requirements: [] });
+	if (reqs.length === 0) return Response.json({ requirements: [] });
 
 	const reqIds = reqs.map((r) => r.id);
 
@@ -70,5 +69,5 @@ export const GET = withProjectAccess(async ({ projectId }) => {
 		};
 	});
 
-	return json({ requirements: result });
+	return Response.json({ requirements: result });
 });

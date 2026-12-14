@@ -1,47 +1,47 @@
 <script lang="ts">
-	import FormErrorSummary from '$lib/components/patterns/FormErrorSummary.svelte';
+	import FormErrorSummary from '#lib/components/patterns/FormErrorSummary.svelte';
 	import {
 		testCaseFieldTarget,
 		localizeTestCaseErrors,
 		testCaseErrorMessage
-	} from '$lib/test-case-form';
+	} from '#lib/test-case-form.ts';
 	import { tick } from 'svelte';
 	let errorSummary = $state<HTMLDivElement | null>(null);
 	import { goto } from '$app/navigation';
 	import { enhance as formEnhance } from '$app/forms';
 	import { superForm } from 'sveltekit-superforms';
-	import { lazyZodValidators } from '$lib/form-utils';
-	import * as Card from '$lib/components/ui/card/index.js';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Label } from '$lib/components/ui/label/index.js';
-	import { Textarea } from '$lib/components/ui/textarea/index.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
-	import { Checkbox } from '$lib/components/ui/checkbox/index.js';
+	import { lazyZodValidators } from '#lib/form-utils.ts';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
 	import { toast } from 'svelte-sonner';
-	import StepsEditor from '$lib/components/StepsEditor.svelte';
-	import GherkinEditor from '$lib/components/GherkinEditor.svelte';
-	import * as Tabs from '$lib/components/ui/tabs/index.js';
+	import StepsEditor from '#lib/components/StepsEditor.svelte';
+	import GherkinEditor from '#lib/components/GherkinEditor.svelte';
+	import * as Tabs from '#lib/components/ui/tabs/index.js';
 	import {
 		parseGherkin,
 		stepsToGherkin,
 		stepsToGherkinSteps,
 		gherkinStepsToSteps,
 		type GherkinStep
-	} from '$lib/gherkin-parser';
-	import AttachmentManager from '$lib/components/AttachmentManager.svelte';
-	import TagBadge from '$lib/components/TagBadge.svelte';
-	import CommentSection from '$lib/components/CommentSection.svelte';
-	import * as Select from '$lib/components/ui/select/index.js';
-	import * as Popover from '$lib/components/ui/popover/index.js';
+	} from '#lib/gherkin-parser.ts';
+	import AttachmentManager from '#lib/components/AttachmentManager.svelte';
+	import TagBadge from '#lib/components/TagBadge.svelte';
+	import CommentSection from '#lib/components/CommentSection.svelte';
+	import * as Select from '#lib/components/ui/select/index.js';
+	import * as Popover from '#lib/components/ui/popover/index.js';
 	import SaveAsTemplateDialog from '../SaveAsTemplateDialog.svelte';
-	import UnsavedChangesGuard from '$lib/components/UnsavedChangesGuard.svelte';
-	import ParameterDataSection from '$lib/components/ParameterDataSection.svelte';
-	import * as m from '$lib/paraglide/messages.js';
-	import { apiFetch, apiPost, apiDelete } from '$lib/api-client';
-	import PriorityBadge from '$lib/components/PriorityBadge.svelte';
-	import { TAG_PALETTE } from '$lib/constants';
+	import UnsavedChangesGuard from '#lib/components/UnsavedChangesGuard.svelte';
+	import ParameterDataSection from '#lib/components/ParameterDataSection.svelte';
+	import * as m from '#lib/paraglide/messages.js';
+	import { apiFetch, apiPost, apiDelete } from '#lib/api-client.ts';
+	import PriorityBadge from '#lib/components/PriorityBadge.svelte';
+	import { TAG_PALETTE } from '#lib/constants.ts';
 	import ApprovalSection from './ApprovalSection.svelte';
 	import VersionHistoryPanel from './VersionHistoryPanel.svelte';
 
@@ -147,8 +147,8 @@
 				m.issue_link_sync_result({ synced: String(result.synced), total: String(result.total) })
 			);
 			// Reload the page data to get updated statuses
-			const { invalidateAll } = await import('$app/navigation');
-			await invalidateAll();
+			const { refreshAll } = await import('$app/navigation');
+			await refreshAll();
 			issueLinks = data.issueLinks as IssueLinkRecord[];
 		} catch {
 			toast.error(m.issue_link_sync_failed());
@@ -297,7 +297,7 @@
 	let newTagColor = $state(TAG_PALETTE[0]);
 
 	const validators = lazyZodValidators(() =>
-		import('$lib/schemas/test-case.schema').then((module) => module.updateTestCaseSchema)
+		import('#lib/schemas/test-case.schema.ts').then((module) => module.updateTestCaseSchema)
 	);
 	const { form, errors, allErrors, enhance, submitting, reset, tainted } = superForm(
 		// svelte-ignore state_referenced_locally

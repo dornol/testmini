@@ -1,9 +1,9 @@
 import type { PageServerLoad } from './$types';
-import { db, col } from '$lib/server/db';
-import { testRun, testExecution, user } from '$lib/server/db/schema';
+import { db, col } from '#lib/server/db/index.ts';
+import { testRun, testExecution, user } from '#lib/server/db/schema.ts';
 import { eq, count, and, sql, desc } from 'drizzle-orm';
-import { parseId } from '$lib/server/auth-utils';
-import { parsePositiveIntegerSearchParam } from '$lib/server/search-param-validation';
+import { parseId } from '#lib/server/auth-utils.ts';
+import { parsePositiveIntegerSearchParam } from '#lib/server/search-param-validation.ts';
 
 export const load: PageServerLoad = async ({ params, url, parent }) => {
 	await parent();

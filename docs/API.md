@@ -101,6 +101,18 @@ Authorization: Bearer tmk_<key>
 
 Keys are generated from the API Keys management interface (see [API Keys](#api-keys)). The raw key is shown **once** at creation time and cannot be retrieved again. Internally keys are stored as a SHA-256 hash.
 
+### Change requests need an `Origin` or a `Content-Type`
+
+SvelteKit 3 refuses a `POST`, `PUT`, `PATCH` or `DELETE` that carries neither an `Origin` header nor a `Content-Type` (it cannot tell the request from a forged cross-site one), whatever credentials it has. A browser always sends `Origin`, and a request with a JSON body sends `Content-Type: application/json`, so those are unaffected. A script that sends a body-less request has to add one of them:
+
+```bash
+curl -X DELETE https://qa.example.com/api/projects/12 \
+  -H "Cookie: <session cookie>" \
+  -H "Content-Type: application/json"
+```
+
+Before the upgrade to SvelteKit 3 such a request was accepted. An MCP client that ends its session with `DELETE /api/mcp` and sends neither header now gets `403`, so the session is not closed at once; the server drops it after 30 minutes without requests.
+
 ### Roles and Permissions
 
 Every project member has exactly one of the following roles. Global `admin` users bypass all project-level role checks.

@@ -1,13 +1,12 @@
-import { json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { notification } from '$lib/server/db/schema';
-import { withAuth } from '$lib/server/api-handler';
+import { db } from '#lib/server/db/index.ts';
+import { notification } from '#lib/server/db/schema.ts';
+import { withAuth } from '#lib/server/api-handler.ts';
 import { and, eq, lt, desc } from 'drizzle-orm';
-import { badRequest } from '$lib/server/errors';
+import { badRequest } from '#lib/server/errors.ts';
 import {
 	parseOptionalPositiveIntegerSearchParam,
 	parsePositiveIntegerSearchParamStrict
-} from '$lib/server/search-param-validation';
+} from '#lib/server/search-param-validation.ts';
 
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
@@ -57,5 +56,5 @@ export const GET = withAuth(async ({ user, url }) => {
 	const items = hasMore ? rows.slice(0, limit) : rows;
 	const nextCursor = hasMore ? String(items[items.length - 1].id) : null;
 
-	return json({ items, nextCursor, hasMore });
+	return Response.json({ items, nextCursor, hasMore });
 });

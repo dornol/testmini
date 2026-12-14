@@ -1,11 +1,11 @@
-import { error, json } from '@sveltejs/kit';
-import { db, col } from '$lib/server/db';
-import { module, moduleTestCase } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { db, col } from '#lib/server/db/index.ts';
+import { module, moduleTestCase } from '#lib/server/db/schema.ts';
 import { eq, and, sql } from 'drizzle-orm';
-import { withProjectAccess, withProjectRole } from '$lib/server/api-handler';
-import { parseJsonObjectBody } from '$lib/server/auth-utils';
-import { createModuleSchema } from '$lib/schemas/module.schema';
-import { badRequest, validationError } from '$lib/server/errors';
+import { withProjectAccess, withProjectRole } from '#lib/server/api-handler.ts';
+import { parseJsonObjectBody } from '#lib/server/auth-utils.ts';
+import { createModuleSchema } from '#lib/schemas/module.schema.ts';
+import { badRequest, validationError } from '#lib/server/errors.ts';
 
 async function validateParentModule(parentModuleId: number | null | undefined, projectId: number) {
 	if (parentModuleId === null || parentModuleId === undefined) return undefined;
@@ -38,7 +38,7 @@ export const GET = withProjectAccess(async ({ projectId }) => {
 		.where(eq(module.projectId, projectId))
 		.orderBy(module.sortOrder, module.name);
 
-	return json(modules);
+	return Response.json(modules);
 });
 
 export const POST = withProjectRole(
@@ -66,6 +66,6 @@ export const POST = withProjectRole(
 
 		if (!created) error(500, 'Failed to create module');
 
-		return json(created, { status: 201 });
+		return Response.json(created, { status: 201 });
 	}
 );

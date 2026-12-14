@@ -1,23 +1,23 @@
-import { error, json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
+import { error } from '@sveltejs/kit';
+import { db } from '#lib/server/db/index.ts';
 import {
 	testCaseComment,
 	testCaseAssignee,
 	projectMember,
 	user as userTable
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema.ts';
 import { eq, and, asc, isNull } from 'drizzle-orm';
-import { parseJsonBody, parseId } from '$lib/server/auth-utils';
-import { withProjectAccess, withProjectRole } from '$lib/server/api-handler';
-import { requireTestCase } from '$lib/server/queries';
-import { badRequest } from '$lib/server/errors';
-import { createNotification } from '$lib/server/notifications';
+import { parseJsonBody, parseId } from '#lib/server/auth-utils.ts';
+import { withProjectAccess, withProjectRole } from '#lib/server/api-handler.ts';
+import { requireTestCase } from '#lib/server/queries.ts';
+import { badRequest } from '#lib/server/errors.ts';
+import { createNotification } from '#lib/server/notifications.ts';
 import {
 	COMMENT_CREATE_FIELDS,
 	validateCommentContent,
 	validateCommentRequestBody
-} from '$lib/server/crud-helpers';
-import { validatePositiveInteger } from '$lib/server/id-list-validation';
+} from '#lib/server/crud-helpers.ts';
+import { validatePositiveInteger } from '#lib/server/id-list-validation.ts';
 
 /** Extract @mentioned names from comment content */
 function extractMentions(content: string): string[] {
@@ -48,7 +48,7 @@ export const GET = withProjectAccess(async ({ params, projectId }) => {
 		.where(eq(testCaseComment.testCaseId, testCaseId))
 		.orderBy(asc(testCaseComment.createdAt));
 
-	return json(comments);
+	return Response.json(comments);
 });
 
 export const POST = withProjectRole(
@@ -152,7 +152,7 @@ export const POST = withProjectRole(
 			where: eq(userTable.id, user.id)
 		});
 
-		return json(
+		return Response.json(
 			{
 				...inserted,
 				userName: userData?.name ?? null,

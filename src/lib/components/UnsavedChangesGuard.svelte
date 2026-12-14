@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { beforeNavigate } from '$app/navigation';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import * as m from '$lib/paraglide/messages.js';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as m from '#lib/paraglide/messages.js';
 
 	let { dirty = false }: { dirty: boolean } = $props();
 
@@ -11,6 +11,8 @@
 	let leaving = $state(false);
 
 	beforeNavigate((navigation) => {
+		if (navigation.shallow && navigation.type === 'goto') return;
+
 		if (dirty && !leaving && !pendingNavigation) {
 			navigation.cancel();
 			pendingNavigation = navigation;

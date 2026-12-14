@@ -1,23 +1,23 @@
 <script lang="ts">
-	import { runStatusLabel } from '$lib/execution-status';
-	import TouchCheckbox from '$lib/components/TouchCheckbox.svelte';
-	import { isInteractiveTarget } from '$lib/utils';
-	import PageHeader from '$lib/components/patterns/PageHeader.svelte';
-	import StatusFilter from '$lib/components/patterns/StatusFilter.svelte';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { runStatusLabel } from '#lib/execution-status.ts';
+	import TouchCheckbox from '#lib/components/TouchCheckbox.svelte';
+	import { isInteractiveTarget } from '#lib/utils.ts';
+	import PageHeader from '#lib/components/patterns/PageHeader.svelte';
+	import StatusFilter from '#lib/components/patterns/StatusFilter.svelte';
+	import { goto, refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import { toast } from 'svelte-sonner';
-	import * as Table from '$lib/components/ui/table/index.js';
-	import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
-	import * as Dialog from '$lib/components/ui/dialog/index.js';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
-	import * as Select from '$lib/components/ui/select/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Label } from '$lib/components/ui/label/index.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
-	import * as m from '$lib/paraglide/messages.js';
-	import { apiPatch, apiPost, apiDelete } from '$lib/api-client';
+	import * as Table from '#lib/components/ui/table/index.js';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import * as Select from '#lib/components/ui/select/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import * as m from '#lib/paraglide/messages.js';
+	import { apiPatch, apiPost, apiDelete } from '#lib/api-client.ts';
 
 	let { data } = $props();
 
@@ -119,7 +119,7 @@
 			});
 			editDialogOpen = false;
 			toast.success(m.tr_updated());
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			// error toast handled by apiPatch
 		} finally {
@@ -170,7 +170,7 @@
 			await apiDelete(`/api/projects/${data.project.id}/test-runs/${deleteRunId}`);
 			deleteDialogOpen = false;
 			toast.success(m.tr_deleted());
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			// error toast handled by apiDelete
 		} finally {
@@ -179,18 +179,18 @@
 	}
 
 	function setStatus(s: string) {
-		const params = new URLSearchParams(page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		if (s) {
 			params.set('status', s);
 		} else {
 			params.delete('status');
 		}
 		params.set('page', '1');
-		goto(`${basePath}?${params.toString()}`, { keepFocus: true, noScroll: true });
+		goto(`${basePath}?${params.toString()}`, { reset: false });
 	}
 
 	function goToPage(p: number) {
-		const params = new URLSearchParams(page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		params.set('page', String(p));
 		goto(`${basePath}?${params.toString()}`);
 	}

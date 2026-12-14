@@ -1,10 +1,10 @@
 <script lang="ts">
-	import * as Card from '$lib/components/ui/card/index.js';
-	import * as Table from '$lib/components/ui/table/index.js';
-	import ReportResultCharts from '$lib/components/reports/ReportResultCharts.svelte';
-	import { formatReportCalendarDate } from '$lib/report-calendar';
-	import { getLocale } from '$lib/paraglide/runtime.js';
-	import * as m from '$lib/paraglide/messages.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import * as Table from '#lib/components/ui/table/index.js';
+	import ReportResultCharts from '#lib/components/reports/ReportResultCharts.svelte';
+	import { formatReportCalendarDate } from '#lib/report-calendar.ts';
+	import { getLocale } from '#lib/paraglide/runtime.js';
+	import * as m from '#lib/paraglide/messages.js';
 
 	let { data } = $props();
 

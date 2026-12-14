@@ -1,19 +1,18 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import { enhance } from '$app/forms';
-	import { invalidateAll } from '$app/navigation';
+	import { enhance, type SubmitFunction } from '$app/forms';
+	import { refreshAll } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
-	import * as Card from '$lib/components/ui/card/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Label } from '$lib/components/ui/label/index.js';
-	import { Checkbox } from '$lib/components/ui/checkbox/index.js';
-	import LinkedAccounts from '$lib/components/LinkedAccounts.svelte';
-	import * as m from '$lib/paraglide/messages.js';
-	import { setLocale } from '$lib/paraglide/runtime';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
+	import LinkedAccounts from '#lib/components/LinkedAccounts.svelte';
+	import * as m from '#lib/paraglide/messages.js';
+	import { setLocale } from '#lib/paraglide/runtime.js';
 	import { setMode } from 'mode-watcher';
-	import { apiPut } from '$lib/api-client';
+	import { apiPut } from '#lib/api-client.ts';
 
 	const NOTIFICATION_TYPES = [
 		'TEST_RUN_COMPLETED',
@@ -46,7 +45,6 @@
 	let prefTheme = $derived(data.preferences.theme ?? 'system');
 	let notifEnabled = $derived(data.preferences.notificationSettings?.enableInApp !== false);
 	let muted = $derived([...(data.preferences.notificationSettings?.mutedTypes ?? [])]);
-
 	const selectClass =
 		'h-10 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring';
 
@@ -65,7 +63,7 @@
 			try {
 				if (result.type === 'success') {
 					toast.success(m.profile_name_updated());
-					await invalidateAll();
+					await refreshAll();
 				} else {
 					const raw = result.type === 'failure' ? result.data?.error : undefined;
 					nameError =
@@ -103,6 +101,9 @@
 		const text = typeof raw === 'string' ? raw : '';
 		if (text === 'password_mismatch') return ['confirmPassword', m.profile_password_mismatch()];
 		if (text === 'password_wrong') return ['currentPassword', m.profile_password_wrong()];
+		if (text === 'password_rate_limited') return [null, m.profile_password_rate_limited()];
+		if (text === 'password_unavailable') return [null, m.profile_password_unavailable()];
+		if (text === 'password_server_error') return [null, m.profile_password_server_error()];
 		if (text.startsWith('Password must be at least'))
 			return ['newPassword', m.profile_password_too_short()];
 		if (text.startsWith('Password must be')) return ['newPassword', m.profile_password_too_long()];
@@ -132,7 +133,7 @@
 				if (result.type === 'success') {
 					toast.success(m.profile_password_updated());
 					currentPassword = newPassword = confirmPassword = '';
-					await invalidateAll();
+					await refreshAll();
 				} else {
 					const [field, message] = passwordFailure(
 						result.type === 'failure' ? result.data?.passwordError : undefined
@@ -165,7 +166,7 @@
 			if (prefLocale) setLocale(prefLocale as 'ko' | 'en');
 			if (prefTheme) setMode(prefTheme as 'light' | 'dark' | 'system');
 			toast.success(m.profile_preferences_saved());
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			// error toast handled by apiPut
 		} finally {
@@ -305,9 +306,11 @@
 						(v) => (newPassword = v),
 						'newPassword-hint'
 					)}
+
 					<p id="newPassword-hint" class="-mt-2 text-xs text-muted-foreground">
 						{m.profile_password_hint()}
 					</p>
+
 					{@render passwordField(
 						'confirmPassword',
 						m.profile_confirm_password(),

@@ -11,7 +11,7 @@ const mockLogger = {
 	child: vi.fn(() => mockLogger)
 };
 
-vi.mock('$lib/server/logger', () => ({
+vi.mock('#lib/server/logger.ts', () => ({
 	logger: mockLogger,
 	childLogger: vi.fn(() => mockLogger)
 }));
@@ -48,7 +48,7 @@ vi.mock('@sveltejs/kit', () => ({
 	}
 }));
 
-vi.mock('$lib/server/auth', () => ({
+vi.mock('#lib/server/auth.ts', () => ({
 	auth: {
 		api: {
 			getSession: vi.fn().mockResolvedValue(null)
@@ -60,11 +60,11 @@ vi.mock('better-auth/svelte-kit', () => ({
 	svelteKitHandler: vi.fn().mockResolvedValue(new Response('ok'))
 }));
 
-vi.mock('$lib/paraglide/runtime', () => ({
+vi.mock('#lib/paraglide/runtime.js', () => ({
 	getTextDirection: vi.fn().mockReturnValue('ltr')
 }));
 
-vi.mock('$lib/paraglide/server', () => ({
+vi.mock('#lib/paraglide/server.js', () => ({
 	paraglideMiddleware: vi.fn(
 		(_req: unknown, cb: (opts: { request: Request; locale: string }) => Response) => {
 			// Just pass through to the callback with the original request
@@ -73,24 +73,24 @@ vi.mock('$lib/paraglide/server', () => ({
 	)
 }));
 
-vi.mock('$lib/server/rate-limit', () => ({
+vi.mock('#lib/server/rate-limit.ts', () => ({
 	checkRateLimit: vi.fn().mockResolvedValue({ allowed: true, remaining: 99 }),
 	rateLimitMultiplier: () => 1
 }));
 
-vi.mock('$lib/server/db/migrate', () => ({
+vi.mock('#lib/server/db/migrate.ts', () => ({
 	runMigrations: vi.fn().mockResolvedValue(undefined)
 }));
 
-vi.mock('$lib/server/db/seed', () => ({
+vi.mock('#lib/server/db/seed.ts', () => ({
 	seedAdminUser: vi.fn().mockResolvedValue(undefined)
 }));
 
-vi.mock('$lib/server/report-scheduler', () => ({
+vi.mock('#lib/server/report-scheduler.ts', () => ({
 	initReportScheduler: vi.fn().mockResolvedValue(undefined)
 }));
 
-vi.mock('$lib/server/db', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({
 	db: {
 		select: vi.fn().mockReturnValue({
 			from: vi.fn().mockReturnValue({
@@ -100,7 +100,7 @@ vi.mock('$lib/server/db', () => ({
 	}
 }));
 
-vi.mock('$lib/server/db/auth.schema', () => ({
+vi.mock('#lib/server/db/auth.schema.ts', () => ({
 	user: { id: 'id', approved: 'approved' }
 }));
 
@@ -382,12 +382,7 @@ describe('hooks.server.ts — error logging', () => {
 		err.stack = 'Error: upstream failed Authorization: Bearer ghp_secret123456';
 		err.cause = new Error('retry failed apiToken=ghp_secret123456');
 
-		const result = handleError({
-			error: err,
-			event: event as never,
-			status: 500,
-			message: 'Internal error'
-		} as never);
+		const result = handleError({ kind: 'unknown', error: err, event: event as never } as never);
 
 		expect(result).toEqual({ message: 'An unexpected error occurred.' });
 		const [meta] = mockLogger.error.mock.calls[0];
@@ -402,6 +397,41 @@ describe('hooks.server.ts — error logging', () => {
 		});
 	});
 
+	it('passes an error raised with error(...) through unchanged and does not log it', () => {
+		const event = createMockEvent({ pathname: '/projects/1/releases/9' });
+		const body = { status: 404, message: 'Release not found' };
+
+		expect(handleError({ kind: 'app', error: body, event: event as never } as never)).toBe(body);
+		expect(mockLogger.error).not.toHaveBeenCalled();
+	});
+
+	it('passes a framework error such as a 404 through unchanged and does not log it', () => {
+		const event = createMockEvent({ pathname: '/nowhere' });
+		const body = { status: 404, message: 'Not Found' };
+
+		expect(handleError({ kind: 'framework', error: body, event: event as never } as never)).toBe(
+			body
+		);
+		expect(mockLogger.error).not.toHaveBeenCalled();
+	});
+
+	it('hides an unexpected error behind a generic message and logs it as a 500', () => {
+		const event = createMockEvent({ pathname: '/api/boom', method: 'PUT' });
+
+		const result = handleError({
+			kind: 'unknown',
+			error: new Error('connection refused to 10.0.0.5'),
+			event: event as never
+		} as never);
+
+		expect(result).toEqual({ message: 'An unexpected error occurred.' });
+		expect(JSON.stringify(result)).not.toContain('10.0.0.5');
+		expect(mockLogger.error).toHaveBeenCalledWith(
+			expect.objectContaining({ method: 'PUT', path: '/api/boom', status: 500 }),
+			'Unexpected server error'
+		);
+	});
+
 	it('redacts common secret patterns from non-Error thrown values', () => {
 		const event = createMockEvent({ pathname: '/api/object-error' });
 		const thrown = {
@@ -409,12 +439,7 @@ describe('hooks.server.ts — error logging', () => {
 			nested: { header: 'Authorization: Basic dXNlcjpzZWNyZXQ=' }
 		};
 
-		handleError({
-			error: thrown,
-			event: event as never,
-			status: 500,
-			message: 'Unexpected server error'
-		} as never);
+		handleError({ kind: 'unknown', error: thrown, event: event as never } as never);
 
 		const [meta] = mockLogger.error.mock.calls[0];
 		const serialized = JSON.stringify(meta);
@@ -504,6 +529,44 @@ describe('hooks.server.ts — same-origin guard', () => {
 
 		expect(response.status).toBe(200);
 		expect(resolve).toHaveBeenCalledTimes(1);
+	});
+
+	// SvelteKit's own origin check runs first and turns away a change request with no Origin and no
+	// Content-Type. The app's guard is a second layer: it also refuses the cross-site and
+	// cross-origin requests that do carry what SvelteKit wants.
+	it.each([
+		['application/x-www-form-urlencoded'],
+		['multipart/form-data; boundary=x'],
+		['text/plain']
+	])('should reject a cross-origin %s form submission', async (contentType) => {
+		const event = createMockEvent({
+			method: 'POST',
+			pathname: '/projects/new',
+			headers: { origin: 'https://evil.example', 'content-type': contentType }
+		});
+		const resolve = vi.fn(async () => new Response('ok'));
+
+		const response = await handle({ event: event as never, resolve: resolve as never });
+
+		expect(response.status).toBe(403);
+		expect(resolve).not.toHaveBeenCalled();
+	});
+
+	it('should reject a form submission the browser marks as cross-site even without an Origin', async () => {
+		const event = createMockEvent({
+			method: 'POST',
+			pathname: '/projects/new',
+			headers: {
+				'content-type': 'application/x-www-form-urlencoded',
+				'sec-fetch-site': 'cross-site'
+			}
+		});
+		const resolve = vi.fn(async () => new Response('ok'));
+
+		const response = await handle({ event: event as never, resolve: resolve as never });
+
+		expect(response.status).toBe(403);
+		expect(resolve).not.toHaveBeenCalled();
 	});
 
 	it('should allow external webhook receivers without same-origin origin', async () => {

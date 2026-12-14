@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
 	import { page } from '$app/state';
-	import { apiFetch } from '$lib/api-client';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Textarea } from '$lib/components/ui/textarea';
-	import PageHeader from '$lib/components/patterns/PageHeader.svelte';
-	import * as m from '$lib/paraglide/messages.js';
+	import { apiFetch } from '#lib/api-client.ts';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Textarea } from '#lib/components/ui/textarea/index.ts';
+	import PageHeader from '#lib/components/patterns/PageHeader.svelte';
+	import * as m from '#lib/paraglide/messages.js';
 
 	const PROVIDERS = ['JIRA', 'GITHUB', 'GITLAB', 'GITEA', 'CUSTOM'] as const;
 	type Provider = (typeof PROVIDERS)[number];
@@ -56,7 +56,7 @@
 
 	const initial = untrack(() => data.issueTrackerConfig);
 	const endpoint = $derived(`/api/projects/${data.project.id}/issue-tracker`);
-	const webhookUrl = $derived(new URL('/api/webhooks/issues', page.url).href);
+	const webhookUrl = $derived(new URL('/api/webhooks/issues', page.url.href).href);
 	let config = $state<Config | null>(initial);
 	let provider = $state<Provider>((initial?.provider as Provider) ?? 'JIRA');
 	let drafts = $state(emptyDrafts(initial));

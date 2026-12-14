@@ -1,5 +1,5 @@
 <script lang="ts">
-	import MemberSettings from '$lib/components/MemberSettings.svelte';
+	import MemberSettings from '#lib/components/MemberSettings.svelte';
 
 	let { data } = $props();
 </script>

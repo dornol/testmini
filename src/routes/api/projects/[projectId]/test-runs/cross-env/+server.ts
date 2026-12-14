@@ -1,17 +1,17 @@
-import { error, json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { testRun, testExecution, testCase } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { db } from '#lib/server/db/index.ts';
+import { testRun, testExecution, testCase } from '#lib/server/db/schema.ts';
 import { eq, and, inArray } from 'drizzle-orm';
-import { withProjectRole } from '$lib/server/api-handler';
-import { parseJsonObjectBody } from '$lib/server/auth-utils';
-import { createCrossEnvRunSchema } from '$lib/schemas/cross-env-run.schema';
-import { validationError, badRequest } from '$lib/server/errors';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { parseJsonObjectBody } from '#lib/server/auth-utils.ts';
+import { createCrossEnvRunSchema } from '#lib/schemas/cross-env-run.schema.ts';
+import { validationError, badRequest } from '#lib/server/errors.ts';
 import {
 	validateOptionalReleaseId,
 	validateOptionalTestCycleId,
 	validateOptionalTestPlanId
-} from '$lib/server/project-reference-validation';
-import { cacheDeleteProjectAnalytics } from '$lib/server/cache';
+} from '#lib/server/project-reference-validation.ts';
+import { cacheDeleteProjectAnalytics } from '#lib/server/cache.ts';
 
 /** Create multiple test runs — one per environment — with the same test cases */
 export const POST = withProjectRole(
@@ -81,6 +81,6 @@ export const POST = withProjectRole(
 		});
 
 		cacheDeleteProjectAnalytics(projectId);
-		return json({ runs: createdRuns }, { status: 201 });
+		return Response.json({ runs: createdRuns }, { status: 201 });
 	}
 );

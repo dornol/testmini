@@ -1,12 +1,12 @@
 import Redis from 'ioredis';
-import { env } from '$env/dynamic/private';
+import { REDIS_URL } from '$app/env/private';
 import { childLogger } from './logger';
 import { EventEmitter } from 'events';
 import { redactSecrets } from './secret-redaction';
 
 const log = childLogger('redis');
 
-const redisUrl = env.REDIS_URL;
+const redisUrl = REDIS_URL;
 
 // --- Redis client (null when REDIS_URL is not set) ---
 

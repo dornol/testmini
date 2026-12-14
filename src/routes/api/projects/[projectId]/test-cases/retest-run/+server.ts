@@ -1,12 +1,12 @@
-import { json, error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { testCase, testRun, testExecution } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { db } from '#lib/server/db/index.ts';
+import { testCase, testRun, testExecution } from '#lib/server/db/schema.ts';
 import { eq, and, inArray } from 'drizzle-orm';
-import { parseJsonBody } from '$lib/server/auth-utils';
-import { withProjectRole } from '$lib/server/api-handler';
-import { badRequest } from '$lib/server/errors';
-import { validateRetestRunPayload } from '$lib/server/retest-run-validation';
-import { cacheDeleteProjectAnalytics } from '$lib/server/cache';
+import { parseJsonBody } from '#lib/server/auth-utils.ts';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { badRequest } from '#lib/server/errors.ts';
+import { validateRetestRunPayload } from '#lib/server/retest-run-validation.ts';
+import { cacheDeleteProjectAnalytics } from '#lib/server/cache.ts';
 
 export const POST = withProjectRole(
 	['PROJECT_ADMIN', 'QA', 'DEV'],
@@ -84,6 +84,6 @@ export const POST = withProjectRole(
 		});
 
 		cacheDeleteProjectAnalytics(projectId);
-		return json({ runId: result.id, executionCount: validCases.length }, { status: 201 });
+		return Response.json({ runId: result.id, executionCount: validCases.length }, { status: 201 });
 	}
 );

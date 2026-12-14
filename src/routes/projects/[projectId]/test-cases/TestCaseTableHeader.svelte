@@ -1,7 +1,7 @@
 <script lang="ts">
-	import TouchCheckbox from '$lib/components/TouchCheckbox.svelte';
-	import * as Popover from '$lib/components/ui/popover/index.js';
-	import * as m from '$lib/paraglide/messages.js';
+	import TouchCheckbox from '#lib/components/TouchCheckbox.svelte';
+	import * as Popover from '#lib/components/ui/popover/index.js';
+	import * as m from '#lib/paraglide/messages.js';
 
 	type ColumnId = string;
 	type TestRun = { id: number; name: string; environment: string };

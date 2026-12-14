@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { Pagination as PaginationPrimitive } from 'bits-ui';
 
-	import { cn } from '$lib/utils.js';
-	import * as m from '$lib/paraglide/messages.js';
+	import { cn } from '#lib/utils.js';
+	import * as m from '#lib/paraglide/messages.js';
 
 	let {
 		ref = $bindable(null),

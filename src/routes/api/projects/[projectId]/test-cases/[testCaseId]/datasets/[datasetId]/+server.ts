@@ -1,12 +1,11 @@
-import { json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { testCaseDataSet } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { testCaseDataSet } from '#lib/server/db/schema.ts';
 import { eq, and, sql } from 'drizzle-orm';
-import { parseJsonBody, parseId } from '$lib/server/auth-utils';
-import { withProjectRole } from '$lib/server/api-handler';
-import { requireTestCase } from '$lib/server/queries';
-import { notFound } from '$lib/server/errors';
-import { validateUpdateTestCaseDataSetInput } from '$lib/server/test-case-dataset-validation';
+import { parseJsonBody, parseId } from '#lib/server/auth-utils.ts';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { requireTestCase } from '#lib/server/queries.ts';
+import { notFound } from '#lib/server/errors.ts';
+import { validateUpdateTestCaseDataSetInput } from '#lib/server/test-case-dataset-validation.ts';
 
 export const PATCH = withProjectRole(
 	['PROJECT_ADMIN', 'QA', 'DEV'],
@@ -43,7 +42,7 @@ export const PATCH = withProjectRole(
 			if (!updated) return notFound('Data set not found');
 		}
 
-		return json({ success: true });
+		return Response.json({ success: true });
 	}
 );
 
@@ -71,6 +70,6 @@ export const DELETE = withProjectRole(
 			.returning({ id: testCaseDataSet.id });
 		if (!deleted) return notFound('Data set not found');
 
-		return json({ success: true });
+		return Response.json({ success: true });
 	}
 );

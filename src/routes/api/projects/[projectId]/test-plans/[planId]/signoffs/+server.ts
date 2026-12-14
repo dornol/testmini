@@ -1,12 +1,12 @@
-import { json, error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { testPlan, testPlanSignoff, user, projectMember } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { db } from '#lib/server/db/index.ts';
+import { testPlan, testPlanSignoff, user, projectMember } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
-import { parseJsonObjectBody, parseId } from '$lib/server/auth-utils';
-import { withProjectAccess, withProjectRole } from '$lib/server/api-handler';
-import { createSignoffSchema } from '$lib/schemas/signoff.schema';
-import { notFound, validationError } from '$lib/server/errors';
-import { createNotification } from '$lib/server/notifications';
+import { parseJsonObjectBody, parseId } from '#lib/server/auth-utils.ts';
+import { withProjectAccess, withProjectRole } from '#lib/server/api-handler.ts';
+import { createSignoffSchema } from '#lib/schemas/signoff.schema.ts';
+import { notFound, validationError } from '#lib/server/errors.ts';
+import { createNotification } from '#lib/server/notifications.ts';
 
 export const GET = withProjectAccess(async ({ params, projectId }) => {
 	const planId = parseId(params.planId, 'plan ID');
@@ -30,7 +30,7 @@ export const GET = withProjectAccess(async ({ params, projectId }) => {
 		.where(eq(testPlanSignoff.testPlanId, planId))
 		.orderBy(testPlanSignoff.createdAt);
 
-	return json(signoffs);
+	return Response.json(signoffs);
 });
 
 export const POST = withProjectRole(
@@ -92,6 +92,6 @@ export const POST = withProjectRole(
 			}
 		}
 
-		return json(signoff, { status: 201 });
+		return Response.json(signoff, { status: 201 });
 	}
 );

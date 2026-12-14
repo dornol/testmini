@@ -1,5 +1,5 @@
 <script lang="ts">
-	import AddCircleButton from '$lib/components/AddCircleButton.svelte';
+	import AddCircleButton from '#lib/components/AddCircleButton.svelte';
 
 	type Assignee = {
 		userId: string;

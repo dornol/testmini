@@ -1,15 +1,15 @@
-import { json, error } from '@sveltejs/kit';
-import { db, col } from '$lib/server/db';
-import { exploratorySession, sessionNote, user } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { db, col } from '#lib/server/db/index.ts';
+import { exploratorySession, sessionNote, user } from '#lib/server/db/schema.ts';
 import { eq, and, desc, count, sql } from 'drizzle-orm';
-import { withProjectAccess, withProjectRole } from '$lib/server/api-handler';
-import { badRequest } from '$lib/server/errors';
-import { parseJsonBody } from '$lib/server/auth-utils';
-import { validateCreateExploratorySessionPayload } from '$lib/server/exploratory-session-validation';
+import { withProjectAccess, withProjectRole } from '#lib/server/api-handler.ts';
+import { badRequest } from '#lib/server/errors.ts';
+import { parseJsonBody } from '#lib/server/auth-utils.ts';
+import { validateCreateExploratorySessionPayload } from '#lib/server/exploratory-session-validation.ts';
 import {
 	parseNonNegativeIntegerSearchParam,
 	parsePositiveIntegerSearchParamStrict
-} from '$lib/server/search-param-validation';
+} from '#lib/server/search-param-validation.ts';
 
 const VALID_STATUSES = ['ACTIVE', 'PAUSED', 'COMPLETED'] as const;
 const DEFAULT_LIMIT = 20;
@@ -75,7 +75,7 @@ export const GET = withProjectAccess(async ({ projectId, url }) => {
 		db.select({ total: count() }).from(exploratorySession).where(where)
 	]);
 
-	return json({
+	return Response.json({
 		sessions,
 		total: totalResult[0]?.total ?? 0
 	});
@@ -116,6 +116,6 @@ export const POST = withProjectRole(
 
 		if (!created) error(500, 'Failed to create exploratory session');
 
-		return json(created, { status: 201 });
+		return Response.json(created, { status: 201 });
 	}
 );

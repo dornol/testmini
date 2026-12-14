@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	testRun,
 	testExecution,
@@ -7,12 +7,12 @@ import {
 	testCase,
 	testFailureDetail,
 	user
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema.ts';
 import { eq, and, gt, inArray } from 'drizzle-orm';
-import { formatCsvRow } from '$lib/server/csv-utils';
-import { attachmentContentDisposition } from '$lib/server/content-disposition';
-import { parseId } from '$lib/server/auth-utils';
-import { withProjectAccess } from '$lib/server/api-handler';
+import { formatCsvRow } from '#lib/server/csv-utils.ts';
+import { attachmentContentDisposition } from '#lib/server/content-disposition.ts';
+import { parseId } from '#lib/server/auth-utils.ts';
+import { withProjectAccess } from '#lib/server/api-handler.ts';
 
 const BATCH_SIZE = 100;
 

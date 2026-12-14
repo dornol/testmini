@@ -1,14 +1,14 @@
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	requirement,
 	requirementTestCase,
 	testCase,
-	testCaseVersion,
-} from '$lib/server/db/schema';
+	testCaseVersion
+} from '#lib/server/db/schema.ts';
 import { eq, inArray } from 'drizzle-orm';
-import { csvResponse } from '$lib/server/csv-utils';
-import { withProjectAccess } from '$lib/server/api-handler';
-import { loadLatestTestCaseExecutionMap } from '$lib/server/queries';
+import { csvResponse } from '#lib/server/csv-utils.ts';
+import { withProjectAccess } from '#lib/server/api-handler.ts';
+import { loadLatestTestCaseExecutionMap } from '#lib/server/queries.ts';
 
 export const GET = withProjectAccess(async ({ projectId }) => {
 	const reqs = await db
@@ -68,15 +68,7 @@ export const GET = withProjectAccess(async ({ projectId }) => {
 		const links = linksByReq.get(req.id) ?? [];
 
 		if (links.length === 0) {
-			rows.push([
-				String(req.id),
-				req.externalId,
-				req.title,
-				req.source,
-				'',
-				'',
-				'NO COVERAGE'
-			]);
+			rows.push([String(req.id), req.externalId, req.title, req.source, '', '', 'NO COVERAGE']);
 		} else {
 			for (const link of links) {
 				rows.push([

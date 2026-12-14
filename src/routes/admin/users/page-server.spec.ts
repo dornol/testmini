@@ -4,13 +4,13 @@ import {
 	mockDeleteReturning,
 	mockSelectResult,
 	mockUpdateReturning
-} from '$lib/server/test-helpers/mock-db';
-import { adminUser, testUser } from '$lib/server/test-helpers/fixtures';
+} from '#lib/server/test-helpers/mock-db.ts';
+import { adminUser, testUser } from '#lib/server/test-helpers/fixtures.ts';
 
 const mockDb = createMockDb();
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	user: {
 		id: 'id',
 		name: 'name',
@@ -30,12 +30,12 @@ vi.mock('drizzle-orm', () => ({
 	count: vi.fn(() => 'count'),
 	desc: vi.fn((a: unknown) => ['desc', a])
 }));
-vi.mock('$lib/server/audit', () => ({
+vi.mock('#lib/server/audit.ts', () => ({
 	logAudit: vi.fn()
 }));
 
 const { actions, load } = await import('./+page.server');
-const { logAudit } = await import('$lib/server/audit');
+const { logAudit } = await import('#lib/server/audit.ts');
 const MAX_ADMIN_USER_FORM_BODY_SIZE = 16 * 1024;
 
 function createFormData(entries: Record<string, FormDataEntryValue>): FormData {

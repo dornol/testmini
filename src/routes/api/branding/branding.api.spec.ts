@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createMockEvent } from '$lib/server/test-helpers/mock-event';
+import { createMockEvent } from '#lib/server/test-helpers/mock-event.ts';
 
 const mockGetFile = vi.fn();
 
-vi.mock('$lib/server/storage', () => ({
+vi.mock('#lib/server/storage.ts', () => ({
 	getFile: mockGetFile
 }));
 

@@ -1,19 +1,18 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { enhance } from '$app/forms';
-	import { invalidateAll } from '$app/navigation';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import { enhance, type SubmitFunction } from '$app/forms';
+	import { refreshAll } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
-	import { Table } from '$lib/components/ui/table';
-	import * as Dialog from '$lib/components/ui/dialog';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog';
-	import { apiFetch } from '$lib/api-client';
-	import { Badge } from '$lib/components/ui/badge';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
-	import PageHeader from '$lib/components/patterns/PageHeader.svelte';
-	import * as m from '$lib/paraglide/messages.js';
+	import { Table } from '#lib/components/ui/table/index.ts';
+	import * as Dialog from '#lib/components/ui/dialog/index.ts';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.ts';
+	import { apiFetch } from '#lib/api-client.ts';
+	import { Badge } from '#lib/components/ui/badge/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import PageHeader from '#lib/components/patterns/PageHeader.svelte';
+	import * as m from '#lib/paraglide/messages.js';
 
 	type Member = { id: number; userName: string; userEmail: string; role: string };
 	let {
@@ -117,9 +116,11 @@
 
 	function restoreFocus(event: Event) {
 		event.preventDefault();
+
 		const target = previousControl?.getClientRects().length
 			? previousControl
 			: (addButton ?? memberTable);
+
 		target?.focus();
 	}
 
@@ -152,7 +153,7 @@
 					if (result.type === 'redirect') {
 						await update();
 					} else if (result.type === 'success') {
-						await invalidateAll();
+						await refreshAll();
 						if (action === 'add') {
 							toast.success(m.members_added());
 							addOpen = false;

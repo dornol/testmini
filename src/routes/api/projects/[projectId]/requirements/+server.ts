@@ -1,11 +1,11 @@
-import { error, json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { requirement, requirementTestCase } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { db } from '#lib/server/db/index.ts';
+import { requirement, requirementTestCase } from '#lib/server/db/schema.ts';
 import { eq, sql, desc, inArray } from 'drizzle-orm';
-import { parseJsonBody } from '$lib/server/auth-utils';
-import { withProjectAccess, withProjectRole } from '$lib/server/api-handler';
-import { loadLatestTestCaseExecutionMap } from '$lib/server/queries';
-import { validateRequirementFields } from '$lib/server/requirement-validation';
+import { parseJsonBody } from '#lib/server/auth-utils.ts';
+import { withProjectAccess, withProjectRole } from '#lib/server/api-handler.ts';
+import { loadLatestTestCaseExecutionMap } from '#lib/server/queries.ts';
+import { validateRequirementFields } from '#lib/server/requirement-validation.ts';
 
 export const GET = withProjectAccess(async ({ projectId }) => {
 	// Get all requirements with test case count
@@ -26,7 +26,7 @@ export const GET = withProjectAccess(async ({ projectId }) => {
 		.where(eq(requirement.projectId, projectId))
 		.orderBy(desc(requirement.createdAt));
 
-	if (reqs.length === 0) return json([]);
+	if (reqs.length === 0) return Response.json([]);
 
 	const reqIds = reqs.map((r) => r.id);
 
@@ -79,7 +79,7 @@ export const GET = withProjectAccess(async ({ projectId }) => {
 		};
 	});
 
-	return json(result);
+	return Response.json(result);
 });
 
 export const POST = withProjectRole(
@@ -103,6 +103,6 @@ export const POST = withProjectRole(
 
 		if (!created) error(500, 'Failed to create requirement');
 
-		return json(created, { status: 201 });
+		return Response.json(created, { status: 201 });
 	}
 );

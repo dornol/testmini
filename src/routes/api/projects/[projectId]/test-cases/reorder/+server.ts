@@ -1,12 +1,15 @@
-import { json, error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { testCase } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { db } from '#lib/server/db/index.ts';
+import { testCase } from '#lib/server/db/schema.ts';
 import { eq, and, inArray } from 'drizzle-orm';
-import { parseJsonBody } from '$lib/server/auth-utils';
-import { withProjectRole } from '$lib/server/api-handler';
-import { badRequest } from '$lib/server/errors';
-import { validateRequestBody, validateTestCaseReorderItems } from '$lib/server/reorder-validation';
-import { cacheDeleteProjectAnalytics } from '$lib/server/cache';
+import { parseJsonBody } from '#lib/server/auth-utils.ts';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { badRequest } from '#lib/server/errors.ts';
+import {
+	validateRequestBody,
+	validateTestCaseReorderItems
+} from '#lib/server/reorder-validation.ts';
+import { cacheDeleteProjectAnalytics } from '#lib/server/cache.ts';
 
 export const PUT = withProjectRole(
 	['PROJECT_ADMIN', 'QA', 'DEV'],
@@ -44,6 +47,6 @@ export const PUT = withProjectRole(
 		});
 
 		cacheDeleteProjectAnalytics(projectId);
-		return json({ success: true });
+		return Response.json({ success: true });
 	}
 );

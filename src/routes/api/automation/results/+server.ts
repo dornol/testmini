@@ -1,7 +1,7 @@
 import type { RequestHandler } from './$types';
-import { error, json } from '@sveltejs/kit';
-import { unauthorized, badRequest, notFound, payloadTooLarge } from '$lib/server/errors';
-import { db } from '$lib/server/db';
+import { error } from '@sveltejs/kit';
+import { unauthorized, badRequest, notFound, payloadTooLarge } from '#lib/server/errors.ts';
+import { db } from '#lib/server/db/index.ts';
 import {
 	project,
 	projectMember,
@@ -9,13 +9,13 @@ import {
 	testRun,
 	testExecution,
 	testFailureDetail
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema.ts';
 import { eq, and, inArray } from 'drizzle-orm';
-import { authenticateApiKey } from '$lib/server/api-key-auth';
-import { createNotification } from '$lib/server/notifications';
-import { parseJsonObjectBody } from '$lib/server/auth-utils';
-import { isPlainRecord } from '$lib/server/object-validation';
-import { cacheDeleteProjectAnalytics } from '$lib/server/cache';
+import { authenticateApiKey } from '#lib/server/api-key-auth.ts';
+import { createNotification } from '#lib/server/notifications.ts';
+import { parseJsonObjectBody } from '#lib/server/auth-utils.ts';
+import { isPlainRecord } from '#lib/server/object-validation.ts';
+import { cacheDeleteProjectAnalytics } from '#lib/server/cache.ts';
 
 interface AutomationResult {
 	automationKey: string;
@@ -287,7 +287,7 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 
 	cacheDeleteProjectAnalytics(projectId);
-	return json({
+	return Response.json({
 		runId,
 		matched,
 		unmatched,

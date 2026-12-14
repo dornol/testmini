@@ -1,14 +1,16 @@
 import { page } from 'vitest/browser';
 import { describe, expect, it, beforeEach } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import { overwriteGetLocale } from '$lib/paraglide/runtime.js';
+import { overwriteGetLocale } from '#lib/paraglide/runtime.js';
 import ImportResults from './ImportResults.svelte';
 
 beforeEach(() => {
 	overwriteGetLocale(() => 'en');
 });
 
-function makeResult(rows: Array<{ row: number; status: 'success' | 'error' | 'skipped'; error?: string }>) {
+function makeResult(
+	rows: Array<{ row: number; status: 'success' | 'error' | 'skipped'; error?: string }>
+) {
 	return {
 		imported: rows.filter((r) => r.status === 'success').length,
 		rows
@@ -69,7 +71,11 @@ describe('ImportResults', () => {
 			{ row: 2, status: 'success' }
 		]);
 
-		const { container } = render(ImportResults, { importResult, onreset: () => {}, onclose: () => {} });
+		const { container } = render(ImportResults, {
+			importResult,
+			onreset: () => {},
+			onclose: () => {}
+		});
 
 		// Progress bar: the outer container with bg-secondary and inner with bg-green-500
 		const progressBar = container.querySelector('.bg-green-500');

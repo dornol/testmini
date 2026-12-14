@@ -1,8 +1,8 @@
-import { createSubscriber } from '$lib/server/redis';
-import { withProjectRole } from '$lib/server/api-handler';
-import { parseId } from '$lib/server/auth-utils';
-import { db } from '$lib/server/db';
-import { testRun } from '$lib/server/db/schema';
+import { createSubscriber } from '#lib/server/redis.ts';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { parseId } from '#lib/server/auth-utils.ts';
+import { db } from '#lib/server/db/index.ts';
+import { testRun } from '#lib/server/db/schema.ts';
 import { and, eq } from 'drizzle-orm';
 import { error } from '@sveltejs/kit';
 

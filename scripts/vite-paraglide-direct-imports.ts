@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import type { Plugin } from 'vite';
-import { rewriteMessageImports } from '../src/lib/build/paraglide-direct-imports';
+import { rewriteMessageImports } from '../src/lib/build/paraglide-direct-imports.ts';
 
 /**
  * Client build only: lets each page download just the messages it uses instead of one shared

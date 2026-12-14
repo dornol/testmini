@@ -84,13 +84,11 @@ test.describe.serial('Approval states of a test case', () => {
 		await reviewer.dispose();
 	});
 
-	test.afterAll(async ({ request, baseURL }) => {
+	// The reviewer stays: the approval history points at the account, so it cannot be removed (the
+	// database refuses and the server logs an error). The account has a random password and one
+	// project it no longer matters in; deleting the project only deactivates it.
+	test.afterAll(async ({ request }) => {
 		if (projectId) await request.delete(`/api/projects/${projectId}`);
-		if (reviewerId)
-			await request.post('/api/auth/admin/remove-user', {
-				data: { userId: reviewerId },
-				headers: { origin: baseURL! }
-			});
 	});
 
 	async function open(page: Page, state: State, locale: string) {

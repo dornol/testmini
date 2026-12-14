@@ -5,21 +5,21 @@ import {
 	mockInsertReturning,
 	mockSelectResult,
 	mockUpdateReturning
-} from '$lib/server/test-helpers/mock-db';
+} from '#lib/server/test-helpers/mock-db.ts';
 import {
 	sampleProject,
 	sampleTestCase,
 	sampleTestCaseVersion
-} from '$lib/server/test-helpers/fixtures';
+} from '#lib/server/test-helpers/fixtures.ts';
 
 const mockDb = createMockDb();
 const mockFindTestCaseWithLatestVersion = vi.fn();
 
-vi.mock('$lib/server/db', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({
 	db: mockDb,
 	findTestCaseWithLatestVersion: mockFindTestCaseWithLatestVersion
 }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/schema.ts', () => ({
 	project: { id: 'id', createdBy: 'created_by' },
 	testCase: {
 		id: 'id',

@@ -1,23 +1,23 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
 	import { toast } from 'svelte-sonner';
-	import * as Table from '$lib/components/ui/table/index.js';
-	import * as Dialog from '$lib/components/ui/dialog/index.js';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Label } from '$lib/components/ui/label/index.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
-	import { Textarea } from '$lib/components/ui/textarea/index.js';
-	import PageHeader from '$lib/components/patterns/PageHeader.svelte';
-	import EmptyState from '$lib/components/patterns/EmptyState.svelte';
+	import * as Table from '#lib/components/ui/table/index.js';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import PageHeader from '#lib/components/patterns/PageHeader.svelte';
+	import EmptyState from '#lib/components/patterns/EmptyState.svelte';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
-	import '$lib/components/reports/report-results.css';
+	import '#lib/components/reports/report-results.css';
 	import type { PageData } from './$types';
-	import { apiFetch } from '$lib/api-client';
-	import * as m from '$lib/paraglide/messages.js';
-	import { REQUIREMENT_LIMITS } from '$lib/requirement-limits';
-	import { statusColorBadge } from '$lib/execution-status';
+	import { apiFetch } from '#lib/api-client.ts';
+	import * as m from '#lib/paraglide/messages.js';
+	import { REQUIREMENT_LIMITS } from '#lib/requirement-limits.ts';
+	import { statusColorBadge } from '#lib/execution-status.ts';
 
 	let { data }: { data: PageData } = $props();
 

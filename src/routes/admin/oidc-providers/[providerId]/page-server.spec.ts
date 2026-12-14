@@ -4,13 +4,13 @@ import {
 	mockDeleteReturning,
 	mockSelectResult,
 	mockUpdateReturning
-} from '$lib/server/test-helpers/mock-db';
-import { adminUser, testUser } from '$lib/server/test-helpers/fixtures';
+} from '#lib/server/test-helpers/mock-db.ts';
+import { adminUser, testUser } from '#lib/server/test-helpers/fixtures.ts';
 
 const mockDb = createMockDb();
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	oidcProvider: {
 		id: 'id',
 		name: 'name',
@@ -39,12 +39,12 @@ vi.mock('drizzle-orm', () => ({
 	ne: vi.fn((a: unknown, b: unknown) => ['ne', a, b]),
 	count: vi.fn(() => 'count')
 }));
-vi.mock('$lib/server/crypto', () => ({
+vi.mock('#lib/server/crypto.ts', () => ({
 	encrypt: vi.fn((s: string) => `encrypted:${s}`)
 }));
 const mockValidateOidcProviderUrls = vi.hoisted(() => vi.fn());
 const mockValidateOidcProviderFields = vi.hoisted(() => vi.fn());
-vi.mock('$lib/server/oidc-provider-validation', () => ({
+vi.mock('#lib/server/oidc-provider-validation.ts', () => ({
 	validateOidcProviderFields: mockValidateOidcProviderFields,
 	validateOidcProviderUrls: mockValidateOidcProviderUrls
 }));
@@ -337,7 +337,7 @@ describe('admin/oidc-providers/[providerId] +page.server', () => {
 		it('should encrypt clientSecret when provided', async () => {
 			mockSelectSequence([[{ id: 1 }], []]); // provider exists, no slug conflict
 			mockUpdateReturning(mockDb, [{ id: 1 }]);
-			const { encrypt } = await import('$lib/server/crypto');
+			const { encrypt } = await import('#lib/server/crypto.ts');
 
 			const event = createActionEvent(adminUser, {
 				...validUpdateData,

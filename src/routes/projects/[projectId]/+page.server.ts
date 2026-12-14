@@ -1,5 +1,5 @@
 import type { PageServerLoad } from './$types';
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	testCase,
 	testCaseVersion,
@@ -7,11 +7,11 @@ import {
 	testExecution,
 	user,
 	dashboardLayout
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema.ts';
 import { eq, and, sql, desc, count } from 'drizzle-orm';
-import { reconcileDashboardLayout } from '$lib/server/dashboard-layout';
-import { cacheGet, cacheSet } from '$lib/server/cache';
-import { parseId } from '$lib/server/auth-utils';
+import { reconcileDashboardLayout } from '#lib/server/dashboard-layout.ts';
+import { cacheGet, cacheSet } from '#lib/server/cache.ts';
+import { parseId } from '#lib/server/auth-utils.ts';
 
 interface RecentRun {
 	id: number;

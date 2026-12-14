@@ -1,7 +1,7 @@
 import { superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 import type { ZodType } from 'zod';
-import { parseCanonicalPositiveInteger } from '$lib/server/search-param-validation';
+import { parseCanonicalPositiveInteger } from '#lib/server/search-param-validation.ts';
 
 type FormSchema = ZodType<Record<string, unknown>>;
 

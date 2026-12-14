@@ -1,9 +1,9 @@
 import { error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { projectMember } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { projectMember } from '#lib/server/db/schema.ts';
 import { and, eq } from 'drizzle-orm';
-import { assertContentLengthUnderLimit } from '$lib/server/request-size';
-import { isPlainRecord } from '$lib/server/object-validation';
+import { assertContentLengthUnderLimit } from '#lib/server/request-size.ts';
+import { isPlainRecord } from '#lib/server/object-validation.ts';
 
 type AuthUser = NonNullable<App.Locals['user']>;
 

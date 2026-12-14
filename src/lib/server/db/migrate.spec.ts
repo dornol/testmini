@@ -7,10 +7,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const mockMigrate = vi.fn().mockResolvedValue(undefined);
 const mockEnd = vi.fn().mockResolvedValue(undefined);
 const mockDrizzle = vi.fn().mockReturnValue({ __drizzleDb: true });
-const mockMigrationClient = Object.assign(
-	vi.fn().mockResolvedValue([{ count: 2 }]),
-	{ end: mockEnd }
-);
+const mockMigrationClient = Object.assign(vi.fn().mockResolvedValue([{ count: 2 }]), {
+	end: mockEnd
+});
 const mockPostgres = vi.fn().mockReturnValue(mockMigrationClient);
 
 vi.mock('drizzle-orm/postgres-js/migrator', () => ({
@@ -31,22 +30,16 @@ const mockLogger = {
 	error: vi.fn()
 };
 
-vi.mock('$lib/server/logger', () => ({
+vi.mock('#lib/server/logger.ts', () => ({
 	logger: mockLogger
 }));
 
 const mockReadFileSync = vi.fn().mockReturnValue(
 	JSON.stringify({
-		entries: [
-			{ tag: '0001_initial' },
-			{ tag: '0002_add_users' }
-		]
+		entries: [{ tag: '0001_initial' }, { tag: '0002_add_users' }]
 	})
 );
-const mockReaddirSync = vi.fn().mockReturnValue([
-	'0001_initial.sql',
-	'0002_add_users.sql'
-]);
+const mockReaddirSync = vi.fn().mockReturnValue(['0001_initial.sql', '0002_add_users.sql']);
 
 vi.mock('node:fs', () => ({
 	readFileSync: (...args: unknown[]) => mockReadFileSync(...args),
@@ -57,11 +50,9 @@ let mockEnv: Record<string, string | undefined> = {
 	DATABASE_URL: 'postgres://localhost:5432/testdb'
 };
 
-vi.mock('$env/dynamic/private', () => ({
-	get env() {
-		return mockEnv;
-	}
-}));
+vi.mock('$app/env/private', async () =>
+	(await import('#lib/server/test-helpers/env-mock.ts')).envModule(() => mockEnv)
+);
 
 // ---------------------------------------------------------------------------
 // Reset the global migration flag between tests
@@ -93,10 +84,7 @@ describe('runMigrations', () => {
 				]
 			})
 		);
-		mockReaddirSync.mockReturnValue([
-			'0001_initial.sql',
-			'0002_add_users.sql'
-		]);
+		mockReaddirSync.mockReturnValue(['0001_initial.sql', '0002_add_users.sql']);
 	});
 
 	it('should run migrations successfully', async () => {
@@ -107,7 +95,10 @@ describe('runMigrations', () => {
 		expect(mockDrizzle).toHaveBeenCalled();
 		expect(mockMigrate).toHaveBeenCalled();
 		expect(mockEnd).toHaveBeenCalled();
-		expect(mockLogger.info).toHaveBeenCalledWith({ applied: 2 }, 'Database migrations applied successfully');
+		expect(mockLogger.info).toHaveBeenCalledWith(
+			{ applied: 2 },
+			'Database migrations applied successfully'
+		);
 	});
 
 	it('should be idempotent — skip on second call (globalThis flag)', async () => {
@@ -207,7 +198,9 @@ describe('checkMigrationIntegrity', () => {
 
 		const { runMigrations } = await import('./migrate');
 
-		await expect(runMigrations()).rejects.toThrow('Unregistered migration files found: 0002_orphan');
+		await expect(runMigrations()).rejects.toThrow(
+			'Unregistered migration files found: 0002_orphan'
+		);
 	});
 
 	it('should log error for unregistered migration files', async () => {
@@ -221,13 +214,13 @@ describe('checkMigrationIntegrity', () => {
 		const { runMigrations } = await import('./migrate');
 
 		await expect(runMigrations()).rejects.toThrow();
-		expect(mockLogger.error).toHaveBeenCalledWith(expect.stringContaining('Unregistered migration files'));
+		expect(mockLogger.error).toHaveBeenCalledWith(
+			expect.stringContaining('Unregistered migration files')
+		);
 	});
 
 	it('should not invoke migrate when integrity check fails', async () => {
-		mockReadFileSync.mockReturnValue(
-			JSON.stringify({ entries: [] })
-		);
+		mockReadFileSync.mockReturnValue(JSON.stringify({ entries: [] }));
 		mockReaddirSync.mockReturnValue(['0001_orphan.sql']);
 
 		const { runMigrations } = await import('./migrate');
@@ -245,7 +238,7 @@ describe('checkMigrationIntegrity', () => {
 		mockReaddirSync.mockReturnValue([
 			'0001_init.sql',
 			'README.md',
-			'meta'  // directory name, no .sql extension
+			'meta' // directory name, no .sql extension
 		]);
 
 		const { runMigrations } = await import('./migrate');
@@ -253,9 +246,7 @@ describe('checkMigrationIntegrity', () => {
 	});
 
 	it('should list multiple unregistered files in error message', async () => {
-		mockReadFileSync.mockReturnValue(
-			JSON.stringify({ entries: [] })
-		);
+		mockReadFileSync.mockReturnValue(JSON.stringify({ entries: [] }));
 		mockReaddirSync.mockReturnValue(['0001_a.sql', '0002_b.sql', '0003_c.sql']);
 
 		const { runMigrations } = await import('./migrate');

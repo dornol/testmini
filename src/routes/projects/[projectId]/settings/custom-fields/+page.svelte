@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { toast } from 'svelte-sonner';
-	import { invalidateAll } from '$app/navigation';
-	import { apiFetch } from '$lib/api-client';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Textarea } from '$lib/components/ui/textarea';
-	import { Badge } from '$lib/components/ui/badge';
-	import PageHeader from '$lib/components/patterns/PageHeader.svelte';
+	import { refreshAll } from '$app/navigation';
+	import { apiFetch } from '#lib/api-client.ts';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Textarea } from '#lib/components/ui/textarea/index.ts';
+	import { Badge } from '#lib/components/ui/badge/index.ts';
+	import PageHeader from '#lib/components/patterns/PageHeader.svelte';
 	import {
 		CUSTOM_FIELD_TYPES,
 		CUSTOM_FIELD_NAME_LIMIT,
@@ -16,8 +16,8 @@
 		CUSTOM_FIELD_OPTION_LENGTH_LIMIT,
 		requiresCustomFieldOptions,
 		type CustomFieldType
-	} from '$lib/custom-fields';
-	import * as m from '$lib/paraglide/messages.js';
+	} from '#lib/custom-fields.ts';
+	import * as m from '#lib/paraglide/messages.js';
 
 	let { data } = $props();
 	type Field = (typeof data.customFields)[number];
@@ -140,7 +140,7 @@
 					required: value.required
 				})
 			});
-			await invalidateAll();
+			await refreshAll();
 			if (action === 'create') draft = blankDraft();
 			pending = null;
 			if (action === 'update') await stopEdit();
@@ -169,7 +169,7 @@
 		deletionFailed = false;
 		try {
 			await apiFetch(`${baseUrl}/${deleting.id}`, { method: 'DELETE', silent: true });
-			await invalidateAll();
+			await refreshAll();
 			pending = null;
 			deleteOpen = false;
 			toast.success(m.custom_field_deleted());

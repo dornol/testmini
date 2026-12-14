@@ -2,8 +2,8 @@ import { page } from 'vitest/browser';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import ShortcutHintPanel from './ShortcutHintPanel.svelte';
-import { ShortcutManager, SHORTCUTS_CONTEXT_KEY, type ShortcutsContext } from '$lib/shortcuts';
-import { setLocale } from '$lib/paraglide/runtime';
+import { ShortcutManager, SHORTCUTS_CONTEXT_KEY, type ShortcutsContext } from '#lib/shortcuts.ts';
+import { setLocale } from '#lib/paraglide/runtime.js';
 
 /**
  * Build a minimal ShortcutsContext backed by a fresh ShortcutManager.

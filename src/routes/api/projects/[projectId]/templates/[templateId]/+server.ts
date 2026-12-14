@@ -1,10 +1,10 @@
-import { json, error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { testCaseTemplate, type TestStep } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { db } from '#lib/server/db/index.ts';
+import { testCaseTemplate, type TestStep } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
-import { parseJsonBody, parseId } from '$lib/server/auth-utils';
-import { withProjectAccess, withProjectRole } from '$lib/server/api-handler';
-import { validateUpdateTemplateInput } from '$lib/server/template-validation';
+import { parseJsonBody, parseId } from '#lib/server/auth-utils.ts';
+import { withProjectAccess, withProjectRole } from '#lib/server/api-handler.ts';
+import { validateUpdateTemplateInput } from '#lib/server/template-validation.ts';
 
 export const GET = withProjectAccess(async ({ params, projectId }) => {
 	const templateId = parseId(params.templateId, 'template ID');
@@ -17,7 +17,7 @@ export const GET = withProjectAccess(async ({ params, projectId }) => {
 		error(404, 'Template not found');
 	}
 
-	return json(template);
+	return Response.json(template);
 });
 
 export const PATCH = withProjectRole(
@@ -46,7 +46,7 @@ export const PATCH = withProjectRole(
 		if (templateOrError.steps !== undefined) updates.steps = templateOrError.steps;
 
 		if (Object.keys(updates).length === 0) {
-			return json({ success: true });
+			return Response.json({ success: true });
 		}
 
 		const template = await db.query.testCaseTemplate.findFirst({
@@ -64,7 +64,7 @@ export const PATCH = withProjectRole(
 			.returning({ id: testCaseTemplate.id });
 		if (!updated) error(404, 'Template not found');
 
-		return json({ success: true });
+		return Response.json({ success: true });
 	}
 );
 
@@ -85,5 +85,5 @@ export const DELETE = withProjectRole(['PROJECT_ADMIN'], async ({ params, projec
 		.returning({ id: testCaseTemplate.id });
 	if (!deleted) error(404, 'Template not found');
 
-	return json({ success: true });
+	return Response.json({ success: true });
 });

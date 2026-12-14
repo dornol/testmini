@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Chart from '$lib/components/Chart.svelte';
+	import Chart from '#lib/components/Chart.svelte';
 	import type { ChartConfiguration } from 'chart.js';
 	import type { Attachment } from 'svelte/attachments';
 

@@ -1,5 +1,5 @@
-import { badRequest } from '$lib/server/errors';
-import { isPlainRecord } from '$lib/server/object-validation';
+import { badRequest } from '#lib/server/errors.ts';
+import { isPlainRecord } from '#lib/server/object-validation.ts';
 
 const MAX_NAME_LENGTH = 100;
 const MAX_PARAMETER_COUNT = 100;

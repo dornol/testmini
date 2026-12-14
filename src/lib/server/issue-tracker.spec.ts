@@ -4,7 +4,7 @@ import type { IssueTrackerConfig } from './issue-tracker';
 // Mock global fetch
 const mockFetch = vi.fn();
 const mockValidatePublicHttpUrl = vi.hoisted(() => vi.fn());
-vi.mock('$lib/server/url-safety', () => ({
+vi.mock('#lib/server/url-safety.ts', () => ({
 	validatePublicHttpUrl: mockValidatePublicHttpUrl
 }));
 vi.stubGlobal('fetch', mockFetch);

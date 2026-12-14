@@ -1,5 +1,5 @@
-import { db } from '$lib/server/db';
-import { project, testCase } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { project, testCase } from '#lib/server/db/schema.ts';
 import { eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 

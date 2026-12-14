@@ -1,13 +1,13 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	testCase,
 	testCaseVersion,
 	testRun,
 	testExecution,
 	testFailureDetail
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema.ts';
 import {
 	ok,
 	err,
@@ -17,7 +17,7 @@ import {
 	mcpLimitSchema
 } from '../helpers';
 import { eq, and, inArray, desc, sql } from 'drizzle-orm';
-import { createTestRunSchema, updateTestRunSchema } from '$lib/schemas/test-run.schema';
+import { createTestRunSchema, updateTestRunSchema } from '#lib/schemas/test-run.schema.ts';
 
 const DEFAULT_TEST_RUN_LIMIT = 50;
 const MAX_TEST_RUN_LIMIT = 100;

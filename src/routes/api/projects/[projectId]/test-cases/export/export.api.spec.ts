@@ -1,12 +1,16 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createMockDb } from '$lib/server/test-helpers/mock-db';
-import { createMockEvent } from '$lib/server/test-helpers/mock-event';
-import { testUser, sampleTestCase, sampleTestCaseVersion } from '$lib/server/test-helpers/fixtures';
+import { createMockDb } from '#lib/server/test-helpers/mock-db.ts';
+import { createMockEvent } from '#lib/server/test-helpers/mock-event.ts';
+import {
+	testUser,
+	sampleTestCase,
+	sampleTestCaseVersion
+} from '#lib/server/test-helpers/fixtures.ts';
 
 const mockDb = createMockDb();
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	testCase: {
 		id: 'id',
 		projectId: 'project_id',
@@ -39,15 +43,16 @@ vi.mock('drizzle-orm', () => ({
 	asc: vi.fn((a: unknown) => ['asc', a]),
 	inArray: vi.fn((a: unknown, b: unknown) => [a, b])
 }));
-vi.mock('$lib/server/auth-utils', async () => {
-	const actual =
-		await vi.importActual<typeof import('$lib/server/auth-utils')>('$lib/server/auth-utils');
+vi.mock('#lib/server/auth-utils.ts', async () => {
+	const actual = await vi.importActual<typeof import('#lib/server/auth-utils.ts')>(
+		'#lib/server/auth-utils.ts'
+	);
 	return {
 		...actual,
 		requireProjectAccess: vi.fn().mockResolvedValue({ role: 'QA' })
 	};
 });
-vi.mock('$lib/server/test-case-filters', () => ({
+vi.mock('#lib/server/test-case-filters.ts', () => ({
 	applyExecutionStatusFilter: vi.fn((testCases: unknown[]) => testCases),
 	buildTestCaseConditions: vi.fn(() => 'test-case-where'),
 	loadTestCaseExecutionMap: vi.fn().mockResolvedValue({}),
@@ -79,8 +84,8 @@ vi.mock('$lib/server/test-case-filters', () => ({
 }));
 
 const { GET } = await import('./+server');
-const authUtils = await import('$lib/server/auth-utils');
-const testCaseFilters = await import('$lib/server/test-case-filters');
+const authUtils = await import('#lib/server/auth-utils.ts');
+const testCaseFilters = await import('#lib/server/test-case-filters.ts');
 const drizzle = await import('drizzle-orm');
 
 const PARAMS = { projectId: '1' };

@@ -1,12 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createMockDb, mockInsertReturning } from '$lib/server/test-helpers/mock-db';
-import { createMockEvent } from '$lib/server/test-helpers/mock-event';
-import { testUser } from '$lib/server/test-helpers/fixtures';
+import { createMockDb, mockInsertReturning } from '#lib/server/test-helpers/mock-db.ts';
+import { createMockEvent } from '#lib/server/test-helpers/mock-event.ts';
+import { testUser } from '#lib/server/test-helpers/fixtures.ts';
 
 const mockDb = createMockDb();
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	attachment: {
 		id: 'id',
 		referenceType: 'reference_type',
@@ -35,14 +35,15 @@ vi.mock('drizzle-orm', () => ({
 		{ raw: (s: string) => s }
 	)
 }));
-vi.mock('$lib/server/storage', () => ({
+vi.mock('#lib/server/storage.ts', () => ({
 	generateObjectKey: vi.fn(() => 'attachments/TESTCASE/1/test.png'),
 	saveFile: vi.fn().mockResolvedValue(undefined),
 	deleteFile: vi.fn().mockResolvedValue(undefined)
 }));
-vi.mock('$lib/server/auth-utils', async () => {
-	const actual =
-		await vi.importActual<typeof import('$lib/server/auth-utils')>('$lib/server/auth-utils');
+vi.mock('#lib/server/auth-utils.ts', async () => {
+	const actual = await vi.importActual<typeof import('#lib/server/auth-utils.ts')>(
+		'#lib/server/auth-utils.ts'
+	);
 	return {
 		...actual,
 		requireProjectAccess: vi.fn().mockResolvedValue({ role: 'MEMBER' })
@@ -51,8 +52,8 @@ vi.mock('$lib/server/auth-utils', async () => {
 
 // Import after mocks
 const { GET, POST } = await import('./+server');
-const authUtils = await import('$lib/server/auth-utils');
-const storage = await import('$lib/server/storage');
+const authUtils = await import('#lib/server/auth-utils.ts');
+const storage = await import('#lib/server/storage.ts');
 
 function createFileFormData(overrides: { name?: string; type?: string; size?: number } = {}) {
 	const { name = 'test.png', type = 'image/png', size = 1024 } = overrides;

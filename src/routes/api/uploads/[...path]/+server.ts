@@ -1,10 +1,10 @@
 import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { db } from '$lib/server/db';
-import { exploratorySession, sessionNote } from '$lib/server/db/schema';
-import { getFile } from '$lib/server/storage';
-import { withAuth } from '$lib/server/api-handler';
-import { requireProjectAccess } from '$lib/server/auth-utils';
+import { db } from '#lib/server/db/index.ts';
+import { exploratorySession, sessionNote } from '#lib/server/db/schema.ts';
+import { getFile } from '#lib/server/storage.ts';
+import { withAuth } from '#lib/server/api-handler.ts';
+import { requireProjectAccess } from '#lib/server/auth-utils.ts';
 import { and, eq } from 'drizzle-orm';
 
 const MIME_TYPES: Record<string, string> = {

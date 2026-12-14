@@ -1,11 +1,11 @@
-import { json, error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { issueLink, issueTrackerConfig, testCase } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { db } from '#lib/server/db/index.ts';
+import { issueLink, issueTrackerConfig, testCase } from '#lib/server/db/schema.ts';
 import { and, eq } from 'drizzle-orm';
-import { withProjectRole } from '$lib/server/api-handler';
-import { notFound, badRequest } from '$lib/server/errors';
-import { parseId } from '$lib/server/auth-utils';
-import { fetchIssueStatus } from '$lib/server/issue-tracker';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { notFound, badRequest } from '#lib/server/errors.ts';
+import { parseId } from '#lib/server/auth-utils.ts';
+import { fetchIssueStatus } from '#lib/server/issue-tracker.ts';
 
 export const POST = withProjectRole(
 	['PROJECT_ADMIN', 'QA', 'DEV'],
@@ -62,7 +62,7 @@ export const POST = withProjectRole(
 
 				return updatedLink;
 			});
-			return json({ ...updated, statusCategory: result.statusCategory });
+			return Response.json({ ...updated, statusCategory: result.statusCategory });
 		}
 
 		const [updated] = await db
@@ -74,6 +74,6 @@ export const POST = withProjectRole(
 			error(404, 'Issue link not found');
 		}
 
-		return json({ ...updated, statusCategory: result.statusCategory });
+		return Response.json({ ...updated, statusCategory: result.statusCategory });
 	}
 );

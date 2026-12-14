@@ -3,7 +3,7 @@ import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 const mockValidatePublicHttpUrl = vi.hoisted(() => vi.fn());
 const mockFetch = vi.fn();
 
-vi.mock('$lib/server/url-safety', () => ({
+vi.mock('#lib/server/url-safety.ts', () => ({
 	validatePublicHttpUrl: mockValidatePublicHttpUrl
 }));
 

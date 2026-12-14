@@ -1,10 +1,10 @@
-import { error, json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { testCaseTemplate, user } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { db } from '#lib/server/db/index.ts';
+import { testCaseTemplate, user } from '#lib/server/db/schema.ts';
 import { eq } from 'drizzle-orm';
-import { parseJsonBody } from '$lib/server/auth-utils';
-import { withProjectAccess, withProjectRole } from '$lib/server/api-handler';
-import { validateCreateTemplateInput } from '$lib/server/template-validation';
+import { parseJsonBody } from '#lib/server/auth-utils.ts';
+import { withProjectAccess, withProjectRole } from '#lib/server/api-handler.ts';
+import { validateCreateTemplateInput } from '#lib/server/template-validation.ts';
 
 export const GET = withProjectAccess(async ({ projectId }) => {
 	const templates = await db
@@ -24,7 +24,7 @@ export const GET = withProjectAccess(async ({ projectId }) => {
 		.where(eq(testCaseTemplate.projectId, projectId))
 		.orderBy(testCaseTemplate.name);
 
-	return json(templates);
+	return Response.json(templates);
 });
 
 export const POST = withProjectRole(
@@ -48,6 +48,6 @@ export const POST = withProjectRole(
 
 		if (!created) error(500, 'Failed to create test case template');
 
-		return json({ id: created.id }, { status: 201 });
+		return Response.json({ id: created.id }, { status: 201 });
 	}
 );

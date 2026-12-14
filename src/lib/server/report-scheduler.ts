@@ -1,6 +1,6 @@
 import * as cron from 'node-cron';
-import { db } from '$lib/server/db';
-import { reportSchedule, project } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { reportSchedule, project } from '#lib/server/db/schema.ts';
 import { eq } from 'drizzle-orm';
 import { parseDateRange, loadReportData } from './report-data';
 import { generateReportPdf } from './pdf-report';

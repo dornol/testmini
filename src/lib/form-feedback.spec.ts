@@ -1,8 +1,8 @@
 import { describe, expect, it, beforeEach } from 'vitest';
-import { setLocale } from '$lib/paraglide/runtime.js';
-import { createTestPlanSchema } from '$lib/schemas/test-plan.schema';
-import { createTestRunSchema } from '$lib/schemas/test-run.schema';
-import { createCrossEnvRunSchema } from '$lib/schemas/cross-env-run.schema';
+import { setLocale } from '#lib/paraglide/runtime.js';
+import { createTestPlanSchema } from '#lib/schemas/test-plan.schema.ts';
+import { createTestRunSchema } from '#lib/schemas/test-run.schema.ts';
+import { createCrossEnvRunSchema } from '#lib/schemas/cross-env-run.schema.ts';
 import { workflowFormFeedback, feedbackFor } from './form-feedback';
 
 describe('workflow form feedback', () => {

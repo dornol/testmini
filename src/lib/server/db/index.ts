@@ -2,7 +2,7 @@ import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import { eq, and, inArray, sql, getTableName, type Column } from 'drizzle-orm';
 import * as schema from './schema';
-import { env } from '$env/dynamic/private';
+import { DATABASE_URL, DB_POOL_MAX, DB_IDLE_TIMEOUT, DB_CONNECT_TIMEOUT } from '$app/env/private';
 import { childLogger } from '../logger';
 import { QueryLogger } from './query-logger';
 import { resolvePoolConfig } from './pool-config';
@@ -17,9 +17,15 @@ export function col(column: Column) {
 	return sql.raw(`"${tableName}"."${column.name}"`);
 }
 
-if (!env.DATABASE_URL) throw new Error('DATABASE_URL is not set');
+if (!DATABASE_URL) throw new Error('DATABASE_URL is not set');
 
-const client = postgres(env.DATABASE_URL, resolvePoolConfig(env, process.env.NODE_ENV === 'production'));
+const client = postgres(
+	DATABASE_URL,
+	resolvePoolConfig(
+		{ DB_POOL_MAX, DB_IDLE_TIMEOUT, DB_CONNECT_TIMEOUT },
+		process.env.NODE_ENV === 'production'
+	)
+);
 
 export const db = drizzle(client, { schema, logger: new QueryLogger(childLogger('db')) });
 
@@ -28,10 +34,7 @@ export const db = drizzle(client, { schema, logger: new QueryLogger(childLogger(
  * instead of Drizzle relational queries (which use LEFT JOIN LATERAL
  * and can fail with certain postgres.js / PostgreSQL version combos).
  */
-export async function findTestCaseWithLatestVersion(
-	testCaseId: number,
-	projectId: number
-) {
+export async function findTestCaseWithLatestVersion(testCaseId: number, projectId: number) {
 	const [tc] = await db
 		.select()
 		.from(schema.testCase)
@@ -41,7 +44,13 @@ export async function findTestCaseWithLatestVersion(
 	if (!tc) return null;
 
 	const latestVersion = tc.latestVersionId
-		? (await db.select().from(schema.testCaseVersion).where(eq(schema.testCaseVersion.id, tc.latestVersionId)).limit(1))[0] ?? null
+		? ((
+				await db
+					.select()
+					.from(schema.testCaseVersion)
+					.where(eq(schema.testCaseVersion.id, tc.latestVersionId))
+					.limit(1)
+			)[0] ?? null)
 		: null;
 
 	return { ...tc, latestVersion };
@@ -51,10 +60,7 @@ export async function findTestCaseWithLatestVersion(
  * Batch fetch test cases with their latest versions.
  * Reduces N+1 queries to 2 queries total.
  */
-export async function findTestCasesWithLatestVersions(
-	testCaseIds: number[],
-	projectId: number
-) {
+export async function findTestCasesWithLatestVersions(testCaseIds: number[], projectId: number) {
 	if (testCaseIds.length === 0) return [];
 
 	const tcs = await db
@@ -64,14 +70,18 @@ export async function findTestCasesWithLatestVersions(
 
 	const versionIds = tcs.map((tc) => tc.latestVersionId).filter((id): id is number => id !== null);
 
-	const versions = versionIds.length > 0
-		? await db.select().from(schema.testCaseVersion).where(inArray(schema.testCaseVersion.id, versionIds))
-		: [];
+	const versions =
+		versionIds.length > 0
+			? await db
+					.select()
+					.from(schema.testCaseVersion)
+					.where(inArray(schema.testCaseVersion.id, versionIds))
+			: [];
 
 	const versionMap = new Map(versions.map((v) => [v.id, v]));
 
 	return tcs.map((tc) => ({
 		...tc,
-		latestVersion: tc.latestVersionId ? versionMap.get(tc.latestVersionId) ?? null : null
+		latestVersion: tc.latestVersionId ? (versionMap.get(tc.latestVersionId) ?? null) : null
 	}));
 }

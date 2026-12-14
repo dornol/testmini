@@ -1,10 +1,10 @@
-import { json, error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { notification } from '$lib/server/db/schema';
-import { withAuth } from '$lib/server/api-handler';
+import { error } from '@sveltejs/kit';
+import { db } from '#lib/server/db/index.ts';
+import { notification } from '#lib/server/db/schema.ts';
+import { withAuth } from '#lib/server/api-handler.ts';
 import { and, eq, inArray } from 'drizzle-orm';
-import { cacheDelete } from '$lib/server/cache';
-import { parseJsonBody } from '$lib/server/auth-utils';
+import { cacheDelete } from '#lib/server/cache.ts';
+import { parseJsonBody } from '#lib/server/auth-utils.ts';
 import { z } from 'zod';
 
 const MAX_NOTIFICATION_IDS = 100;
@@ -49,7 +49,7 @@ export const POST = withAuth(async ({ user, request }) => {
 			.returning({ id: notification.id });
 
 		cacheDelete(`user:${user.id}:unread_notifications`);
-		return json({ ok: true, updated: updated.length });
+		return Response.json({ ok: true, updated: updated.length });
 	}
 
 	const ids = parsed.data.ids;
@@ -68,5 +68,5 @@ export const POST = withAuth(async ({ user, request }) => {
 	}
 
 	cacheDelete(`user:${user.id}:unread_notifications`);
-	return json({ ok: true, updated: updated.length });
+	return Response.json({ ok: true, updated: updated.length });
 });

@@ -1,11 +1,10 @@
-import { json } from '@sveltejs/kit';
-import { db, col } from '$lib/server/db';
-import { release, testPlan, testRun, user } from '$lib/server/db/schema';
+import { db, col } from '#lib/server/db/index.ts';
+import { release, testPlan, testRun, user } from '#lib/server/db/schema.ts';
 import { eq, and, sql } from 'drizzle-orm';
-import { parseJsonObjectBody, parseId } from '$lib/server/auth-utils';
-import { withProjectAccess, withProjectRole } from '$lib/server/api-handler';
-import { updateReleaseSchema } from '$lib/schemas/release.schema';
-import { badRequest, notFound, validationError } from '$lib/server/errors';
+import { parseJsonObjectBody, parseId } from '#lib/server/auth-utils.ts';
+import { withProjectAccess, withProjectRole } from '#lib/server/api-handler.ts';
+import { updateReleaseSchema } from '#lib/schemas/release.schema.ts';
+import { badRequest, notFound, validationError } from '#lib/server/errors.ts';
 
 export const GET = withProjectAccess(async ({ params, projectId }) => {
 	const releaseId = parseId(params.releaseId, 'release ID');
@@ -68,7 +67,7 @@ export const GET = withProjectAccess(async ({ params, projectId }) => {
 	const totalBlocked = runs.reduce((s, r) => s + Number(r.blocked), 0);
 	const passRate = totalExec > 0 ? Math.round((totalPass / totalExec) * 100) : 0;
 
-	return json({
+	return Response.json({
 		...rel,
 		createdByName: creator?.name ?? '',
 		plans,
@@ -115,7 +114,7 @@ export const PATCH = withProjectRole(
 
 		if (!updated) return notFound('Release not found');
 
-		return json(updated);
+		return Response.json(updated);
 	}
 );
 
@@ -134,5 +133,5 @@ export const DELETE = withProjectRole(['PROJECT_ADMIN'], async ({ params, projec
 
 	if (!deleted) return notFound('Release not found');
 
-	return json({ success: true });
+	return Response.json({ success: true });
 });

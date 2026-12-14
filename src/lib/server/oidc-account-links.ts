@@ -1,11 +1,10 @@
-import { db } from '$lib/server/db';
-import { oidcAccount } from '$lib/server/db/schema';
-import { account } from '$lib/server/db/auth.schema';
+import { db } from '#lib/server/db/index.ts';
+import { oidcAccount } from '#lib/server/db/schema.ts';
+import { account } from '#lib/server/db/auth.schema.ts';
 import { and, count, eq } from 'drizzle-orm';
 
 export type UnlinkOidcAccountResult =
-	| { ok: true }
-	| { ok: false; status: 400 | 404; error: string };
+	{ ok: true } | { ok: false; status: 400 | 404; error: string };
 
 export async function unlinkOidcAccount(
 	userId: string,

@@ -1,25 +1,25 @@
 <script lang="ts">
-	import { exploratoryElapsedSeconds } from '$lib/exploratory-time';
-	import { goto, invalidateAll } from '$app/navigation';
-	import FormErrorSummary from '$lib/components/patterns/FormErrorSummary.svelte';
-	import WorkflowField from '$lib/components/patterns/WorkflowField.svelte';
-	import { feedbackFor, type FormFeedback } from '$lib/form-feedback';
+	import { exploratoryElapsedSeconds } from '#lib/exploratory-time.ts';
+	import { goto, refreshAll } from '$app/navigation';
+	import FormErrorSummary from '#lib/components/patterns/FormErrorSummary.svelte';
+	import WorkflowField from '#lib/components/patterns/WorkflowField.svelte';
+	import { feedbackFor, type FormFeedback } from '#lib/form-feedback.ts';
 	import {
 		MAX_NOTE_CONTENT_LENGTH,
 		MAX_TEXT_LENGTH,
 		MAX_SCREENSHOT_SIZE,
 		SCREENSHOT_TYPES,
 		isSupportedScreenshot
-	} from '$lib/exploratory-session-limits';
+	} from '#lib/exploratory-session-limits.ts';
 	import { tick, untrack } from 'svelte';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
-	import { Textarea } from '$lib/components/ui/textarea/index.js';
-	import * as Dialog from '$lib/components/ui/dialog/index.js';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
-	import * as m from '$lib/paraglide/messages.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import * as m from '#lib/paraglide/messages.js';
 	import { toast } from 'svelte-sonner';
-	import { apiPatch, apiDelete, apiFetch } from '$lib/api-client';
+	import { apiPatch, apiDelete, apiFetch } from '#lib/api-client.ts';
 
 	let { data } = $props();
 
@@ -40,7 +40,7 @@
 	// Non-reactive timer handle (no need to track in $effect)
 	let _timerInterval: ReturnType<typeof setInterval> | null = null;
 
-	// Sync from server data when it changes (e.g., invalidateAll + initial load)
+	// Sync from server data when it changes (e.g., refreshAll + initial load)
 	$effect(() => {
 		const s = data.session;
 		const n = data.notes;
@@ -195,7 +195,7 @@
 		showCompleteDialog = false;
 		stopTimer();
 		toast.success(m.exploratory_completed());
-		await invalidateAll();
+		await refreshAll();
 	}
 
 	async function addNote(event: SubmitEvent) {

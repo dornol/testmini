@@ -1,6 +1,6 @@
 import type { PageServerLoad } from './$types';
 import { redirect } from '@sveltejs/kit';
-import { requireAuth, requireProjectRole, parseId } from '$lib/server/auth-utils';
+import { requireAuth, requireProjectRole, parseId } from '#lib/server/auth-utils.ts';
 
 export const load: PageServerLoad = async ({ parent, locals, params }) => {
 	requireAuth(locals);

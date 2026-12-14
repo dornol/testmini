@@ -1,18 +1,23 @@
 import type { PageServerLoad, Actions } from './$types';
 import { fail } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { priorityConfig, testCaseVersion, testCase, testCaseTemplate } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import {
+	priorityConfig,
+	testCaseVersion,
+	testCase,
+	testCaseTemplate
+} from '#lib/server/db/schema.ts';
 import { eq, and, asc, sql, inArray } from 'drizzle-orm';
-import { requireAuth, requireProjectRole, parseId } from '$lib/server/auth-utils';
-import { createPrioritySchema, updatePrioritySchema } from '$lib/schemas/priority.schema';
-import { cacheDelete } from '$lib/server/cache';
-import { getNextPosition } from '$lib/server/queries';
+import { requireAuth, requireProjectRole, parseId } from '#lib/server/auth-utils.ts';
+import { createPrioritySchema, updatePrioritySchema } from '#lib/schemas/priority.schema.ts';
+import { cacheDelete } from '#lib/server/cache.ts';
+import { getNextPosition } from '#lib/server/queries.ts';
 import {
 	parseOptionalFormString,
 	parseOptionalTrimmedFormString,
 	parsePositiveFormId
-} from '$lib/server/form-utils';
-import { assertContentLengthUnderLimit } from '$lib/server/request-size';
+} from '#lib/server/form-utils.ts';
+import { assertContentLengthUnderLimit } from '#lib/server/request-size.ts';
 
 const MAX_PRIORITY_FORM_BODY_SIZE = 16 * 1024;
 const MAX_REORDER_ITEMS = 500;

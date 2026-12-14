@@ -183,7 +183,6 @@ testmini/
 ├── drizzle/                        # Drizzle migration files
 ├── compose.prod.yaml               # Docker Compose for production
 ├── drizzle.config.ts               # Drizzle Kit config
-├── svelte.config.js
 ├── tailwind.config.ts              # (Tailwind v4 uses CSS config — see app.css)
 ├── tsconfig.json
 └── vite.config.ts
@@ -251,7 +250,7 @@ let { onSave }: { onSave: (data: FormData) => void } = $props();
 - Use `unknown` instead of `any` where possible
 - Zod schemas live in `src/lib/schemas/` and are the canonical shape definition for API request/response data
 - Server-only types (Drizzle row types, auth types) stay inside `src/lib/server/`
-- Import path alias: `$lib` → `src/lib`
+- Import path alias: `#lib` → `src/lib` (declared under `imports` in `package.json`; write the file extension: `#lib/utils.ts`, `#lib/paraglide/messages.js`)
 
 ### UI Components
 
@@ -266,7 +265,7 @@ When adding a new UI element:
 **`cn()` helper pattern:**
 ```svelte
 <script lang="ts">
-  import { cn } from '$lib/utils';
+  import { cn } from '#lib/utils.ts';
   let { class: className } = $props();
 </script>
 
@@ -348,12 +347,12 @@ describe('myFunction', () => {
 
 ```typescript
 import { vi } from 'vitest';
-import { createMockDb, mockSelectResult, mockInsertReturning } from '$lib/server/test-helpers/mock-db';
+import { createMockDb, mockSelectResult, mockInsertReturning } from '#lib/server/test-helpers/mock-db.ts';
 
 // In your test file
-vi.mock('$lib/server/db', () => ({ db: createMockDb() }));
+vi.mock('#lib/server/db/index.ts', () => ({ db: createMockDb() }));
 
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 
 // Control what a select query resolves to
 mockSelectResult(db as ReturnType<typeof createMockDb>, [
@@ -379,12 +378,25 @@ mockDb.execute.mockResolvedValue([
 ]);
 ```
 
+### Mocking environment variables
+
+Server code reads settings from `$app/env/private` (every variable is declared in `src/env.ts`). A test replaces that module with `envModule`, which reads the values again on each access, so a test may change one between calls:
+
+```ts
+const mockEnv = vi.hoisted(() => ({}) as Record<string, string | undefined>);
+vi.mock('$app/env/private', async () =>
+	(await import('#lib/server/test-helpers/env-mock.ts')).envModule(() => mockEnv)
+);
+
+mockEnv.S3_BUCKET = 'bucket'; // the code under test sees it on its next read
+```
+
 ### Using mock-event
 
 `src/lib/server/test-helpers/mock-event.ts` creates a mock `RequestEvent` for testing `+server.ts` route handlers directly, without spinning up an HTTP server.
 
 ```typescript
-import { createMockEvent } from '$lib/server/test-helpers/mock-event';
+import { createMockEvent } from '#lib/server/test-helpers/mock-event.ts';
 
 const event = createMockEvent({
   method: 'POST',
@@ -427,7 +439,7 @@ import {
   sampleTestCaseVersion,
   sampleTestRun,
   sampleExecution
-} from '$lib/server/test-helpers/fixtures';
+} from '#lib/server/test-helpers/fixtures.ts';
 ```
 
 Use these as starting points and spread-override for variations:
@@ -445,19 +457,19 @@ The standard pattern for testing a `+server.ts` handler:
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('$lib/server/db', () => ({ db: createMockDb() }));
-vi.mock('$lib/server/auth-utils', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: createMockDb() }));
+vi.mock('#lib/server/auth-utils.ts', () => ({
   requireAuth: vi.fn().mockReturnValue(testUser),
   requireProjectRole: vi.fn().mockResolvedValue({ role: 'QA' }),
   parseJsonBody: vi.fn()
 }));
 
-import { db } from '$lib/server/db';
-import { parseJsonBody } from '$lib/server/auth-utils';
+import { db } from '#lib/server/db/index.ts';
+import { parseJsonBody } from '#lib/server/auth-utils.ts';
 import { POST } from './+server';
-import { createMockDb, mockSelectResult } from '$lib/server/test-helpers/mock-db';
-import { createMockEvent } from '$lib/server/test-helpers/mock-event';
-import { testUser, sampleTestCase } from '$lib/server/test-helpers/fixtures';
+import { createMockDb, mockSelectResult } from '#lib/server/test-helpers/mock-db.ts';
+import { createMockEvent } from '#lib/server/test-helpers/mock-event.ts';
+import { testUser, sampleTestCase } from '#lib/server/test-helpers/fixtures.ts';
 
 describe('POST /api/projects/:projectId/test-cases/bulk', () => {
   beforeEach(() => vi.clearAllMocks());
@@ -532,7 +544,7 @@ The project includes built-in performance monitoring:
 - **Cache stats**: `cacheStats()` from `src/lib/server/cache.ts` returns hit/miss rates, logged every 5 minutes
 
 ```typescript
-import { cacheStats } from '$lib/server/cache';
+import { cacheStats } from '#lib/server/cache.ts';
 
 const stats = cacheStats(); // { hits, misses, size, hitRate }
 ```
@@ -573,7 +585,7 @@ Prefer splitting or lazy-loading over raising a limit. If a legitimate change (f
 
 #### Messages are split per route
 
-`import * as m from '$lib/paraglide/messages.js'` goes through a barrel that re-exports every message, so the bundler used to put all ~1,400 messages (both languages) into one chunk that every page downloaded. `scripts/vite-paraglide-direct-imports.ts` (logic in `src/lib/build/paraglide-direct-imports.ts`) rewrites `m.some_key` into a direct import of that one message in the **client build only**, so each message ends up in the chunks of the routes that use it. Source files are unchanged, and the dev server and tests are not affected.
+`import * as m from '#lib/paraglide/messages.js'` goes through a barrel that re-exports every message, so the bundler used to put all ~1,400 messages (both languages) into one chunk that every page downloaded. `scripts/vite-paraglide-direct-imports.ts` (logic in `src/lib/build/paraglide-direct-imports.ts`) rewrites `m.some_key` into a direct import of that one message in the **client build only**, so each message ends up in the chunks of the routes that use it. Source files are unchanged, and the dev server and tests are not affected.
 
 Things to know when writing code:
 
@@ -584,7 +596,7 @@ Things to know when writing code:
 #### Heavy libraries load on use
 
 - **Charts**: `Chart.svelte` fetches `chart.js` (about 60 KiB gzipped) when a chart is drawn. Do not import `chart.js` statically from a page or component; use `Chart.svelte` or `LazyChart.svelte`.
-- **Form validation**: use `lazyZodValidators(() => import('$lib/schemas/x.schema').then((m) => m.xSchema))` instead of a static schema import for `superForm`'s `validators`. Zod and the schema then arrive on the first blur or submit. The server validates every submission regardless.
+- **Form validation**: use `lazyZodValidators(() => import('#lib/schemas/x.schema').then((m) => m.xSchema))` instead of a static schema import for `superForm`'s `validators`. Zod and the schema then arrive on the first blur or submit. The server validates every submission regardless.
 - Import a single adapter from a small module (see `src/lib/zod-client-adapter.ts`), never `import('sveltekit-superforms/adapters')`: a dynamic import of the whole module keeps every adapter library (class-validator and others) in the bundle.
 
 ### Lighthouse CI
@@ -617,12 +629,12 @@ The connection pool is configured in `src/lib/server/db/pool-config.ts` (used by
    src/routes/api/<your-path>/+server.ts
    ```
 
-2. **Export the appropriate HTTP method handlers.** Prefer the `withProjectAccess`/`withProjectRole` wrappers from `$lib/server/api-handler` — they handle auth, project ID parsing, and role checks automatically:
+2. **Export the appropriate HTTP method handlers.** Prefer the `withProjectAccess`/`withProjectRole` wrappers from `#lib/server/api-handler.ts` — they handle auth, project ID parsing, and role checks automatically:
 
    ```typescript
    import { json } from '@sveltejs/kit';
-   import { withProjectAccess, withProjectRole } from '$lib/server/api-handler';
-   import { db } from '$lib/server/db';
+   import { withProjectAccess, withProjectRole } from '#lib/server/api-handler.ts';
+   import { db } from '#lib/server/db/index.ts';
 
    // Read-only — any project member can access
    export const GET = withProjectAccess(async ({ projectId, url }) => {
@@ -642,7 +654,7 @@ The connection pool is configured in `src/lib/server/db/pool-config.ts` (used by
    ```typescript
    import { json } from '@sveltejs/kit';
    import type { RequestHandler } from './$types';
-   import { requireAuth } from '$lib/server/auth-utils';
+   import { requireAuth } from '#lib/server/auth-utils.ts';
 
    export const GET: RequestHandler = async ({ locals }) => {
      const user = requireAuth(locals);
@@ -655,7 +667,7 @@ The connection pool is configured in `src/lib/server/db/pool-config.ts` (used by
 
 4. **Auth:** Always call `requireAuth` first. For project-scoped routes, follow with `requireProjectAccess` (read-only access check) or `requireProjectRole` (write-access check). The global admin role bypasses all project role checks automatically.
 
-5. **Error handling:** Use helpers from `$lib/server/errors`:
+5. **Error handling:** Use helpers from `#lib/server/errors.ts`:
    - `badRequest('message')` — returns `400` JSON response
    - `notFound('message')` — returns `404` JSON response
    - `conflict('message')` — returns `409` JSON response
@@ -687,7 +699,7 @@ SvelteKit pages use file-based routing under `src/routes/`.
 2. **Load function** in `+page.server.ts`:
    ```typescript
    import type { PageServerLoad } from './$types';
-   import { requireAuth, requireProjectRole } from '$lib/server/auth-utils';
+   import { requireAuth, requireProjectRole } from '#lib/server/auth-utils.ts';
 
    export const load: PageServerLoad = async ({ locals, params, parent }) => {
      // Access parent layout data (e.g. userRole from [projectId]/+layout.server.ts)
@@ -763,7 +775,7 @@ messages/
 4. Import and use the generated message function in your component:
    ```svelte
    <script lang="ts">
-     import * as m from '$lib/paraglide/messages.js';
+     import * as m from '#lib/paraglide/messages.js';
    </script>
 
    <h1>{m.myFeature_title()}</h1>

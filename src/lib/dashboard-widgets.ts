@@ -1,4 +1,4 @@
-import type { WidgetConfig } from '$lib/server/db/schema';
+import type { WidgetConfig } from '#lib/server/db/schema.ts';
 
 export interface WidgetMeta {
 	id: string;

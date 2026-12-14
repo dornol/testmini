@@ -1,9 +1,9 @@
 import type { LayoutServerLoad } from './$types';
 import { error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { team, teamMember } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { team, teamMember } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
-import { requireAuth, isGlobalAdmin, parseId } from '$lib/server/auth-utils';
+import { requireAuth, isGlobalAdmin, parseId } from '#lib/server/auth-utils.ts';
 
 export const load: LayoutServerLoad = async ({ locals, params }) => {
 	const user = requireAuth(locals);

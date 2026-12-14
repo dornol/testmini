@@ -1,11 +1,11 @@
-import { error, json } from '@sveltejs/kit';
-import { withProjectRole } from '$lib/server/api-handler';
-import { db } from '$lib/server/db';
-import { reportSchedule } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { db } from '#lib/server/db/index.ts';
+import { reportSchedule } from '#lib/server/db/schema.ts';
 import { eq } from 'drizzle-orm';
-import { registerJob } from '$lib/server/report-scheduler';
-import { parseJsonBody } from '$lib/server/auth-utils';
-import { validateRequestBody } from '$lib/server/id-list-validation';
+import { registerJob } from '#lib/server/report-scheduler.ts';
+import { parseJsonBody } from '#lib/server/auth-utils.ts';
+import { validateRequestBody } from '#lib/server/id-list-validation.ts';
 import {
 	REPORT_SCHEDULE_FIELDS,
 	validateOptionalScheduleEnabled,
@@ -14,7 +14,7 @@ import {
 	validateScheduleName,
 	validateScheduleRecipientEmails,
 	validateScheduleReportRange
-} from '$lib/server/report-schedule-validation';
+} from '#lib/server/report-schedule-validation.ts';
 
 export const GET = withProjectRole(['PROJECT_ADMIN'], async ({ projectId }) => {
 	const schedules = await db
@@ -23,7 +23,7 @@ export const GET = withProjectRole(['PROJECT_ADMIN'], async ({ projectId }) => {
 		.where(eq(reportSchedule.projectId, projectId))
 		.orderBy(reportSchedule.createdAt);
 
-	return json(schedules);
+	return Response.json(schedules);
 });
 
 export const POST = withProjectRole(['PROJECT_ADMIN'], async ({ request, projectId, user }) => {
@@ -58,5 +58,5 @@ export const POST = withProjectRole(['PROJECT_ADMIN'], async ({ request, project
 		registerJob(schedule);
 	}
 
-	return json(schedule, { status: 201 });
+	return Response.json(schedule, { status: 201 });
 });

@@ -1,9 +1,9 @@
 <script lang="ts">
-	import * as m from '$lib/paraglide/messages.js';
-	import { getLocale } from '$lib/paraglide/runtime.js';
-	import * as Card from '$lib/components/ui/card';
-	import * as Table from '$lib/components/ui/table';
-	import PageHeader from '$lib/components/patterns/PageHeader.svelte';
+	import * as m from '#lib/paraglide/messages.js';
+	import { getLocale } from '#lib/paraglide/runtime.js';
+	import * as Card from '#lib/components/ui/card/index.ts';
+	import * as Table from '#lib/components/ui/table/index.ts';
+	import PageHeader from '#lib/components/patterns/PageHeader.svelte';
 	import { Bot, Boxes, ChevronRight, ShieldCheck } from '@lucide/svelte';
 
 	let { data } = $props();

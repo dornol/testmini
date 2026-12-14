@@ -1,8 +1,8 @@
-import { db } from '$lib/server/db';
-import { user, account } from '$lib/server/db/auth.schema';
+import { db } from '#lib/server/db/index.ts';
+import { user, account } from '#lib/server/db/auth.schema.ts';
 import { count } from 'drizzle-orm';
-import { logger } from '$lib/server/logger';
-import { env } from '$env/dynamic/private';
+import { logger } from '#lib/server/logger.ts';
+import { ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_NAME } from '$app/env/private';
 import { hashPassword, generateRandomString } from 'better-auth/crypto';
 
 /**
@@ -14,13 +14,13 @@ export async function seedAdminUser() {
 	const [{ value }] = await db.select({ value: count() }).from(user);
 	if (value > 0) return;
 
-	const email = env.ADMIN_EMAIL || 'admin@admin.local';
-	const password = env.ADMIN_PASSWORD || 'admin1234';
-	const name = env.ADMIN_NAME || 'admin';
+	const email = ADMIN_EMAIL || 'admin@admin.local';
+	const password = ADMIN_PASSWORD || 'admin1234';
+	const name = ADMIN_NAME || 'admin';
 	const isDefaultPassword = password === 'admin1234';
 
 	if (process.env.NODE_ENV === 'production') {
-		if (!env.ADMIN_PASSWORD || isDefaultPassword) {
+		if (!ADMIN_PASSWORD || isDefaultPassword) {
 			throw new Error('ADMIN_PASSWORD must be set for production admin seeding');
 		}
 		if (password.length < 12) {

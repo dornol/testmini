@@ -1,14 +1,14 @@
 <script lang="ts">
-	import * as m from '$lib/paraglide/messages.js';
-	import { getLocale } from '$lib/paraglide/runtime.js';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import FilterToolbar from '$lib/components/patterns/FilterToolbar.svelte';
+	import * as m from '#lib/paraglide/messages.js';
+	import { getLocale } from '#lib/paraglide/runtime.js';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import FilterToolbar from '#lib/components/patterns/FilterToolbar.svelte';
 	import CalendarIcon from '@lucide/svelte/icons/calendar';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { tick } from 'svelte';
-	import { reportCalendarDate, formatReportCalendarDate } from '$lib/report-calendar';
+	import { reportCalendarDate, formatReportCalendarDate } from '#lib/report-calendar.ts';
 
 	let {
 		dateRange,
@@ -52,7 +52,7 @@
 
 	async function navigateRange(start: string, end: string, all = false) {
 		if (pending) return;
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		for (const key of ['from', 'to', 'preset']) url.searchParams.delete(key);
 		if (all) url.searchParams.set('preset', 'all');
 		else {
@@ -63,7 +63,7 @@
 		navigationFailed = false;
 		pending = true;
 		try {
-			await goto(url, { keepFocus: true, noScroll: true });
+			await goto(url, { reset: false });
 			draft = {};
 		} catch {
 			navigationFailed = true;

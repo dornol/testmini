@@ -1,18 +1,18 @@
-import { error, json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { issueLink, issueTrackerConfig } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { db } from '#lib/server/db/index.ts';
+import { issueLink, issueTrackerConfig } from '#lib/server/db/schema.ts';
 import { eq, and, desc } from 'drizzle-orm';
-import { withProjectRole, withProjectAccess } from '$lib/server/api-handler';
-import { parseJsonBody } from '$lib/server/auth-utils';
+import { withProjectRole, withProjectAccess } from '#lib/server/api-handler.ts';
+import { parseJsonBody } from '#lib/server/auth-utils.ts';
 import {
 	validateOptionalTestCaseId,
 	validateOptionalTestExecutionId
-} from '$lib/server/project-reference-validation';
+} from '#lib/server/project-reference-validation.ts';
 import {
 	parseIssueLinkPositiveInteger,
 	validateIssueLinkCreateInput,
 	validateIssueLinkRequestBody
-} from '$lib/server/issue-link-validation';
+} from '#lib/server/issue-link-validation.ts';
 
 export const GET = withProjectAccess(async ({ url, projectId }) => {
 	const testCaseId = url.searchParams.get('testCaseId');
@@ -51,7 +51,7 @@ export const GET = withProjectAccess(async ({ url, projectId }) => {
 		.where(and(...conditions))
 		.orderBy(desc(issueLink.createdAt));
 
-	return json(links);
+	return Response.json(links);
 });
 
 export const POST = withProjectRole(
@@ -94,7 +94,7 @@ export const POST = withProjectRole(
 
 		if (!created) error(500, 'Failed to create issue link');
 
-		return json(
+		return Response.json(
 			{
 				id: created.id,
 				testCaseId: created.testCaseId,

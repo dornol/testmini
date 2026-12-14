@@ -1,11 +1,17 @@
-import { json, error } from '@sveltejs/kit';
-import { badRequest, validationError } from '$lib/server/errors';
-import { db } from '$lib/server/db';
-import { testSuite, testSuiteItem, testCase, testCaseVersion, user } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { badRequest, validationError } from '#lib/server/errors.ts';
+import { db } from '#lib/server/db/index.ts';
+import {
+	testSuite,
+	testSuiteItem,
+	testCase,
+	testCaseVersion,
+	user
+} from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
-import { parseJsonObjectBody, parseId } from '$lib/server/auth-utils';
-import { withProjectAccess, withProjectRole } from '$lib/server/api-handler';
-import { updateTestSuiteSchema } from '$lib/schemas/test-suite.schema';
+import { parseJsonObjectBody, parseId } from '#lib/server/auth-utils.ts';
+import { withProjectAccess, withProjectRole } from '#lib/server/api-handler.ts';
+import { updateTestSuiteSchema } from '#lib/schemas/test-suite.schema.ts';
 
 export const GET = withProjectAccess(async ({ params, projectId }) => {
 	const suiteId = parseId(params.suiteId, 'suite ID');
@@ -32,7 +38,7 @@ export const GET = withProjectAccess(async ({ params, projectId }) => {
 		.where(and(eq(testSuiteItem.suiteId, suiteId), eq(testCase.projectId, projectId)))
 		.orderBy(testCase.key);
 
-	return json({ ...suite, items });
+	return Response.json({ ...suite, items });
 });
 
 export const PATCH = withProjectRole(
@@ -70,7 +76,7 @@ export const PATCH = withProjectRole(
 
 		if (!updated) error(404, 'Suite not found');
 
-		return json(updated);
+		return Response.json(updated);
 	}
 );
 
@@ -92,5 +98,5 @@ export const DELETE = withProjectRole(['PROJECT_ADMIN', 'QA'], async ({ params, 
 
 	if (!deleted) error(404, 'Suite not found');
 
-	return json({ success: true });
+	return Response.json({ success: true });
 });

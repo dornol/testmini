@@ -1,14 +1,14 @@
-import { json, error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { executionComment, testExecution, testRun } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { db } from '#lib/server/db/index.ts';
+import { executionComment, testExecution, testRun } from '#lib/server/db/schema.ts';
 import { eq, and, sql } from 'drizzle-orm';
-import { parseJsonBody, parseId } from '$lib/server/auth-utils';
+import { parseJsonBody, parseId } from '#lib/server/auth-utils.ts';
 import {
 	COMMENT_UPDATE_FIELDS,
 	validateCommentContent,
 	validateCommentRequestBody
-} from '$lib/server/crud-helpers';
-import { withProjectAccess } from '$lib/server/api-handler';
+} from '#lib/server/crud-helpers.ts';
+import { withProjectAccess } from '#lib/server/api-handler.ts';
 
 async function findScopedComment(
 	commentId: number,
@@ -83,7 +83,7 @@ export const PATCH = withProjectAccess(async ({ params, request, user, projectId
 		error(404, 'Comment not found');
 	}
 
-	return json(updated);
+	return Response.json(updated);
 });
 
 export const DELETE = withProjectAccess(async ({ params, user, projectId }) => {
@@ -121,5 +121,5 @@ export const DELETE = withProjectAccess(async ({ params, user, projectId }) => {
 		error(404, 'Comment not found');
 	}
 
-	return json({ success: true });
+	return Response.json({ success: true });
 });

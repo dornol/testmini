@@ -1,10 +1,10 @@
-import { json, error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { testRun, testExecution, testCaseVersion, testCase } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { db } from '#lib/server/db/index.ts';
+import { testRun, testExecution, testCaseVersion, testCase } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
-import { withProjectAccess } from '$lib/server/api-handler';
-import { badRequest, notFound } from '$lib/server/errors';
-import { parseId } from '$lib/server/auth-utils';
+import { withProjectAccess } from '#lib/server/api-handler.ts';
+import { badRequest, notFound } from '#lib/server/errors.ts';
+import { parseId } from '#lib/server/auth-utils.ts';
 
 export const GET = withProjectAccess(async ({ params, projectId }) => {
 	const runId = parseId(params.runId, 'run ID');
@@ -73,5 +73,10 @@ export const GET = withProjectAccess(async ({ params, projectId }) => {
 		unchanged: comparisons.filter((c) => c.originalStatus === c.retestStatus).length
 	};
 
-	return json({ originalRunId: run.retestOfRunId, retestRunId: runId, summary, comparisons });
+	return Response.json({
+		originalRunId: run.retestOfRunId,
+		retestRunId: runId,
+		summary,
+		comparisons
+	});
 });

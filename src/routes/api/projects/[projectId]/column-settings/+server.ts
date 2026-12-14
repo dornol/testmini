@@ -1,10 +1,10 @@
-import { error, json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { project } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { db } from '#lib/server/db/index.ts';
+import { project } from '#lib/server/db/schema.ts';
 import { eq } from 'drizzle-orm';
-import { parseJsonBody } from '$lib/server/auth-utils';
-import { withProjectRole, withProjectAccess } from '$lib/server/api-handler';
-import { validateColumnSettingsInput } from '$lib/server/column-settings-validation';
+import { parseJsonBody } from '#lib/server/auth-utils.ts';
+import { withProjectRole, withProjectAccess } from '#lib/server/api-handler.ts';
+import { validateColumnSettingsInput } from '#lib/server/column-settings-validation.ts';
 
 export const GET = withProjectAccess(async ({ projectId }) => {
 	const p = await db.query.project.findFirst({
@@ -12,7 +12,7 @@ export const GET = withProjectAccess(async ({ projectId }) => {
 		columns: { columnSettings: true }
 	});
 
-	return json({ columnSettings: p?.columnSettings ?? null });
+	return Response.json({ columnSettings: p?.columnSettings ?? null });
 });
 
 export const PUT = withProjectRole(
@@ -30,6 +30,6 @@ export const PUT = withProjectRole(
 
 		if (!updated) error(404, 'Project not found');
 
-		return json({ success: true });
+		return Response.json({ success: true });
 	}
 );

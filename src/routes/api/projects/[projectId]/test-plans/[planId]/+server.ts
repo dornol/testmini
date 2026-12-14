@@ -1,6 +1,6 @@
-import { json, error } from '@sveltejs/kit';
-import { badRequest, validationError } from '$lib/server/errors';
-import { db } from '$lib/server/db';
+import { error } from '@sveltejs/kit';
+import { badRequest, validationError } from '#lib/server/errors.ts';
+import { db } from '#lib/server/db/index.ts';
 import {
 	testPlan,
 	testPlanTestCase,
@@ -10,12 +10,12 @@ import {
 	user,
 	project,
 	testPlanSignoff
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema.ts';
 import { eq, and, sql, desc } from 'drizzle-orm';
-import { parseJsonObjectBody, parseId } from '$lib/server/auth-utils';
-import { withProjectAccess, withProjectRole } from '$lib/server/api-handler';
-import { updateTestPlanSchema } from '$lib/schemas/test-plan.schema';
-import { validateOptionalReleaseId } from '$lib/server/project-reference-validation';
+import { parseJsonObjectBody, parseId } from '#lib/server/auth-utils.ts';
+import { withProjectAccess, withProjectRole } from '#lib/server/api-handler.ts';
+import { updateTestPlanSchema } from '#lib/schemas/test-plan.schema.ts';
+import { validateOptionalReleaseId } from '#lib/server/project-reference-validation.ts';
 
 export const GET = withProjectAccess(async ({ params, projectId }) => {
 	const planId = parseId(params.planId, 'plan ID');
@@ -57,7 +57,7 @@ export const GET = withProjectAccess(async ({ params, projectId }) => {
 			.orderBy(testRun.createdAt)
 	]);
 
-	return json({
+	return Response.json({
 		...plan,
 		createdByName: creator?.name ?? '',
 		items,
@@ -131,7 +131,7 @@ export const PATCH = withProjectRole(
 
 		if (!updated) error(404, 'Plan not found');
 
-		return json(updated);
+		return Response.json(updated);
 	}
 );
 
@@ -153,5 +153,5 @@ export const DELETE = withProjectRole(['PROJECT_ADMIN'], async ({ params, projec
 
 	if (!deleted) error(404, 'Plan not found');
 
-	return json({ success: true });
+	return Response.json({ success: true });
 });

@@ -1,16 +1,15 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import * as m from '$lib/paraglide/messages.js';
-	import { enhance } from '$app/forms';
-	import { invalidateAll } from '$app/navigation';
+	import * as m from '#lib/paraglide/messages.js';
+	import { enhance, type SubmitFunction } from '$app/forms';
+	import { refreshAll } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Label } from '$lib/components/ui/label/index.js';
-	import * as Card from '$lib/components/ui/card/index.js';
-	import FormErrorSummary from '$lib/components/patterns/FormErrorSummary.svelte';
-	import logo from '$lib/assets/logo.svg';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import FormErrorSummary from '#lib/components/patterns/FormErrorSummary.svelte';
+	import logo from '#lib/assets/logo.svg';
 
 	let { data } = $props();
 
@@ -49,7 +48,6 @@
 	let saving = $state(false);
 	let error = $state<{ path: string; message: string } | null>(null);
 	let summaryEl = $state<HTMLDivElement | null>(null);
-
 	const current = (kind: Kind) =>
 		kind === 'logo' ? data.config?.logoUrl : data.config?.faviconUrl;
 	const hasImage = (kind: Kind) => !!preview[kind] || (!!current(kind) && !removed[kind]);
@@ -137,7 +135,7 @@
 				if (result.type === 'success') {
 					resetPicked();
 					toast.success(m.admin_branding_saved());
-					await invalidateAll();
+					await refreshAll();
 				} else {
 					error = parseError(result.type === 'failure' ? result.data?.error : undefined);
 					await tick();
@@ -226,10 +224,8 @@
 						size="sm"
 						type="button"
 						class="min-h-10 w-full sm:w-auto"
-						onclick={() => (removed[kind] = false)}
+						onclick={() => (removed[kind] = false)}>{m.admin_branding_undo_remove()}</Button
 					>
-						{m.admin_branding_undo_remove()}
-					</Button>
 				{/if}
 			</div>
 		</div>
@@ -288,6 +284,7 @@
 			{@render imageField('favicon')}
 
 			<input type="hidden" name="removeLogo" value={removed.logo.toString()} />
+
 			<input type="hidden" name="removeFavicon" value={removed.favicon.toString()} />
 
 			<Button type="submit" class="min-h-10 w-full sm:w-auto" disabled={saving}>

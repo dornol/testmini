@@ -13,7 +13,7 @@ vi.mock('$app/forms', () => ({
 	}
 }));
 
-import { overwriteGetLocale } from '$lib/paraglide/runtime.js';
+import { overwriteGetLocale } from '#lib/paraglide/runtime.js';
 import BrandingPage from '../+page.svelte';
 
 // Pages only read their own load data, so tests pass a minimal `data` object.

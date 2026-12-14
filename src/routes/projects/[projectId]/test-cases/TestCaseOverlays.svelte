@@ -1,10 +1,11 @@
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { tick, type ComponentProps } from 'svelte';
 	import type TestCaseDetailSheet from './TestCaseDetailSheet.svelte';
 	import type FailureDetailsSheet from './FailureDetailsSheet.svelte';
 	import type FailWithDetailDialog from './FailWithDetailDialog.svelte';
 
-	type ProjectPriority = { name: string; color: string };
+	// The sheet decides what these look like.
+	type SheetProps = ComponentProps<typeof TestCaseDetailSheet>;
 
 	let {
 		projectId,
@@ -16,24 +17,24 @@
 		userRole,
 		hasIssueTracker,
 		onchange
-	} = $props<{
+	}: {
 		projectId: number;
 		canEdit: boolean;
 		canDelete: boolean;
-		projectPriorities: ProjectPriority[];
-		customFieldDefs: unknown[];
+		projectPriorities: SheetProps['projectPriorities'];
+		customFieldDefs: SheetProps['customFieldDefs'];
 		currentUserId: string;
 		userRole: string;
 		hasIssueTracker: boolean;
 		onchange: () => void | Promise<void>;
-	}>();
+	} = $props();
 
 	let DetailComponent = $state<typeof import('./TestCaseDetailSheet.svelte').default | null>(null);
 	let FailureComponent = $state<typeof import('./FailureDetailsSheet.svelte').default | null>(null);
 	let FailDialogComponent = $state<typeof import('./FailWithDetailDialog.svelte').default | null>(
 		null
 	);
-	let ImportComponent = $state<typeof import('$lib/components/ImportDialog.svelte').default | null>(
+	let ImportComponent = $state<typeof import('#lib/components/ImportDialog.svelte').default | null>(
 		null
 	);
 
@@ -61,7 +62,7 @@
 	}
 
 	export async function openImport() {
-		ImportComponent ??= (await import('$lib/components/ImportDialog.svelte')).default;
+		ImportComponent ??= (await import('#lib/components/ImportDialog.svelte')).default;
 		importOpen = true;
 	}
 </script>

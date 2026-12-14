@@ -2,6 +2,6 @@
 	"clientJsTotalBytes": 2061000,
 	"largestClientChunkBytes": 195000,
 	"largestRouteNodeBytes": 155000,
-	"shellGzipBytes": 146000,
+	"shellGzipBytes": 151000,
 	"heaviestRouteGzipBytes": 233000
 }

@@ -1,10 +1,10 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { db } from '$lib/server/db';
-import { release } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { release } from '#lib/server/db/schema.ts';
 import { ok, err, requireProjectCreator, mcpPositiveIdSchema } from '../helpers';
 import { eq, and } from 'drizzle-orm';
-import { createReleaseSchema, updateReleaseSchema } from '$lib/schemas/release.schema';
+import { createReleaseSchema, updateReleaseSchema } from '#lib/schemas/release.schema.ts';
 
 function firstValidationError(error: { issues: Array<{ message: string }> }): string {
 	return error.issues[0]?.message ?? 'Invalid release';

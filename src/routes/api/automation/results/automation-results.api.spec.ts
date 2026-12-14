@@ -1,13 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createMockDb, mockSelectResult } from '$lib/server/test-helpers/mock-db';
-import { sampleProject } from '$lib/server/test-helpers/fixtures';
+import { createMockDb, mockSelectResult } from '#lib/server/test-helpers/mock-db.ts';
+import { sampleProject } from '#lib/server/test-helpers/fixtures.ts';
 
 const mockDb = createMockDb();
 const mockAuthenticateApiKey = vi.fn();
 const mockCreateNotification = vi.fn();
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	project: { id: 'id', createdBy: 'created_by' },
 	projectMember: { projectId: 'project_id', userId: 'user_id' },
 	testCase: {
@@ -34,10 +34,10 @@ vi.mock('drizzle-orm', () => ({
 	eq: vi.fn((a: unknown, b: unknown) => [a, b]),
 	inArray: vi.fn((a: unknown, b: unknown) => ['inArray', a, b])
 }));
-vi.mock('$lib/server/api-key-auth', () => ({
+vi.mock('#lib/server/api-key-auth.ts', () => ({
 	authenticateApiKey: mockAuthenticateApiKey
 }));
-vi.mock('$lib/server/notifications', () => ({
+vi.mock('#lib/server/notifications.ts', () => ({
 	createNotification: mockCreateNotification
 }));
 

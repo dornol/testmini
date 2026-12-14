@@ -5,8 +5,8 @@
 		formatShortcut,
 		type ShortcutsContext,
 		type RegisteredShortcut
-	} from '$lib/shortcuts';
-	import * as m from '$lib/paraglide/messages.js';
+	} from '#lib/shortcuts.ts';
+	import * as m from '#lib/paraglide/messages.js';
 
 	interface Props {
 		open: boolean;

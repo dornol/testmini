@@ -1,11 +1,14 @@
-import { json, error } from '@sveltejs/kit';
-import { badRequest } from '$lib/server/errors';
-import { db } from '$lib/server/db';
-import { testPlan, testPlanTestCase, testCase } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { badRequest } from '#lib/server/errors.ts';
+import { db } from '#lib/server/db/index.ts';
+import { testPlan, testPlanTestCase, testCase } from '#lib/server/db/schema.ts';
 import { eq, and, inArray, sql } from 'drizzle-orm';
-import { parseJsonBody, parseId } from '$lib/server/auth-utils';
-import { withProjectRole } from '$lib/server/api-handler';
-import { validatePositiveIntegerList, validateRequestBody } from '$lib/server/id-list-validation';
+import { parseJsonBody, parseId } from '#lib/server/auth-utils.ts';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import {
+	validatePositiveIntegerList,
+	validateRequestBody
+} from '#lib/server/id-list-validation.ts';
 
 export const POST = withProjectRole(
 	['PROJECT_ADMIN', 'QA', 'DEV'],
@@ -54,7 +57,7 @@ export const POST = withProjectRole(
 			.onConflictDoNothing()
 			.returning({ id: testPlanTestCase.id });
 
-		return json({ success: true, added: inserted.length });
+		return Response.json({ success: true, added: inserted.length });
 	}
 );
 
@@ -96,6 +99,6 @@ export const DELETE = withProjectRole(
 			)
 			.returning({ id: testPlanTestCase.id });
 
-		return json({ success: true, removed: deleted.length });
+		return Response.json({ success: true, removed: deleted.length });
 	}
 );

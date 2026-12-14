@@ -1,7 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { db } from '$lib/server/db';
-import { sharedDataSet } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { sharedDataSet } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
 import { ok, err, requireProjectCreator, mcpPositiveIdSchema } from '../helpers';
 import {
@@ -9,7 +9,7 @@ import {
 	validateDataSetParameters,
 	validateDataSetRows,
 	validateRequestBody
-} from '$lib/server/shared-dataset-validation';
+} from '#lib/server/shared-dataset-validation.ts';
 
 async function mcpValidationError(
 	response: Response,

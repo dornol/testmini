@@ -1,14 +1,13 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { badRequest, forbidden } from '$lib/server/errors';
-import { db } from '$lib/server/db';
-import { auditLog, user } from '$lib/server/db/schema';
-import { requireAuth, isGlobalAdmin } from '$lib/server/auth-utils';
+import { badRequest, forbidden } from '#lib/server/errors.ts';
+import { db } from '#lib/server/db/index.ts';
+import { auditLog, user } from '#lib/server/db/schema.ts';
+import { requireAuth, isGlobalAdmin } from '#lib/server/auth-utils.ts';
 import { and, eq, gte, lte, count, desc } from 'drizzle-orm';
 import {
 	parseOptionalPositiveIntegerSearchParam,
 	parsePositiveIntegerSearchParamStrict
-} from '$lib/server/search-param-validation';
+} from '#lib/server/search-param-validation.ts';
 
 const DEFAULT_PAGE = 1;
 const DEFAULT_LIMIT = 50;
@@ -111,7 +110,7 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 
 	const total = totalResult[0]?.total ?? 0;
 
-	return json({
+	return Response.json({
 		data: logs,
 		meta: {
 			page,

@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	testCase,
 	testCaseVersion,
@@ -7,20 +7,20 @@ import {
 	tag,
 	testCaseTag,
 	project
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema.ts';
 import { and, eq, asc, inArray } from 'drizzle-orm';
-import { csvResponse } from '$lib/server/csv-utils';
-import { withProjectAccess } from '$lib/server/api-handler';
+import { csvResponse } from '#lib/server/csv-utils.ts';
+import { withProjectAccess } from '#lib/server/api-handler.ts';
 import {
 	applyExecutionStatusFilter,
 	buildTestCaseConditions,
 	loadTestCaseExecutionMap,
 	parseTestCaseFilterParams
-} from '$lib/server/test-case-filters';
+} from '#lib/server/test-case-filters.ts';
 import {
 	parseCanonicalPositiveIntegerList,
 	parseRequiredCanonicalPositiveIntegerList
-} from '$lib/server/search-param-validation';
+} from '#lib/server/search-param-validation.ts';
 
 export const GET = withProjectAccess(async ({ url, projectId }) => {
 	const format = url.searchParams.get('format') ?? 'csv';

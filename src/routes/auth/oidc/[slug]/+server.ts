@@ -1,18 +1,18 @@
 import type { RequestHandler } from './$types';
 import { redirect, error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { oidcProvider } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { oidcProvider } from '#lib/server/db/schema.ts';
 import { and, eq } from 'drizzle-orm';
 import { randomBytes, createHash, randomUUID } from 'crypto';
-import { encrypt } from '$lib/server/crypto';
-import { env } from '$env/dynamic/private';
-import { childLogger } from '$lib/server/logger';
-import { isValidOidcProviderSlug } from '$lib/server/oidc-provider-validation';
+import { encrypt } from '#lib/server/crypto.ts';
+import { ORIGIN } from '$app/env/private';
+import { childLogger } from '#lib/server/logger.ts';
+import { isValidOidcProviderSlug } from '#lib/server/oidc-provider-validation.ts';
 
 const log = childLogger('oidc-auth');
 
 function requireOidcOrigin(): string {
-	const origin = env.ORIGIN?.replace(/\/+$/, '');
+	const origin = ORIGIN?.replace(/\/+$/, '');
 	if (!origin) {
 		error(500, 'ORIGIN is not configured');
 	}
@@ -83,5 +83,7 @@ export const GET: RequestHandler = async ({ params, cookies, url }) => {
 	authUrl.searchParams.set('code_challenge_method', 'S256');
 	authUrl.searchParams.set('state', state);
 
-	redirect(302, authUrl.toString());
+	// The one place this app sends the browser to another site. SvelteKit 3 wants that to be said, and
+	// only the identity provider's own origin is allowed, not any address.
+	redirect(302, authUrl.toString(), { external: [authUrl.origin] });
 };

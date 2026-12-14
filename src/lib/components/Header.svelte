@@ -1,14 +1,14 @@
 <script lang="ts">
-	import { locales, getLocale, setLocale } from '$lib/paraglide/runtime';
-	import * as m from '$lib/paraglide/messages.js';
+	import { locales, getLocale, setLocale } from '#lib/paraglide/runtime.js';
+	import * as m from '#lib/paraglide/messages.js';
 	import ThemeToggle from './ThemeToggle.svelte';
 	import NotificationBell from './NotificationBell.svelte';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
-	import { authClient } from '$lib/auth-client';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
+	import { authClient } from '#lib/auth-client.ts';
+	import { goto, refreshAll } from '$app/navigation';
 
-	import logo from '$lib/assets/logo.svg';
+	import logo from '#lib/assets/logo.svg';
 
 	let {
 		user,
@@ -26,7 +26,7 @@
 
 	async function handleLogout() {
 		await authClient.signOut();
-		await invalidateAll();
+		await refreshAll();
 		goto('/auth/login');
 	}
 

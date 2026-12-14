@@ -1,5 +1,5 @@
-import { badRequest } from '$lib/server/errors';
-import { validateRequestBody } from '$lib/server/id-list-validation';
+import { badRequest } from '#lib/server/errors.ts';
+import { validateRequestBody } from '#lib/server/id-list-validation.ts';
 
 import {
 	CUSTOM_FIELD_TYPES,
@@ -8,7 +8,7 @@ import {
 	CUSTOM_FIELD_OPTION_LENGTH_LIMIT,
 	requiresCustomFieldOptions,
 	type CustomFieldType
-} from '$lib/custom-fields';
+} from '#lib/custom-fields.ts';
 
 type CustomFieldInput = {
 	name?: string;

@@ -1,11 +1,11 @@
-import { error, json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { testCaseDataSet } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { db } from '#lib/server/db/index.ts';
+import { testCaseDataSet } from '#lib/server/db/schema.ts';
 import { eq, asc } from 'drizzle-orm';
-import { parseJsonBody, parseId } from '$lib/server/auth-utils';
-import { withProjectAccess, withProjectRole } from '$lib/server/api-handler';
-import { requireTestCase } from '$lib/server/queries';
-import { validateCreateTestCaseDataSetInput } from '$lib/server/test-case-dataset-validation';
+import { parseJsonBody, parseId } from '#lib/server/auth-utils.ts';
+import { withProjectAccess, withProjectRole } from '#lib/server/api-handler.ts';
+import { requireTestCase } from '#lib/server/queries.ts';
+import { validateCreateTestCaseDataSetInput } from '#lib/server/test-case-dataset-validation.ts';
 
 export const GET = withProjectAccess(async ({ params, projectId }) => {
 	const testCaseId = parseId(params.testCaseId, 'test case ID');
@@ -17,7 +17,7 @@ export const GET = withProjectAccess(async ({ params, projectId }) => {
 		.where(eq(testCaseDataSet.testCaseId, testCaseId))
 		.orderBy(asc(testCaseDataSet.orderIndex));
 
-	return json(dataSets);
+	return Response.json(dataSets);
 });
 
 export const POST = withProjectRole(
@@ -52,6 +52,6 @@ export const POST = withProjectRole(
 			error(500, 'Failed to create data set');
 		}
 
-		return json(ds, { status: 201 });
+		return Response.json(ds, { status: 201 });
 	}
 );

@@ -1,17 +1,17 @@
 <script lang="ts">
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import { tick } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
-	import { createRunEventSource } from '$lib/sse.svelte';
-	import * as m from '$lib/paraglide/messages.js';
-	import * as Card from '$lib/components/ui/card/index.js';
-	import * as Table from '$lib/components/ui/table/index.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import * as Dialog from '$lib/components/ui/dialog/index.js';
-	import { apiFetch } from '$lib/api-client';
-	import { formatDuration } from '$lib/format-utils';
-	import { executionStatusLabel, statusColorText } from '$lib/execution-status';
+	import { createRunEventSource } from '#lib/sse.svelte.ts';
+	import * as m from '#lib/paraglide/messages.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import * as Table from '#lib/components/ui/table/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import { apiFetch } from '#lib/api-client.ts';
+	import { formatDuration } from '#lib/format-utils.ts';
+	import { executionStatusLabel, statusColorText } from '#lib/execution-status.ts';
 	import RunHeader from './components/RunHeader.svelte';
 	import ExecutionFilters from './components/ExecutionFilters.svelte';
 	import ExecutionTable from './components/ExecutionTable.svelte';
@@ -41,7 +41,7 @@
 		clearTimeout(debounceTimer);
 		debounceTimer = setTimeout(async () => {
 			const savedScroll = scrollContainer?.scrollTop ?? 0;
-			await invalidateAll();
+			await refreshAll();
 			await tick();
 			if (scrollContainer) scrollContainer.scrollTop = savedScroll;
 		}, 300);
@@ -128,7 +128,7 @@
 	async function handleMutationSuccess() {
 		selectedPending.clear();
 		const savedScroll = scrollContainer?.scrollTop ?? 0;
-		await invalidateAll();
+		await refreshAll();
 		await tick();
 		if (scrollContainer) scrollContainer.scrollTop = savedScroll;
 	}

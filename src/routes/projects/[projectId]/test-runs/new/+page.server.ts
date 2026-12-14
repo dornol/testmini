@@ -1,6 +1,6 @@
 import type { PageServerLoad, Actions } from './$types';
 import { error, fail, redirect } from '@sveltejs/kit';
-import { db, col } from '$lib/server/db';
+import { db, col } from '#lib/server/db/index.ts';
 import {
 	testCase,
 	testCaseVersion,
@@ -11,14 +11,14 @@ import {
 	testSuite,
 	testSuiteItem,
 	testCaseDataSet
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema.ts';
 import { eq, and, sql } from 'drizzle-orm';
-import { requireAuth, requireProjectRole, parseId } from '$lib/server/auth-utils';
-import { loadProjectTags } from '$lib/server/queries';
-import { createTestRunSchema, type CreateTestRunInput } from '$lib/schemas/test-run.schema';
-import { parsePositiveFormId } from '$lib/server/form-utils';
-import { assertContentLengthUnderLimit } from '$lib/server/request-size';
-import { cacheDeleteProjectAnalytics } from '$lib/server/cache';
+import { requireAuth, requireProjectRole, parseId } from '#lib/server/auth-utils.ts';
+import { loadProjectTags } from '#lib/server/queries.ts';
+import { createTestRunSchema, type CreateTestRunInput } from '#lib/schemas/test-run.schema.ts';
+import { parsePositiveFormId } from '#lib/server/form-utils.ts';
+import { assertContentLengthUnderLimit } from '#lib/server/request-size.ts';
+import { cacheDeleteProjectAnalytics } from '#lib/server/cache.ts';
 
 const MAX_TEST_RUN_CREATE_FORM_BODY_SIZE = 256 * 1024;
 

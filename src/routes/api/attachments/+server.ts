@@ -1,16 +1,16 @@
-import { json, error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { attachment } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { db } from '#lib/server/db/index.ts';
+import { attachment } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
-import { withAuth } from '$lib/server/api-handler';
-import { deleteFile, generateObjectKey, saveFile } from '$lib/server/storage';
-import { requireProjectAccess } from '$lib/server/auth-utils';
+import { withAuth } from '#lib/server/api-handler.ts';
+import { deleteFile, generateObjectKey, saveFile } from '#lib/server/storage.ts';
+import { requireProjectAccess } from '#lib/server/auth-utils.ts';
 import {
 	getProjectIdForAttachmentReference,
 	isAttachmentReferenceType
-} from '$lib/server/attachment-access';
-import { assertMultipartContentLength } from '$lib/server/multipart-limits';
-import { parsePositiveFormId } from '$lib/server/form-utils';
+} from '#lib/server/attachment-access.ts';
+import { assertMultipartContentLength } from '#lib/server/multipart-limits.ts';
+import { parsePositiveFormId } from '#lib/server/form-utils.ts';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 const MAX_FILE_NAME_LENGTH = 255;
@@ -87,7 +87,7 @@ export const GET = withAuth(async ({ url, user }) => {
 		)
 		.orderBy(attachment.uploadedAt);
 
-	return json(attachments);
+	return Response.json(attachments);
 });
 
 export const POST = withAuth(async ({ request, user }) => {
@@ -149,5 +149,5 @@ export const POST = withAuth(async ({ request, user }) => {
 		error(500, 'Failed to create attachment');
 	}
 
-	return json(created, { status: 201 });
+	return Response.json(created, { status: 201 });
 });

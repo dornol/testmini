@@ -1,18 +1,39 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createMockDb } from '$lib/server/test-helpers/mock-db';
-import { createMockEvent } from '$lib/server/test-helpers/mock-event';
-import { testUser } from '$lib/server/test-helpers/fixtures';
+import { createMockDb } from '#lib/server/test-helpers/mock-db.ts';
+import { createMockEvent } from '#lib/server/test-helpers/mock-event.ts';
+import { testUser } from '#lib/server/test-helpers/fixtures.ts';
 
 const mockDb = createMockDb();
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	release: {
-		id: 'id', name: 'name', version: 'version', description: 'description',
-		status: 'status', projectId: 'project_id', createdBy: 'created_by', createdAt: 'created_at'
+		id: 'id',
+		name: 'name',
+		version: 'version',
+		description: 'description',
+		status: 'status',
+		projectId: 'project_id',
+		createdBy: 'created_by',
+		createdAt: 'created_at'
 	},
-	testPlan: { id: 'id', name: 'name', status: 'status', milestone: 'milestone', releaseId: 'release_id', projectId: 'project_id' },
-	testRun: { id: 'id', name: 'name', status: 'status', environment: 'environment', releaseId: 'release_id', projectId: 'project_id', createdAt: 'created_at' },
+	testPlan: {
+		id: 'id',
+		name: 'name',
+		status: 'status',
+		milestone: 'milestone',
+		releaseId: 'release_id',
+		projectId: 'project_id'
+	},
+	testRun: {
+		id: 'id',
+		name: 'name',
+		status: 'status',
+		environment: 'environment',
+		releaseId: 'release_id',
+		projectId: 'project_id',
+		createdAt: 'created_at'
+	},
 	user: { id: 'id', name: 'name' }
 }));
 vi.mock('drizzle-orm', () => ({
@@ -25,7 +46,7 @@ vi.mock('drizzle-orm', () => ({
 		{ raw: (s: string) => s }
 	)
 }));
-vi.mock('$lib/server/auth-utils', () => ({
+vi.mock('#lib/server/auth-utils.ts', () => ({
 	requireAuth: vi.fn().mockReturnValue(testUser),
 	requireProjectRole: vi.fn().mockResolvedValue({ role: 'QA' }),
 	parseId: vi.fn((raw: string) => Number(raw))
@@ -36,8 +57,13 @@ const { load } = await import('./+page.server');
 const PARAMS = { projectId: '1', releaseId: '300' };
 
 const sampleRelease = {
-	id: 300, projectId: 1, name: 'v1.0', version: '1.0.0',
-	status: 'PLANNING', createdBy: 'user-1', createdAt: new Date()
+	id: 300,
+	projectId: 1,
+	name: 'v1.0',
+	version: '1.0.0',
+	status: 'PLANNING',
+	createdBy: 'user-1',
+	createdAt: new Date()
 };
 
 function createLoadEvent(params = PARAMS) {
@@ -57,10 +83,14 @@ function setupSelectMock(runs: unknown[] = []) {
 		}
 
 		let data: unknown[];
-		if (selectCall === 1) data = [{ name: 'Creator' }]; // creator
-		else if (selectCall === 2) data = []; // plans
-		else if (selectCall === 3) data = runs; // runs with stats
-		else if (selectCall === 4) data = []; // availablePlans
+		if (selectCall === 1)
+			data = [{ name: 'Creator' }]; // creator
+		else if (selectCall === 2)
+			data = []; // plans
+		else if (selectCall === 3)
+			data = runs; // runs with stats
+		else if (selectCall === 4)
+			data = []; // availablePlans
 		else data = []; // availableRuns
 
 		chain.then = (resolve: (v: unknown) => void) => Promise.resolve(data).then(resolve);
@@ -77,13 +107,15 @@ describe('releases/[releaseId] page server', () => {
 	});
 
 	it('should return 404 when release not found', async () => {
-		(mockDb.query as Record<string, { findFirst: ReturnType<typeof vi.fn> }>).release.findFirst.mockResolvedValue(null);
+		(
+			mockDb.query as Record<string, { findFirst: ReturnType<typeof vi.fn> }>
+		).release.findFirst.mockResolvedValue(null);
 		await expect(load(createLoadEvent() as never)).rejects.toThrow();
 	});
 
 	it('should return release with creator name', async () => {
 		setupSelectMock();
-		const result = await load(createLoadEvent() as never) as Record<string, any>;
+		const result = (await load(createLoadEvent() as never)) as Record<string, any>;
 
 		expect(result.release.id).toBe(300);
 		expect(result.release.createdByName).toBe('Creator');
@@ -91,9 +123,20 @@ describe('releases/[releaseId] page server', () => {
 
 	it('should compute GO verdict when all tests pass', async () => {
 		setupSelectMock([
-			{ id: 50, name: 'Run 1', status: 'COMPLETED', environment: 'QA', createdAt: new Date(), total: 10, pass: 10, fail: 0, blocked: 0, pending: 0 }
+			{
+				id: 50,
+				name: 'Run 1',
+				status: 'COMPLETED',
+				environment: 'QA',
+				createdAt: new Date(),
+				total: 10,
+				pass: 10,
+				fail: 0,
+				blocked: 0,
+				pending: 0
+			}
 		]);
-		const result = await load(createLoadEvent() as never) as Record<string, any>;
+		const result = (await load(createLoadEvent() as never)) as Record<string, any>;
 
 		expect(result.verdict).toBe('GO');
 		expect(result.stats.passRate).toBe(100);
@@ -101,9 +144,20 @@ describe('releases/[releaseId] page server', () => {
 
 	it('should compute NO_GO verdict when failures exist', async () => {
 		setupSelectMock([
-			{ id: 50, name: 'Run 1', status: 'COMPLETED', environment: 'QA', createdAt: new Date(), total: 10, pass: 7, fail: 2, blocked: 1, pending: 0 }
+			{
+				id: 50,
+				name: 'Run 1',
+				status: 'COMPLETED',
+				environment: 'QA',
+				createdAt: new Date(),
+				total: 10,
+				pass: 7,
+				fail: 2,
+				blocked: 1,
+				pending: 0
+			}
 		]);
-		const result = await load(createLoadEvent() as never) as Record<string, any>;
+		const result = (await load(createLoadEvent() as never)) as Record<string, any>;
 
 		expect(result.verdict).toBe('NO_GO');
 		expect(result.stats.fail).toBe(2);
@@ -112,18 +166,40 @@ describe('releases/[releaseId] page server', () => {
 
 	it('should compute NO_GO verdict when blocked tests exist (no failures)', async () => {
 		setupSelectMock([
-			{ id: 50, name: 'Run 1', status: 'IN_PROGRESS', environment: 'QA', createdAt: new Date(), total: 5, pass: 4, fail: 0, blocked: 1, pending: 0 }
+			{
+				id: 50,
+				name: 'Run 1',
+				status: 'IN_PROGRESS',
+				environment: 'QA',
+				createdAt: new Date(),
+				total: 5,
+				pass: 4,
+				fail: 0,
+				blocked: 1,
+				pending: 0
+			}
 		]);
-		const result = await load(createLoadEvent() as never) as Record<string, any>;
+		const result = (await load(createLoadEvent() as never)) as Record<string, any>;
 
 		expect(result.verdict).toBe('NO_GO');
 	});
 
 	it('should compute CAUTION verdict when pending tests exist', async () => {
 		setupSelectMock([
-			{ id: 50, name: 'Run 1', status: 'IN_PROGRESS', environment: 'QA', createdAt: new Date(), total: 10, pass: 8, fail: 0, blocked: 0, pending: 2 }
+			{
+				id: 50,
+				name: 'Run 1',
+				status: 'IN_PROGRESS',
+				environment: 'QA',
+				createdAt: new Date(),
+				total: 10,
+				pass: 8,
+				fail: 0,
+				blocked: 0,
+				pending: 2
+			}
 		]);
-		const result = await load(createLoadEvent() as never) as Record<string, any>;
+		const result = (await load(createLoadEvent() as never)) as Record<string, any>;
 
 		expect(result.verdict).toBe('CAUTION');
 		expect(result.stats.pending).toBe(2);
@@ -131,7 +207,7 @@ describe('releases/[releaseId] page server', () => {
 
 	it('should compute CAUTION verdict when no runs exist', async () => {
 		setupSelectMock([]);
-		const result = await load(createLoadEvent() as never) as Record<string, any>;
+		const result = (await load(createLoadEvent() as never)) as Record<string, any>;
 
 		expect(result.verdict).toBe('CAUTION');
 		expect(result.stats.total).toBe(0);
@@ -140,10 +216,32 @@ describe('releases/[releaseId] page server', () => {
 
 	it('should aggregate stats across multiple runs', async () => {
 		setupSelectMock([
-			{ id: 50, name: 'Run 1', status: 'COMPLETED', environment: 'QA', createdAt: new Date(), total: 10, pass: 8, fail: 1, blocked: 1, pending: 0 },
-			{ id: 51, name: 'Run 2', status: 'COMPLETED', environment: 'Staging', createdAt: new Date(), total: 5, pass: 5, fail: 0, blocked: 0, pending: 0 }
+			{
+				id: 50,
+				name: 'Run 1',
+				status: 'COMPLETED',
+				environment: 'QA',
+				createdAt: new Date(),
+				total: 10,
+				pass: 8,
+				fail: 1,
+				blocked: 1,
+				pending: 0
+			},
+			{
+				id: 51,
+				name: 'Run 2',
+				status: 'COMPLETED',
+				environment: 'Staging',
+				createdAt: new Date(),
+				total: 5,
+				pass: 5,
+				fail: 0,
+				blocked: 0,
+				pending: 0
+			}
 		]);
-		const result = await load(createLoadEvent() as never) as Record<string, any>;
+		const result = (await load(createLoadEvent() as never)) as Record<string, any>;
 
 		expect(result.stats.total).toBe(15);
 		expect(result.stats.pass).toBe(13);
@@ -166,7 +264,7 @@ describe('releases/[releaseId] page server', () => {
 			return chain;
 		});
 
-		const result = await load(createLoadEvent() as never) as Record<string, any>;
+		const result = (await load(createLoadEvent() as never)) as Record<string, any>;
 		expect(result.release.createdByName).toBe('');
 	});
 

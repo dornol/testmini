@@ -1,12 +1,12 @@
-import { error, json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { testCaseParameter, testCaseDataSet } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { db } from '#lib/server/db/index.ts';
+import { testCaseParameter, testCaseDataSet } from '#lib/server/db/schema.ts';
 import { eq, asc } from 'drizzle-orm';
-import { parseId } from '$lib/server/auth-utils';
-import { withProjectRole } from '$lib/server/api-handler';
-import { requireTestCase } from '$lib/server/queries';
-import { badRequest } from '$lib/server/errors';
-import { assertMultipartContentLength } from '$lib/server/multipart-limits';
+import { parseId } from '#lib/server/auth-utils.ts';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { requireTestCase } from '#lib/server/queries.ts';
+import { badRequest } from '#lib/server/errors.ts';
+import { assertMultipartContentLength } from '#lib/server/multipart-limits.ts';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 const MAX_IMPORT_ROWS = 5_000;
@@ -141,6 +141,6 @@ export const POST = withProjectRole(
 			}
 		});
 
-		return json({ imported: dataSets.length });
+		return Response.json({ imported: dataSets.length });
 	}
 );

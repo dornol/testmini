@@ -1,6 +1,6 @@
 import type { PageServerLoad, Actions } from './$types';
 import { error, fail } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	testRun,
 	testExecution,
@@ -9,16 +9,16 @@ import {
 	testFailureDetail,
 	projectMember,
 	user
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema.ts';
 import { eq, and, inArray, count, sql } from 'drizzle-orm';
-import { requireAuth, requireProjectRole, parseId } from '$lib/server/auth-utils';
-import { createFailureSchema, type CreateFailureInput } from '$lib/schemas/failure.schema';
-import { publishRunEvent } from '$lib/server/run-events';
-import { createNotification } from '$lib/server/notifications';
-import type { RunEvent } from '$lib/types/events';
-import { parsePositiveFormId } from '$lib/server/form-utils';
-import { assertContentLengthUnderLimit } from '$lib/server/request-size';
-import { cacheDeleteProjectAnalytics } from '$lib/server/cache';
+import { requireAuth, requireProjectRole, parseId } from '#lib/server/auth-utils.ts';
+import { createFailureSchema, type CreateFailureInput } from '#lib/schemas/failure.schema.ts';
+import { publishRunEvent } from '#lib/server/run-events.ts';
+import { createNotification } from '#lib/server/notifications.ts';
+import type { RunEvent } from '#lib/types/events.ts';
+import { parsePositiveFormId } from '#lib/server/form-utils.ts';
+import { assertContentLengthUnderLimit } from '#lib/server/request-size.ts';
+import { cacheDeleteProjectAnalytics } from '#lib/server/cache.ts';
 
 // ── Local helpers ──────────────────────────────────────────────────
 

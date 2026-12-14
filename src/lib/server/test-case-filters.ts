@@ -1,4 +1,4 @@
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	testCase,
 	testCaseVersion,
@@ -6,13 +6,13 @@ import {
 	testCaseAssignee,
 	testSuiteItem,
 	testExecution
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema.ts';
 import { eq, and, ilike, or, exists, sql, inArray, isNull } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import {
 	parseCanonicalPositiveInteger,
 	parseCanonicalPositiveIntegerList
-} from '$lib/server/search-param-validation';
+} from '#lib/server/search-param-validation.ts';
 
 export interface TestCaseFilterParams {
 	projectId: number;

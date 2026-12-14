@@ -26,7 +26,7 @@ vi.mock('ioredis', () => {
 	return { default: RedisMock };
 });
 
-vi.mock('$lib/server/logger', () => ({
+vi.mock('#lib/server/logger.ts', () => ({
 	childLogger: () => mockLog
 }));
 
@@ -35,9 +35,11 @@ vi.mock('$lib/server/logger', () => ({
 // ---------------------------------------------------------------------------
 
 // For the no-REDIS_URL tests, set the mock once at the top level
-vi.mock('$env/dynamic/private', () => ({ env: {} }));
+vi.mock('$app/env/private', async () =>
+	(await import('#lib/server/test-helpers/env-mock.ts')).envModule({})
+);
 
-const { redis, publish, createSubscriber } = await import('$lib/server/redis');
+const { redis, publish, createSubscriber } = await import('#lib/server/redis.ts');
 
 describe('redis module (no REDIS_URL)', () => {
 	beforeEach(() => {
@@ -166,10 +168,12 @@ describe('redis module (with REDIS_URL)', () => {
 	});
 
 	async function importRedisWithUrl() {
-		vi.doMock('$env/dynamic/private', () => ({
-			env: { REDIS_URL: 'redis://localhost:6379' }
-		}));
-		return import('$lib/server/redis');
+		vi.doMock('$app/env/private', async () =>
+			(await import('#lib/server/test-helpers/env-mock.ts')).envModule({
+				REDIS_URL: 'redis://localhost:6379'
+			})
+		);
+		return import('#lib/server/redis.ts');
 	}
 
 	it('should export a redis client when REDIS_URL is set', async () => {

@@ -1,6 +1,6 @@
 import type { PageServerLoad } from './$types';
 import { redirect } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	notification,
 	project,
@@ -12,7 +12,7 @@ import {
 	testPlan,
 	testPlanTestCase,
 	testRun
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema.ts';
 import { and, desc, eq, gte, inArray, lte, ne } from 'drizzle-orm';
 import {
 	filterAndSortWorkItems,
@@ -20,7 +20,7 @@ import {
 	parseWorkType,
 	type WorkItem,
 	type WorkType
-} from '$lib/my-work';
+} from '#lib/my-work.ts';
 
 const ITEM_LIMIT = 100;
 const PRIORITIES = new Set(['CRITICAL', 'HIGH', 'MEDIUM', 'LOW']);
@@ -237,9 +237,21 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		projects: availableProjects,
 		filters: { type, projectId, priority },
 		counts: Object.fromEntries(
-			['ALL', ...(['ASSIGNED', 'APPROVAL', 'EXECUTION', 'MENTION', 'FAILURE', 'RETEST', 'DUE_SOON'] as const)].map(
-				(category) => [category, category === 'ALL' ? items.length : items.filter((item) => item.type === category).length]
-			)
+			[
+				'ALL',
+				...([
+					'ASSIGNED',
+					'APPROVAL',
+					'EXECUTION',
+					'MENTION',
+					'FAILURE',
+					'RETEST',
+					'DUE_SOON'
+				] as const)
+			].map((category) => [
+				category,
+				category === 'ALL' ? items.length : items.filter((item) => item.type === category).length
+			])
 		)
 	};
 };

@@ -1,21 +1,21 @@
 <script lang="ts">
-	import * as m from '$lib/paraglide/messages.js';
-	import PageHeader from '$lib/components/patterns/PageHeader.svelte';
-	import EmptyState from '$lib/components/patterns/EmptyState.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { getLocale } from '$lib/paraglide/runtime.js';
-	import '$lib/components/reports/report-results.css';
-	import * as Card from '$lib/components/ui/card/index.js';
-	import * as Table from '$lib/components/ui/table/index.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
-	import Chart from '$lib/components/Chart.svelte';
-	import LazyChart from '$lib/components/LazyChart.svelte';
+	import * as m from '#lib/paraglide/messages.js';
+	import PageHeader from '#lib/components/patterns/PageHeader.svelte';
+	import EmptyState from '#lib/components/patterns/EmptyState.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { getLocale } from '#lib/paraglide/runtime.js';
+	import '#lib/components/reports/report-results.css';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import * as Table from '#lib/components/ui/table/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import Chart from '#lib/components/Chart.svelte';
+	import LazyChart from '#lib/components/LazyChart.svelte';
 	import type { ChartConfiguration } from 'chart.js';
 	import { untrack } from 'svelte';
 	import { mode } from 'mode-watcher';
-	import { SIZE_COLS } from '$lib/dashboard-widgets';
-	import { statusColorText } from '$lib/execution-status';
-	import type { WidgetConfig } from '$lib/server/db/schema';
+	import { SIZE_COLS } from '#lib/dashboard-widgets.ts';
+	import { statusColorText } from '#lib/execution-status.ts';
+	import type { WidgetConfig } from '#lib/server/db/schema.ts';
 	import DashboardCustomizer from './DashboardCustomizer.svelte';
 
 	import type { PageData } from './$types';

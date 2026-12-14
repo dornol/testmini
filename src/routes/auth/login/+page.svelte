@@ -1,17 +1,17 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { authClient } from '$lib/auth-client';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { authClient } from '#lib/auth-client.ts';
+	import { goto, refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import EyeIcon from '@lucide/svelte/icons/eye';
 	import EyeOffIcon from '@lucide/svelte/icons/eye-off';
 	import { toast } from 'svelte-sonner';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Label } from '$lib/components/ui/label/index.js';
-	import { Separator } from '$lib/components/ui/separator/index.js';
-	import * as Card from '$lib/components/ui/card/index.js';
-	import * as m from '$lib/paraglide/messages.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import { Separator } from '#lib/components/ui/separator/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import * as m from '#lib/paraglide/messages.js';
 	import { SvelteSet } from 'svelte/reactivity';
 
 	let { data } = $props();
@@ -53,7 +53,7 @@
 			}
 
 			toast.success(m.auth_welcome_back());
-			await invalidateAll();
+			await refreshAll();
 			await goto('/projects');
 		} catch {
 			await fail(m.auth_login_error());

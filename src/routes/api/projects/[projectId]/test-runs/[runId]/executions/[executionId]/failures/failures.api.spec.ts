@@ -1,12 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createMockDb, mockSelectResult } from '$lib/server/test-helpers/mock-db';
-import { createMockEvent } from '$lib/server/test-helpers/mock-event';
+import { createMockDb, mockSelectResult } from '#lib/server/test-helpers/mock-db.ts';
+import { createMockEvent } from '#lib/server/test-helpers/mock-event.ts';
 import {
 	testUser,
 	adminUser,
 	sampleTestRun,
 	sampleExecution
-} from '$lib/server/test-helpers/fixtures';
+} from '#lib/server/test-helpers/fixtures.ts';
 
 const mockDb = createMockDb();
 const mockAddIssueComment = vi.fn();
@@ -16,8 +16,8 @@ const mockLog = vi.hoisted(() => ({
 	error: vi.fn()
 }));
 
-vi.mock('$lib/server/db', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb, col: mockDb.col, sql: mockDb.sql }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	testFailureDetail: {
 		id: 'id',
 		testExecutionId: 'test_execution_id',
@@ -56,7 +56,7 @@ vi.mock('$lib/server/db/schema', () => ({
 		customTemplate: 'custom_template'
 	}
 }));
-vi.mock('$lib/server/db/auth.schema', () => ({
+vi.mock('#lib/server/db/auth.schema.ts', () => ({
 	user: { id: 'id', name: 'name' }
 }));
 vi.mock('drizzle-orm', () => ({
@@ -64,29 +64,30 @@ vi.mock('drizzle-orm', () => ({
 	eq: vi.fn((a: unknown, b: unknown) => [a, b]),
 	sql: vi.fn((strings: TemplateStringsArray, ...values: unknown[]) => ({ strings, values }))
 }));
-vi.mock('$lib/server/auth-utils', async () => {
-	const actual =
-		await vi.importActual<typeof import('$lib/server/auth-utils')>('$lib/server/auth-utils');
+vi.mock('#lib/server/auth-utils.ts', async () => {
+	const actual = await vi.importActual<typeof import('#lib/server/auth-utils.ts')>(
+		'#lib/server/auth-utils.ts'
+	);
 	return {
 		...actual,
 		requireProjectRole: vi.fn().mockResolvedValue({ role: 'PROJECT_ADMIN' })
 	};
 });
-vi.mock('$lib/schemas/failure.schema', async () => {
-	const actual = await vi.importActual<typeof import('$lib/schemas/failure.schema')>(
-		'$lib/schemas/failure.schema'
+vi.mock('#lib/schemas/failure.schema.ts', async () => {
+	const actual = await vi.importActual<typeof import('#lib/schemas/failure.schema.ts')>(
+		'#lib/schemas/failure.schema.ts'
 	);
 	return actual;
 });
-vi.mock('$lib/server/issue-tracker', () => ({
+vi.mock('#lib/server/issue-tracker.ts', () => ({
 	addIssueComment: mockAddIssueComment
 }));
-vi.mock('$lib/server/logger', () => ({
+vi.mock('#lib/server/logger.ts', () => ({
 	childLogger: () => mockLog
 }));
 
 const { GET, POST } = await import('./+server');
-const authUtils = await import('$lib/server/auth-utils');
+const authUtils = await import('#lib/server/auth-utils.ts');
 
 const PARAMS = { projectId: '1', runId: '50', executionId: '200' };
 

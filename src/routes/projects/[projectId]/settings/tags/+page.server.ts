@@ -1,17 +1,17 @@
 import type { PageServerLoad, Actions } from './$types';
 import { fail } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { tag, testCaseTag } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { tag, testCaseTag } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
-import { requireAuth, requireProjectRole, parseId } from '$lib/server/auth-utils';
-import { createTagSchema, updateTagSchema } from '$lib/schemas/tag.schema';
-import { cacheDelete } from '$lib/server/cache';
+import { requireAuth, requireProjectRole, parseId } from '#lib/server/auth-utils.ts';
+import { createTagSchema, updateTagSchema } from '#lib/schemas/tag.schema.ts';
+import { cacheDelete } from '#lib/server/cache.ts';
 import {
 	parseOptionalFormString,
 	parseOptionalTrimmedFormString,
 	parsePositiveFormId
-} from '$lib/server/form-utils';
-import { assertContentLengthUnderLimit } from '$lib/server/request-size';
+} from '#lib/server/form-utils.ts';
+import { assertContentLengthUnderLimit } from '#lib/server/request-size.ts';
 
 const MAX_TAG_FORM_BODY_SIZE = 16 * 1024;
 

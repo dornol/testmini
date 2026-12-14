@@ -15,7 +15,9 @@ const { mockEnv, mockSend, mockMkdir, mockWriteFile, mockReadFile, mockUnlink, m
 		};
 	});
 
-vi.mock('$env/dynamic/private', () => ({ env: mockEnv }));
+vi.mock('$app/env/private', async () =>
+	(await import('#lib/server/test-helpers/env-mock.ts')).envModule(() => mockEnv)
+);
 
 vi.mock('@aws-sdk/client-s3', () => ({
 	S3Client: function S3Client() {

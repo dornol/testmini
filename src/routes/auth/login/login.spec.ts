@@ -5,15 +5,15 @@ const mockDb = {
 	select: vi.fn()
 };
 
-vi.mock('$lib/server/auth', () => ({
+vi.mock('#lib/server/auth.ts', () => ({
 	auth: {
 		api: {
 			signInEmail: mockSignInEmail
 		}
 	}
 }));
-vi.mock('$lib/server/db', () => ({ db: mockDb }));
-vi.mock('$lib/server/db/schema', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({ db: mockDb }));
+vi.mock('#lib/server/db/schema.ts', () => ({
 	oidcProvider: {
 		name: 'name',
 		slug: 'slug',

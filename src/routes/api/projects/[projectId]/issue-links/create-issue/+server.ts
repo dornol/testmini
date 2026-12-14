@@ -1,19 +1,19 @@
-import { error, json } from '@sveltejs/kit';
-import { badRequest, notFound } from '$lib/server/errors';
-import { db } from '$lib/server/db';
-import { issueTrackerConfig, issueLink } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { badRequest, notFound } from '#lib/server/errors.ts';
+import { db } from '#lib/server/db/index.ts';
+import { issueTrackerConfig, issueLink } from '#lib/server/db/schema.ts';
 import { eq } from 'drizzle-orm';
-import { withProjectRole } from '$lib/server/api-handler';
-import { createExternalIssue } from '$lib/server/issue-tracker';
-import { env } from '$env/dynamic/private';
-import { parseJsonBody } from '$lib/server/auth-utils';
-import { redactSecrets } from '$lib/server/secret-redaction';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { createExternalIssue } from '#lib/server/issue-tracker.ts';
+import { ORIGIN } from '$app/env/private';
+import { parseJsonBody } from '#lib/server/auth-utils.ts';
+import { redactSecrets } from '#lib/server/secret-redaction.ts';
 import {
 	validateOptionalTestCaseId,
 	validateOptionalTestExecutionId
-} from '$lib/server/project-reference-validation';
-import { parseCanonicalPositiveInteger } from '$lib/server/search-param-validation';
-import { isPlainRecord } from '$lib/server/object-validation';
+} from '#lib/server/project-reference-validation.ts';
+import { parseCanonicalPositiveInteger } from '#lib/server/search-param-validation.ts';
+import { isPlainRecord } from '#lib/server/object-validation.ts';
 
 const MAX_TITLE_LENGTH = 500;
 const MAX_DESCRIPTION_LENGTH = 10000;
@@ -160,7 +160,7 @@ export const POST = withProjectRole(
 			return badRequest('Issue tracker is disabled');
 		}
 
-		const origin = env.ORIGIN ?? '';
+		const origin = ORIGIN ?? '';
 		let backlink = '';
 		if (origin) {
 			if (body.testCaseId) {
@@ -214,7 +214,7 @@ export const POST = withProjectRole(
 
 		if (!created) error(500, 'Failed to create issue link');
 
-		return json(
+		return Response.json(
 			{
 				id: created.id,
 				testCaseId: created.testCaseId,

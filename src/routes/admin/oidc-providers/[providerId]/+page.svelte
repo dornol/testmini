@@ -1,5 +1,5 @@
 <script lang="ts">
-	import OidcProviderForm from '$lib/components/OidcProviderForm.svelte';
+	import OidcProviderForm from '#lib/components/OidcProviderForm.svelte';
 
 	let { data } = $props();
 </script>

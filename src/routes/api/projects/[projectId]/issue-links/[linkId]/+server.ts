@@ -1,10 +1,10 @@
-import { json, error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { issueLink } from '$lib/server/db/schema';
+import { error } from '@sveltejs/kit';
+import { db } from '#lib/server/db/index.ts';
+import { issueLink } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
-import { withProjectRole } from '$lib/server/api-handler';
-import { parseJsonBody, parseId } from '$lib/server/auth-utils';
-import { validateIssueLinkUpdateInput } from '$lib/server/issue-link-update-validation';
+import { withProjectRole } from '#lib/server/api-handler.ts';
+import { parseJsonBody, parseId } from '#lib/server/auth-utils.ts';
+import { validateIssueLinkUpdateInput } from '#lib/server/issue-link-update-validation.ts';
 
 export const PATCH = withProjectRole(
 	['PROJECT_ADMIN', 'QA', 'DEV'],
@@ -26,7 +26,7 @@ export const PATCH = withProjectRole(
 			.returning();
 		if (!updated) error(404, 'Issue link not found');
 
-		return json({
+		return Response.json({
 			id: updated.id,
 			testCaseId: updated.testCaseId,
 			testExecutionId: updated.testExecutionId,
@@ -56,6 +56,6 @@ export const DELETE = withProjectRole(
 			.returning({ id: issueLink.id });
 		if (!deleted) error(404, 'Issue link not found');
 
-		return json({ success: true });
+		return Response.json({ success: true });
 	}
 );

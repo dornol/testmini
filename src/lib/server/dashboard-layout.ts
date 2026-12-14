@@ -1,6 +1,6 @@
-import { DEFAULT_LAYOUT } from '$lib/dashboard-widgets';
-import type { WidgetConfig } from '$lib/server/db/schema';
-import { isPlainRecord } from '$lib/server/object-validation';
+import { DEFAULT_LAYOUT } from '#lib/dashboard-widgets.ts';
+import type { WidgetConfig } from '#lib/server/db/schema.ts';
+import { isPlainRecord } from '#lib/server/object-validation.ts';
 
 const VALID_SIZES = new Set<string>(['sm', 'md', 'lg']);
 const KNOWN_WIDGET_IDS = new Set(DEFAULT_LAYOUT.map((w) => w.id));

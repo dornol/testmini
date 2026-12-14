@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { executionComment, testExecution, testRun } from '#lib/server/db/schema.ts';
 import { eq, and, sql } from 'drizzle-orm';
@@ -83,7 +83,7 @@ export const PATCH = withProjectAccess(async ({ params, request, user, projectId
 		error(404, 'Comment not found');
 	}
 
-	return json(updated);
+	return Response.json(updated);
 });
 
 export const DELETE = withProjectAccess(async ({ params, user, projectId }) => {
@@ -121,5 +121,5 @@ export const DELETE = withProjectAccess(async ({ params, user, projectId }) => {
 		error(404, 'Comment not found');
 	}
 
-	return json({ success: true });
+	return Response.json({ success: true });
 });

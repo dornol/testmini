@@ -4,7 +4,7 @@
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import FormErrorSummary from '#lib/components/patterns/FormErrorSummary.svelte';
 	import { isInteractiveTarget } from '#lib/utils.ts';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { goto, refreshAll } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Table from '#lib/components/ui/table/index.js';
@@ -79,7 +79,7 @@
 				status: newStatus
 			});
 			toast.success(m.rel_updated());
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			/* handled */
 		}
@@ -149,7 +149,7 @@
 		linkSaving = false;
 		linkOpen = false;
 		toast.success(m.rel_updated());
-		await invalidateAll();
+		await refreshAll();
 	}
 
 	function formatDate(date: string | Date | null) {

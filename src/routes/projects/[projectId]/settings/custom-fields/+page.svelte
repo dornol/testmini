@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { toast } from 'svelte-sonner';
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import { apiFetch } from '#lib/api-client.ts';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
@@ -140,7 +140,7 @@
 					required: value.required
 				})
 			});
-			await invalidateAll();
+			await refreshAll();
 			if (action === 'create') draft = blankDraft();
 			pending = null;
 			if (action === 'update') await stopEdit();
@@ -169,7 +169,7 @@
 		deletionFailed = false;
 		try {
 			await apiFetch(`${baseUrl}/${deleting.id}`, { method: 'DELETE', silent: true });
-			await invalidateAll();
+			await refreshAll();
 			pending = null;
 			deleteOpen = false;
 			toast.success(m.custom_field_deleted());

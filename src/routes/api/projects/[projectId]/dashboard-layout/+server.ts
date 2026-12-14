@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { dashboardLayout } from '#lib/server/db/schema.ts';
 import type { WidgetConfig } from '#lib/server/db/schema.ts';
@@ -24,7 +24,7 @@ export const GET = withProjectAccess(async ({ user, projectId }) => {
 		where: and(eq(dashboardLayout.userId, user.id), eq(dashboardLayout.projectId, projectId))
 	});
 
-	return json({ layout: reconcileDashboardLayout(row?.layout) });
+	return Response.json({ layout: reconcileDashboardLayout(row?.layout) });
 });
 
 export const PUT = withProjectAccess(async ({ request, user, projectId }) => {
@@ -70,5 +70,5 @@ export const PUT = withProjectAccess(async ({ request, user, projectId }) => {
 			}
 		});
 
-	return json({ layout: validatedLayout });
+	return Response.json({ layout: validatedLayout });
 });

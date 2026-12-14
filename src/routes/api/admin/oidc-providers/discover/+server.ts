@@ -1,5 +1,5 @@
 import type { RequestHandler } from './$types';
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { requireAuth, isGlobalAdmin, parseJsonObjectBody } from '#lib/server/auth-utils.ts';
 import { validatePublicHttpsUrl } from '#lib/server/url-safety.ts';
 import { isPlainRecord } from '#lib/server/object-validation.ts';
@@ -69,7 +69,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	// Check cache after validation (no point caching before we know it's safe).
 	const cached = discoveryCache.get(issuerUrl);
 	if (cached && cached.expiresAt > Date.now()) {
-		return json(cached.data);
+		return Response.json(cached.data);
 	}
 
 	try {
@@ -98,7 +98,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		// Cache the result
 		discoveryCache.set(issuerUrl, { data, expiresAt: Date.now() + CACHE_TTL });
 
-		return json(data);
+		return Response.json(data);
 	} catch (e) {
 		if (e && typeof e === 'object' && 'status' in e) throw e;
 		if (e instanceof DOMException && e.name === 'AbortError') {

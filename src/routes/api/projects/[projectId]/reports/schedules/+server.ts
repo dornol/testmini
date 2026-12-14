@@ -1,4 +1,4 @@
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { withProjectRole } from '#lib/server/api-handler.ts';
 import { db } from '#lib/server/db/index.ts';
 import { reportSchedule } from '#lib/server/db/schema.ts';
@@ -23,7 +23,7 @@ export const GET = withProjectRole(['PROJECT_ADMIN'], async ({ projectId }) => {
 		.where(eq(reportSchedule.projectId, projectId))
 		.orderBy(reportSchedule.createdAt);
 
-	return json(schedules);
+	return Response.json(schedules);
 });
 
 export const POST = withProjectRole(['PROJECT_ADMIN'], async ({ request, projectId, user }) => {
@@ -58,5 +58,5 @@ export const POST = withProjectRole(['PROJECT_ADMIN'], async ({ request, project
 		registerJob(schedule);
 	}
 
-	return json(schedule, { status: 201 });
+	return Response.json(schedule, { status: 201 });
 });

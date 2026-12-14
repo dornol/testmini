@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import {
 	testExecution,
@@ -108,7 +108,7 @@ export const PUT = withProjectRole(
 		await publishRunEvent(runId, event);
 		cacheDeleteProjectAnalytics(projectId);
 
-		return json({ success: true, status: executionStatus });
+		return Response.json({ success: true, status: executionStatus });
 	}
 );
 

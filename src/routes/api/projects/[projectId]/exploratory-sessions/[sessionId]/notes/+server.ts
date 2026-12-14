@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { exploratorySession, sessionNote } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
@@ -120,6 +120,6 @@ export const POST = withProjectRole(
 			error(500, 'Failed to create session note');
 		}
 
-		return json(created, { status: 201 });
+		return Response.json(created, { status: 201 });
 	}
 );

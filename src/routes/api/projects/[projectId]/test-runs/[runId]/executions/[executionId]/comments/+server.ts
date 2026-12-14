@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import {
 	executionComment,
@@ -63,7 +63,7 @@ export const GET = withProjectAccess(async ({ params, projectId }) => {
 		)
 		.orderBy(asc(executionComment.createdAt));
 
-	return json(comments);
+	return Response.json(comments);
 });
 
 export const POST = withProjectRole(
@@ -131,7 +131,7 @@ export const POST = withProjectRole(
 			where: eq(userTable.id, user.id)
 		});
 
-		return json(
+		return Response.json(
 			{
 				...inserted,
 				userName: userData?.name ?? null,

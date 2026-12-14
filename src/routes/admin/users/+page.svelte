@@ -2,7 +2,7 @@
 	import { tick } from 'svelte';
 	import * as m from '#lib/paraglide/messages.js';
 	import { enhance, type SubmitFunction } from '$app/forms';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { goto, refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import { toast } from 'svelte-sonner';
 	import * as Card from '#lib/components/ui/card/index.js';
@@ -141,12 +141,12 @@
 				if (result.type === 'success') {
 					done = true;
 					open = false;
-					await invalidateAll();
+					await refreshAll();
 					toast.success(change ? flows[change.kind].success() : m.admin_updated());
 				} else {
 					const serverError = result.type === 'failure' ? result.data?.error : undefined;
 					error = failureMessage(serverError);
-					if (staleErrors.has(serverError as string)) await invalidateAll();
+					if (staleErrors.has(serverError as string)) await refreshAll();
 					await tick();
 					errorEl?.focus();
 				}
@@ -167,7 +167,7 @@
 			try {
 				if (result.type === 'success') {
 					toast.success(m.admin_updated());
-					await invalidateAll();
+					await refreshAll();
 				} else {
 					toast.error(failureMessage(result.type === 'failure' ? result.data?.error : undefined));
 				}

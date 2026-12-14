@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { projectWebhook } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
@@ -27,5 +27,5 @@ export const POST = withProjectRole(['PROJECT_ADMIN'], async ({ params, projectI
 		}
 	);
 
-	return json({ success: true });
+	return Response.json({ success: true });
 });

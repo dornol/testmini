@@ -1,7 +1,7 @@
 <script lang="ts">
 	import FilterToolbar from '#lib/components/patterns/FilterToolbar.svelte';
 	import { onDestroy } from 'svelte';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { goto, refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
@@ -193,7 +193,7 @@
 			await apiPost(`/api/projects/${projectId}/test-case-groups`, { name: newGroupName.trim() });
 			toast.success(m.group_created());
 			newGroupName = '';
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			// error toast handled by apiPost
 		} finally {

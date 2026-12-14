@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { runStatusLabel } from '#lib/execution-status.ts';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { goto, refreshAll } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Table from '#lib/components/ui/table/index.js';
@@ -88,7 +88,7 @@
 				status: newStatus
 			});
 			toast.success(m.tp_updated());
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			// error toast handled by apiPatch
 		}
@@ -121,7 +121,7 @@
 			});
 			addCasesDialogOpen = false;
 			toast.success(m.tp_updated());
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			// error toast handled by apiPost
 		} finally {
@@ -137,7 +137,7 @@
 				body: JSON.stringify({ testCaseIds: [testCaseId] })
 			});
 			toast.success(m.tp_updated());
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			// error toast handled by apiFetch
 		}
@@ -209,7 +209,7 @@
 			});
 			signoffDialogOpen = false;
 			toast.success(m.signoff_submitted());
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			/* handled */
 		} finally {
@@ -224,7 +224,7 @@
 				releaseId: releaseId ? Number(releaseId) : null
 			});
 			toast.success(m.tp_updated());
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			/* handled */
 		}

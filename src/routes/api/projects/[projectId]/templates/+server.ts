@@ -1,4 +1,4 @@
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { testCaseTemplate, user } from '#lib/server/db/schema.ts';
 import { eq } from 'drizzle-orm';
@@ -24,7 +24,7 @@ export const GET = withProjectAccess(async ({ projectId }) => {
 		.where(eq(testCaseTemplate.projectId, projectId))
 		.orderBy(testCaseTemplate.name);
 
-	return json(templates);
+	return Response.json(templates);
 });
 
 export const POST = withProjectRole(
@@ -48,6 +48,6 @@ export const POST = withProjectRole(
 
 		if (!created) error(500, 'Failed to create test case template');
 
-		return json({ id: created.id }, { status: 201 });
+		return Response.json({ id: created.id }, { status: 201 });
 	}
 );

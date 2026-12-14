@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { moduleTestCase, module, testCase } from '#lib/server/db/schema.ts';
 import { eq, and, inArray, sql } from 'drizzle-orm';
@@ -44,7 +43,7 @@ export const POST = withProjectRole(
 			.onConflictDoNothing()
 			.returning({ id: moduleTestCase.id });
 
-		return json({ added: inserted.length });
+		return Response.json({ added: inserted.length });
 	}
 );
 
@@ -84,6 +83,6 @@ export const DELETE = withProjectRole(
 			)
 			.returning({ id: moduleTestCase.id });
 
-		return json({ removed: deleted.length });
+		return Response.json({ removed: deleted.length });
 	}
 );

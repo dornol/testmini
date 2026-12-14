@@ -1,4 +1,4 @@
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { badRequest, notFound } from '#lib/server/errors.ts';
 import { db } from '#lib/server/db/index.ts';
 import { issueTrackerConfig, issueLink } from '#lib/server/db/schema.ts';
@@ -214,7 +214,7 @@ export const POST = withProjectRole(
 
 		if (!created) error(500, 'Failed to create issue link');
 
-		return json(
+		return Response.json(
 			{
 				id: created.id,
 				testCaseId: created.testCaseId,

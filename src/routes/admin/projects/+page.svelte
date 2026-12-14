@@ -2,7 +2,7 @@
 	import { tick } from 'svelte';
 	import * as m from '#lib/paraglide/messages.js';
 	import { enhance, type SubmitFunction } from '$app/forms';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { goto, refreshAll } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Table from '#lib/components/ui/table/index.js';
@@ -64,12 +64,12 @@
 				if (result.type === 'success') {
 					done = true;
 					open = false;
-					await invalidateAll();
+					await refreshAll();
 					toast.success(m.admin_updated());
 				} else {
 					const serverError = result.type === 'failure' ? result.data?.error : undefined;
 					error = failureMessage(serverError);
-					if (serverError === 'Project not found') await invalidateAll();
+					if (serverError === 'Project not found') await refreshAll();
 					await tick();
 					errorEl?.focus();
 				}

@@ -147,8 +147,8 @@
 				m.issue_link_sync_result({ synced: String(result.synced), total: String(result.total) })
 			);
 			// Reload the page data to get updated statuses
-			const { invalidateAll } = await import('$app/navigation');
-			await invalidateAll();
+			const { refreshAll } = await import('$app/navigation');
+			await refreshAll();
 			issueLinks = data.issueLinks as IssueLinkRecord[];
 		} catch {
 			toast.error(m.issue_link_sync_failed());

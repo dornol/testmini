@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { badRequest } from '#lib/server/errors.ts';
 import { db } from '#lib/server/db/index.ts';
 import { requirement } from '#lib/server/db/schema.ts';
@@ -42,7 +42,7 @@ export const PATCH = withProjectRole(
 
 		if (!updated) error(404, 'Requirement not found');
 
-		return json(updated);
+		return Response.json(updated);
 	}
 );
 
@@ -64,5 +64,5 @@ export const DELETE = withProjectRole(['PROJECT_ADMIN', 'QA'], async ({ params, 
 
 	if (!deleted) error(404, 'Requirement not found');
 
-	return json({ success: true });
+	return Response.json({ success: true });
 });

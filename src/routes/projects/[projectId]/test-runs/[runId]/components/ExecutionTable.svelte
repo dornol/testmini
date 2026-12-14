@@ -1,7 +1,7 @@
 <script lang="ts">
 	import TouchCheckbox from '#lib/components/TouchCheckbox.svelte';
 	import * as m from '#lib/paraglide/messages.js';
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import { tick } from 'svelte';
 	import { SvelteMap } from 'svelte/reactivity';
 	import { toast } from 'svelte-sonner';
@@ -252,7 +252,7 @@
 			const res = await fetch(`?/updateStatus`, { method: 'POST', body: formData });
 			if (res.ok) {
 				const savedScroll = scrollContainer?.scrollTop ?? 0;
-				await invalidateAll();
+				await refreshAll();
 				await tick();
 				if (scrollContainer) scrollContainer.scrollTop = savedScroll;
 			} else {

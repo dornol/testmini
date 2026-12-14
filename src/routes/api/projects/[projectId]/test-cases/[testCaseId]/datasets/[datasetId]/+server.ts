@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { testCaseDataSet } from '#lib/server/db/schema.ts';
 import { eq, and, sql } from 'drizzle-orm';
@@ -43,7 +42,7 @@ export const PATCH = withProjectRole(
 			if (!updated) return notFound('Data set not found');
 		}
 
-		return json({ success: true });
+		return Response.json({ success: true });
 	}
 );
 
@@ -71,6 +70,6 @@ export const DELETE = withProjectRole(
 			.returning({ id: testCaseDataSet.id });
 		if (!deleted) return notFound('Data set not found');
 
-		return json({ success: true });
+		return Response.json({ success: true });
 	}
 );

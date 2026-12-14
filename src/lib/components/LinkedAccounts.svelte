@@ -2,7 +2,7 @@
 	import { tick } from 'svelte';
 	import * as m from '#lib/paraglide/messages.js';
 	import { enhance, type SubmitFunction } from '$app/forms';
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
@@ -74,7 +74,7 @@
 				if (result.type === 'success') {
 					unlinked = true;
 					confirmOpen = false;
-					await invalidateAll();
+					await refreshAll();
 					toast.success(m.oidc_account_unlinked());
 				} else {
 					error = failureMessage(result.type === 'failure' ? result.data?.error : undefined);

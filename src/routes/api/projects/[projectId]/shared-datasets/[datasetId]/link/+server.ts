@@ -1,4 +1,4 @@
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import {
 	sharedDataSet,
@@ -119,6 +119,6 @@ export const POST = withProjectRole(
 			}
 		});
 
-		return json({ linked: dsRows.length });
+		return Response.json({ linked: dsRows.length });
 	}
 );

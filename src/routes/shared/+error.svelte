@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import * as m from '#lib/paraglide/messages.js';
@@ -18,7 +18,7 @@
 	async function retry() {
 		retrying = true;
 		try {
-			await invalidateAll();
+			await refreshAll();
 		} finally {
 			retrying = false;
 		}

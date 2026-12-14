@@ -1,4 +1,4 @@
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { badRequest } from '#lib/server/errors.ts';
 import { db } from '#lib/server/db/index.ts';
 import { projectWebhook } from '#lib/server/db/schema.ts';
@@ -23,7 +23,7 @@ export const GET = withProjectRole(
 			.where(eq(projectWebhook.projectId, projectId))
 			.orderBy(desc(projectWebhook.createdAt));
 
-		return json(webhooks);
+		return Response.json(webhooks);
 	}
 );
 
@@ -46,7 +46,7 @@ export const POST = withProjectRole(['PROJECT_ADMIN'], async ({ request, user, p
 
 	if (!created) error(500, 'Failed to create webhook');
 
-	return json(
+	return Response.json(
 		{
 			id: created.id,
 			name: created.name,

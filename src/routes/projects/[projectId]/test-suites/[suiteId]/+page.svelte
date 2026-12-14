@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { goto, invalidateAll } from '$app/navigation';
+	import { goto, refreshAll } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Table from '#lib/components/ui/table/index.js';
@@ -68,7 +68,7 @@
 			});
 			addCasesDialogOpen = false;
 			toast.success(m.suite_updated());
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			// error toast handled by apiPost
 		} finally {
@@ -84,7 +84,7 @@
 				body: JSON.stringify({ testCaseIds: [testCaseId] })
 			});
 			toast.success(m.suite_updated());
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			// error toast handled by apiFetch
 		}
@@ -226,7 +226,7 @@
 	bind:open={editDialogOpen}
 	projectId={data.project.id}
 	suite={data.suite}
-	onSaved={invalidateAll}
+	onSaved={refreshAll}
 />
 
 <!-- Delete Suite Dialog -->

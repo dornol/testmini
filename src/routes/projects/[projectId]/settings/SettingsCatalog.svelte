@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { enhance, type SubmitFunction } from '$app/forms';
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
@@ -137,7 +137,7 @@
 			return async ({ result }) => {
 				try {
 					if (result.type === 'success') {
-						await invalidateAll();
+						await refreshAll();
 						pending = null;
 						if (action === 'create') {
 							formElement.reset();

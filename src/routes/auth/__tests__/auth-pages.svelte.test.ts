@@ -14,7 +14,7 @@ vi.mock('#lib/auth-client.ts', () => ({
 vi.mock('$app/state', () => ({ page: mocks.pageState }));
 vi.mock('$app/forms', () => ({ enhance: () => ({ destroy() {} }) }));
 
-import { invalidateAll } from '$app/navigation';
+import { refreshAll } from '$app/navigation';
 import { overwriteGetLocale } from '#lib/paraglide/runtime.js';
 import LoginPage from '../login/+page.svelte';
 import PendingPage from '../pending/+page.svelte';
@@ -85,7 +85,7 @@ describe('pending approval page', () => {
 	const props = withData({ userName: 'Pat', userEmail: 'pat@example.com' });
 
 	it('announces that the account is still pending after a status check', async () => {
-		vi.mocked(invalidateAll).mockResolvedValue();
+		vi.mocked(refreshAll).mockResolvedValue();
 		render(PendingPage, props);
 		await userEvent.click(screen.getByRole('button', { name: 'Check Status' }));
 		await waitFor(() =>
@@ -94,7 +94,7 @@ describe('pending approval page', () => {
 	});
 
 	it('shows an error when the status check fails', async () => {
-		vi.mocked(invalidateAll).mockRejectedValue(new Error('offline'));
+		vi.mocked(refreshAll).mockRejectedValue(new Error('offline'));
 		render(PendingPage, props);
 		await userEvent.click(screen.getByRole('button', { name: 'Check Status' }));
 		expect((await screen.findByRole('alert')).textContent).toContain('Could not check');

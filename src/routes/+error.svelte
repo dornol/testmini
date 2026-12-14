@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	let retrying = $state(false);
 	async function retry() {
 		retrying = true;
 		try {
-			await invalidateAll();
+			await refreshAll();
 		} finally {
 			retrying = false;
 		}

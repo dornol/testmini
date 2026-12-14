@@ -1,4 +1,4 @@
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { badRequest } from '#lib/server/errors.ts';
 import { db } from '#lib/server/db/index.ts';
 import { projectApiKey } from '#lib/server/db/schema.ts';
@@ -53,7 +53,7 @@ export const GET = withProjectRole(['PROJECT_ADMIN'], async ({ projectId }) => {
 		.where(eq(projectApiKey.projectId, projectId))
 		.orderBy(desc(projectApiKey.createdAt));
 
-	return json(keys);
+	return Response.json(keys);
 });
 
 export const POST = withProjectRole(['PROJECT_ADMIN'], async ({ request, user, projectId }) => {
@@ -83,7 +83,7 @@ export const POST = withProjectRole(['PROJECT_ADMIN'], async ({ request, user, p
 	if (!created) error(500, 'Failed to create API key');
 
 	// Return the full key ONCE — it cannot be retrieved again
-	return json(
+	return Response.json(
 		{
 			id: created.id,
 			name: created.name,

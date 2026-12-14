@@ -36,7 +36,7 @@ vi.mock('svelte-sonner', () => ({
 vi.mock('$app/navigation', () => ({
 	goto: vi.fn(),
 	invalidate: vi.fn(),
-	invalidateAll: vi.fn()
+	refreshAll: vi.fn()
 }));
 
 // Mock api-client

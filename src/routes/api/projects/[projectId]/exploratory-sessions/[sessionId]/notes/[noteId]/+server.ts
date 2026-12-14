@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { exploratorySession, sessionNote } from '#lib/server/db/schema.ts';
 import { eq, and, sql } from 'drizzle-orm';
@@ -41,6 +41,6 @@ export const DELETE = withProjectRole(
 			await deleteFile(note.screenshotPath);
 		}
 
-		return json({ success: true });
+		return Response.json({ success: true });
 	}
 );

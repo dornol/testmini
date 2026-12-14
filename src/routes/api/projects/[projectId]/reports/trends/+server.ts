@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { testRun, testExecution, testCase, testCaseVersion } from '#lib/server/db/schema.ts';
 import { eq, and, desc, sql, count } from 'drizzle-orm';
@@ -89,7 +88,7 @@ export const GET = withProjectAccess(async ({ projectId }) => {
 		flakyTests = results;
 	}
 
-	return json({
+	return Response.json({
 		failureTrend: failureTrend.reverse(),
 		flakyTests
 	});

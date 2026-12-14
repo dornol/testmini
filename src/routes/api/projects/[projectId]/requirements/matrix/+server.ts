@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import {
 	requirement,
@@ -22,7 +21,7 @@ export const GET = withProjectAccess(async ({ projectId }) => {
 		.where(eq(requirement.projectId, projectId))
 		.orderBy(requirement.id);
 
-	if (reqs.length === 0) return json({ requirements: [] });
+	if (reqs.length === 0) return Response.json({ requirements: [] });
 
 	const reqIds = reqs.map((r) => r.id);
 
@@ -70,5 +69,5 @@ export const GET = withProjectAccess(async ({ projectId }) => {
 		};
 	});
 
-	return json({ requirements: result });
+	return Response.json({ requirements: result });
 });

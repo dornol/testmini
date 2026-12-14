@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { conflict } from '#lib/server/errors.ts';
 import { db } from '#lib/server/db/index.ts';
 import { testCaseGroup } from '#lib/server/db/schema.ts';
@@ -51,10 +51,10 @@ export const PATCH = withProjectRole(
 				error(404, 'Group not found');
 			}
 
-			return json(updated);
+			return Response.json(updated);
 		}
 
-		return json(group);
+		return Response.json(group);
 	}
 );
 
@@ -78,5 +78,5 @@ export const DELETE = withProjectRole(['PROJECT_ADMIN'], async ({ params, projec
 		error(404, 'Group not found');
 	}
 
-	return json({ success: true });
+	return Response.json({ success: true });
 });

@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { testCase } from '#lib/server/db/schema.ts';
 import { eq, and, isNotNull, sql } from 'drizzle-orm';
@@ -25,7 +24,7 @@ export const GET = withProjectAccess(async ({ projectId }) => {
 		.from(testCase)
 		.where(eq(testCase.projectId, projectId));
 
-	return json({
+	return Response.json({
 		matrix: rows,
 		total: totals?.total ?? 0,
 		assessed: totals?.assessed ?? 0,

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { goto, invalidateAll } from '$app/navigation';
+	import { goto, refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import * as Popover from '#lib/components/ui/popover/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -67,7 +67,7 @@
 			toast.success(m.saved_view_saved());
 			newViewName = '';
 			showSaveInput = false;
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			// error toast handled by apiPost
 		} finally {
@@ -81,7 +81,7 @@
 				filters: getCurrentFilters()
 			});
 			toast.success(m.saved_view_updated());
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			// error toast handled by apiPatch
 		}
@@ -95,7 +95,7 @@
 			toast.success(m.saved_view_updated());
 			renamingId = null;
 			renamingValue = '';
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			// error toast handled by apiPatch
 		}
@@ -106,7 +106,7 @@
 			await apiDelete(`/api/projects/${projectId}/saved-filters/${filterId}`);
 			toast.success(m.saved_view_deleted());
 			confirmDeleteId = null;
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			// error toast handled by apiDelete
 		}

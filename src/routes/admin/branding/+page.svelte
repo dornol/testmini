@@ -2,7 +2,7 @@
 	import { tick } from 'svelte';
 	import * as m from '#lib/paraglide/messages.js';
 	import { enhance, type SubmitFunction } from '$app/forms';
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
@@ -135,7 +135,7 @@
 				if (result.type === 'success') {
 					resetPicked();
 					toast.success(m.admin_branding_saved());
-					await invalidateAll();
+					await refreshAll();
 				} else {
 					error = parseError(result.type === 'failure' ? result.data?.error : undefined);
 					await tick();

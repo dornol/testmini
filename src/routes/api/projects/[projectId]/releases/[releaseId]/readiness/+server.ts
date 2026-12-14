@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import { db, col } from '#lib/server/db/index.ts';
 import { release, testRun } from '#lib/server/db/schema.ts';
 import { eq, and, sql } from 'drizzle-orm';
@@ -61,7 +60,7 @@ export const GET = withProjectAccess(async ({ params, projectId }) => {
 
 	const passRate = totalExec > 0 ? Math.round((totalPass / totalExec) * 100) : 0;
 
-	return json({
+	return Response.json({
 		verdict,
 		stats: {
 			total: totalExec,

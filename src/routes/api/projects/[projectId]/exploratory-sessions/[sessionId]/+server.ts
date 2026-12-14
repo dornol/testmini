@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { exploratorySession, sessionNote, user } from '#lib/server/db/schema.ts';
 import { eq, and, asc } from 'drizzle-orm';
@@ -31,7 +31,7 @@ export const GET = withProjectAccess(async ({ projectId, params }) => {
 		columns: { id: true, name: true, email: true }
 	});
 
-	return json({ ...session, notes, creator });
+	return Response.json({ ...session, notes, creator });
 });
 
 export const PATCH = withProjectRole(
@@ -108,7 +108,7 @@ export const PATCH = withProjectRole(
 			.returning();
 		if (!updated) return notFound('Session not found');
 
-		return json(updated);
+		return Response.json(updated);
 	}
 );
 
@@ -126,6 +126,6 @@ export const DELETE = withProjectRole(
 			.returning({ id: exploratorySession.id });
 		if (!deleted) return notFound('Session not found');
 
-		return json({ success: true });
+		return Response.json({ success: true });
 	}
 );

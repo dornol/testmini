@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { issueLink, issueTrackerConfig, testCase } from '#lib/server/db/schema.ts';
 import { and, eq, ne } from 'drizzle-orm';
@@ -91,5 +90,5 @@ export const POST = withProjectRole(['PROJECT_ADMIN', 'QA', 'DEV'], async ({ pro
 			.where(and(inArray(testCase.id, retestCaseIds), eq(testCase.projectId, projectId)));
 	}
 
-	return json({ synced, failed, total: links.length, retestMarked: retestCaseIds.length });
+	return Response.json({ synced, failed, total: links.length, retestMarked: retestCaseIds.length });
 });

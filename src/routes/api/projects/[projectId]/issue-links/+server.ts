@@ -1,4 +1,4 @@
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { issueLink, issueTrackerConfig } from '#lib/server/db/schema.ts';
 import { eq, and, desc } from 'drizzle-orm';
@@ -51,7 +51,7 @@ export const GET = withProjectAccess(async ({ url, projectId }) => {
 		.where(and(...conditions))
 		.orderBy(desc(issueLink.createdAt));
 
-	return json(links);
+	return Response.json(links);
 });
 
 export const POST = withProjectRole(
@@ -94,7 +94,7 @@ export const POST = withProjectRole(
 
 		if (!created) error(500, 'Failed to create issue link');
 
-		return json(
+		return Response.json(
 			{
 				id: created.id,
 				testCaseId: created.testCaseId,

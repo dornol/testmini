@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
@@ -46,7 +46,7 @@
 			onSubmittingChange(false);
 			if (result.type === 'success') {
 				onCreated();
-				await invalidateAll();
+				await refreshAll();
 			}
 		};
 	}}

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { runStatusLabel } from '#lib/execution-status.ts';
 	import { enhance } from '$app/forms';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { goto, refreshAll } from '$app/navigation';
 	import { tick } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import { apiPatch, apiPost, apiDelete } from '#lib/api-client.ts';
@@ -118,7 +118,7 @@
 			});
 			editRunDialogOpen = false;
 			toast.success(m.tr_updated());
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			// error toast handled by apiPatch
 		} finally {
@@ -195,7 +195,7 @@
 			update: () => Promise<void>;
 		}) => {
 			if (result.type === 'success') {
-				await invalidateAll();
+				await refreshAll();
 				await tick();
 			} else if (result.type === 'failure') {
 				toast.error((result.data?.error as string) ?? m.error_operation_failed());

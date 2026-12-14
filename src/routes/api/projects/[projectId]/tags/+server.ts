@@ -1,4 +1,4 @@
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { tag, testCaseTag } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
@@ -56,7 +56,7 @@ export const POST = withProjectRole(
 						error(500, 'Failed to assign tag');
 					}
 				}
-				return json({
+				return Response.json({
 					tag: { id: existing.id, name: existing.name, color: existing.color },
 					assigned: true
 				});
@@ -105,7 +105,7 @@ export const POST = withProjectRole(
 		}
 
 		cacheDelete(`project:${projectId}:tags`);
-		return json({
+		return Response.json({
 			tag: { id: newTag.id, name: newTag.name, color: newTag.color },
 			assigned: testCaseId != null
 		});

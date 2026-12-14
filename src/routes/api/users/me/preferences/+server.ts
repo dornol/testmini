@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { userPreference } from '#lib/server/db/schema.ts';
 import { eq } from 'drizzle-orm';
@@ -11,7 +11,9 @@ export const GET = withAuth(async ({ user }) => {
 		where: eq(userPreference.userId, user.id)
 	});
 
-	return json(pref ?? { userId: user.id, locale: null, theme: null, notificationSettings: null });
+	return Response.json(
+		pref ?? { userId: user.id, locale: null, theme: null, notificationSettings: null }
+	);
 });
 
 const VALID_LOCALES = ['ko', 'en'];
@@ -138,5 +140,5 @@ export const PUT = withAuth(async ({ request, user }) => {
 		where: eq(userPreference.userId, user.id)
 	});
 
-	return json(updated);
+	return Response.json(updated);
 });

@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { projectWebhook, webhookDeliveryLog } from '#lib/server/db/schema.ts';
 import { eq, and, desc } from 'drizzle-orm';
@@ -45,5 +45,5 @@ export const GET = withProjectRole(['PROJECT_ADMIN'], async ({ params, projectId
 		.orderBy(desc(webhookDeliveryLog.createdAt))
 		.limit(limit);
 
-	return json(logs);
+	return Response.json(logs);
 });

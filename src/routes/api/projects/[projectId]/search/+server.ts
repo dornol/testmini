@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import {
 	release,
@@ -25,7 +24,7 @@ type SearchResult = {
 
 export const GET = withProjectAccess(async ({ url, projectId }) => {
 	const q = (url.searchParams.get('q') ?? '').trim();
-	if (q.length < 2) return json({ results: [] });
+	if (q.length < 2) return Response.json({ results: [] });
 	if (q.length > MAX_QUERY_LENGTH) {
 		return badRequest(`q must be ${MAX_QUERY_LENGTH} characters or less`);
 	}
@@ -147,5 +146,5 @@ export const GET = withProjectAccess(async ({ url, projectId }) => {
 		}))
 	];
 
-	return json({ results });
+	return Response.json({ results });
 });

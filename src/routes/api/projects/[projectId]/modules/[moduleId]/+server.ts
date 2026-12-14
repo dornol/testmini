@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { module } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
@@ -53,7 +52,7 @@ export const PUT = withProjectRole(
 			.returning();
 
 		if (!updated) return notFound('Module not found');
-		return json(updated);
+		return Response.json(updated);
 	}
 );
 
@@ -66,5 +65,5 @@ export const DELETE = withProjectRole(['PROJECT_ADMIN'], async ({ params, projec
 		.returning({ id: module.id });
 
 	if (!deleted) return notFound('Module not found');
-	return json({ success: true });
+	return Response.json({ success: true });
 });

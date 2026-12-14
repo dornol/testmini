@@ -4,7 +4,7 @@
 	import StatusFilter from '#lib/components/patterns/StatusFilter.svelte';
 	import EmptyState from '#lib/components/patterns/EmptyState.svelte';
 	import { page } from '$app/state';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { goto, refreshAll } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
 	import * as Table from '#lib/components/ui/table/index.js';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
@@ -87,7 +87,7 @@
 			await apiDelete(`/api/projects/${data.project.id}/test-plans/${deleteId}`);
 			deleteDialogOpen = false;
 			toast.success(m.tp_deleted());
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			// error toast handled by apiDelete
 		} finally {

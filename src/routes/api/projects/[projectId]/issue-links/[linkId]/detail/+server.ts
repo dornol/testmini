@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { issueLink, issueTrackerConfig } from '#lib/server/db/schema.ts';
 import { and, eq } from 'drizzle-orm';
@@ -47,5 +47,5 @@ export const GET = withProjectAccess(async ({ projectId, params }) => {
 		.returning({ id: issueLink.id });
 	if (!updated) return notFound('Issue link not found');
 
-	return json(detail);
+	return Response.json(detail);
 });

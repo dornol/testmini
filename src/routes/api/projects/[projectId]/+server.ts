@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db, col } from '#lib/server/db/index.ts';
 import { project, projectMember } from '#lib/server/db/schema.ts';
 import { parseJsonObjectBody } from '#lib/server/auth-utils.ts';
@@ -28,7 +28,7 @@ export const GET = withProjectAccess(async ({ projectId }) => {
 		error(404, 'Project not found');
 	}
 
-	return json({ data: result[0] });
+	return Response.json({ data: result[0] });
 });
 
 export const PATCH = withProjectRole(['PROJECT_ADMIN'], async ({ request, projectId }) => {
@@ -60,7 +60,7 @@ export const PATCH = withProjectRole(['PROJECT_ADMIN'], async ({ request, projec
 		error(404, 'Project not found');
 	}
 
-	return json({ data: updated });
+	return Response.json({ data: updated });
 });
 
 export const DELETE = withProjectRole(['PROJECT_ADMIN'], async ({ projectId }) => {
@@ -74,5 +74,5 @@ export const DELETE = withProjectRole(['PROJECT_ADMIN'], async ({ projectId }) =
 		error(404, 'Project not found');
 	}
 
-	return json({ data: deactivated });
+	return Response.json({ data: deactivated });
 });

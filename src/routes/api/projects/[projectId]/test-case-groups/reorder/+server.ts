@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { badRequest } from '#lib/server/errors.ts';
 import { db } from '#lib/server/db/index.ts';
 import { testCaseGroup } from '#lib/server/db/schema.ts';
@@ -42,6 +42,6 @@ export const PUT = withProjectRole(
 			}
 		});
 
-		return json({ success: true });
+		return Response.json({ success: true });
 	}
 );

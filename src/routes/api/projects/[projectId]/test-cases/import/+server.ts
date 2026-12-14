@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import {
 	testCase,
@@ -222,7 +222,7 @@ export const POST = withProjectRole(
 
 		const MAX_IMPORT_ROWS = 5_000;
 		if (importRows.length > MAX_IMPORT_ROWS) {
-			return json(
+			return Response.json(
 				{
 					imported: 0,
 					errors: [
@@ -235,7 +235,7 @@ export const POST = withProjectRole(
 		}
 
 		if (validRows.length === 0) {
-			return json(
+			return Response.json(
 				{ imported: 0, errors: ['No valid rows to import', ...errors], rows: rowResults },
 				{ status: 400 }
 			);
@@ -377,6 +377,6 @@ export const POST = withProjectRole(
 		rowResults.sort((a, b) => a.row - b.row);
 
 		if (imported > 0) cacheDeleteProjectAnalytics(projectId);
-		return json({ imported, errors, rows: rowResults });
+		return Response.json({ imported, errors, rows: rowResults });
 	}
 );

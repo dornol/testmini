@@ -2,7 +2,7 @@
 	import { isInteractiveTarget } from '#lib/utils.ts';
 	import PageHeader from '#lib/components/patterns/PageHeader.svelte';
 	import EmptyState from '#lib/components/patterns/EmptyState.svelte';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { goto, refreshAll } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
 	import * as Table from '#lib/components/ui/table/index.js';
 	import TestSuiteFormDialog from '#lib/components/TestSuiteFormDialog.svelte';
@@ -49,7 +49,7 @@
 			await apiDelete(`/api/projects/${data.project.id}/test-suites/${deleteId}`);
 			deleteDialogOpen = false;
 			toast.success(m.suite_deleted());
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			// error toast handled by apiDelete
 		} finally {
@@ -252,13 +252,13 @@
 <TestSuiteFormDialog
 	bind:open={createDialogOpen}
 	projectId={data.project.id}
-	onSaved={invalidateAll}
+	onSaved={refreshAll}
 />
 <TestSuiteFormDialog
 	bind:open={editDialogOpen}
 	projectId={data.project.id}
 	suite={editSuite}
-	onSaved={invalidateAll}
+	onSaved={refreshAll}
 />
 
 <!-- Delete Suite Dialog -->

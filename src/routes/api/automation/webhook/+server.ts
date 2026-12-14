@@ -1,5 +1,4 @@
 import type { RequestHandler } from './$types';
-import { json } from '@sveltejs/kit';
 import {
 	unauthorized,
 	badRequest,
@@ -172,9 +171,12 @@ export const POST: RequestHandler = async ({ request }) => {
 				? `GitHub workflow "${workflowName}" completed with status: ${buildStatus}`
 				: `GitHub workflow "${workflowName}" is ${status}`;
 		} else if (githubEvent === 'ping') {
-			return json({ received: true, message: 'Ping acknowledged' });
+			return Response.json({ received: true, message: 'Ping acknowledged' });
 		} else {
-			return json({ received: true, message: `GitHub event "${githubEvent}" acknowledged` });
+			return Response.json({
+				received: true,
+				message: `GitHub event "${githubEvent}" acknowledged`
+			});
 		}
 	} else if (gitlabEvent) {
 		platform = 'gitlab';
@@ -205,11 +207,14 @@ export const POST: RequestHandler = async ({ request }) => {
 				? `GitLab pipeline completed with status: ${buildStatus}`
 				: `GitLab pipeline is ${buildStatus}`;
 		} else {
-			return json({ received: true, message: `GitLab event "${gitlabEvent}" acknowledged` });
+			return Response.json({
+				received: true,
+				message: `GitLab event "${gitlabEvent}" acknowledged`
+			});
 		}
 	} else {
 		// Unknown webhook source — accept and acknowledge
-		return json({
+		return Response.json({
 			received: true,
 			message:
 				'Webhook received. Use X-GitHub-Event or X-Gitlab-Event header for platform detection.'
@@ -232,7 +237,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		'Webhook received'
 	);
 
-	return json({
+	return Response.json({
 		received: true,
 		message,
 		meta: {

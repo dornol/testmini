@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import { tick } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { createRunEventSource } from '#lib/sse.svelte.ts';
@@ -41,7 +41,7 @@
 		clearTimeout(debounceTimer);
 		debounceTimer = setTimeout(async () => {
 			const savedScroll = scrollContainer?.scrollTop ?? 0;
-			await invalidateAll();
+			await refreshAll();
 			await tick();
 			if (scrollContainer) scrollContainer.scrollTop = savedScroll;
 		}, 300);
@@ -128,7 +128,7 @@
 	async function handleMutationSuccess() {
 		selectedPending.clear();
 		const savedScroll = scrollContainer?.scrollTop ?? 0;
-		await invalidateAll();
+		await refreshAll();
 		await tick();
 		if (scrollContainer) scrollContainer.scrollTop = savedScroll;
 	}

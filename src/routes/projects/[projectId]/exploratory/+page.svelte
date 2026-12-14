@@ -14,7 +14,7 @@
 	import PageHeader from '#lib/components/patterns/PageHeader.svelte';
 	import StatusFilter from '#lib/components/patterns/StatusFilter.svelte';
 	import EmptyState from '#lib/components/patterns/EmptyState.svelte';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { goto, refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
@@ -38,7 +38,7 @@
 	async function retryLoad() {
 		retrying = true;
 		try {
-			await invalidateAll();
+			await refreshAll();
 		} finally {
 			retrying = false;
 		}

@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { badRequest } from '#lib/server/errors.ts';
 import { db } from '#lib/server/db/index.ts';
 import { testPlan, testPlanTestCase, testCase } from '#lib/server/db/schema.ts';
@@ -57,7 +57,7 @@ export const POST = withProjectRole(
 			.onConflictDoNothing()
 			.returning({ id: testPlanTestCase.id });
 
-		return json({ success: true, added: inserted.length });
+		return Response.json({ success: true, added: inserted.length });
 	}
 );
 
@@ -99,6 +99,6 @@ export const DELETE = withProjectRole(
 			)
 			.returning({ id: testPlanTestCase.id });
 
-		return json({ success: true, removed: deleted.length });
+		return Response.json({ success: true, removed: deleted.length });
 	}
 );

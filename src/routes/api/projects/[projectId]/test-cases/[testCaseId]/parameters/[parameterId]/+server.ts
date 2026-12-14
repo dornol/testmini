@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { testCaseParameter } from '#lib/server/db/schema.ts';
 import { eq, and, sql } from 'drizzle-orm';
@@ -56,7 +55,7 @@ export const PATCH = withProjectRole(
 			if (!updated) return notFound('Parameter not found');
 		}
 
-		return json({ success: true });
+		return Response.json({ success: true });
 	}
 );
 
@@ -87,6 +86,6 @@ export const DELETE = withProjectRole(
 			.returning({ id: testCaseParameter.id });
 		if (!deleted) return notFound('Parameter not found');
 
-		return json({ success: true });
+		return Response.json({ success: true });
 	}
 );

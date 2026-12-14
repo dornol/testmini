@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db, findTestCasesWithLatestVersions } from '#lib/server/db/index.ts';
 import {
 	testCase,
@@ -321,5 +321,5 @@ export const POST = withProjectAccess(async ({ request, user, projectId }) => {
 	if (transactionResult instanceof Response) return transactionResult;
 
 	cacheDeleteProjectAnalytics(projectId);
-	return json({ success: true, affected });
+	return Response.json({ success: true, affected });
 });

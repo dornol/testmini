@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { testCase } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
@@ -20,7 +19,7 @@ export const GET = withProjectRole(
 		});
 
 		if (!tc) return notFound('Test case not found');
-		return json(tc);
+		return Response.json(tc);
 	}
 );
 
@@ -49,6 +48,6 @@ export const PATCH = withProjectRole(
 
 		if (!updated) return notFound('Test case not found');
 		cacheDeleteProjectAnalytics(projectId);
-		return json(updated);
+		return Response.json(updated);
 	}
 );

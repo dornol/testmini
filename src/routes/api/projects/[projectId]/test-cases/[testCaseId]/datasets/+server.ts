@@ -1,4 +1,4 @@
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { testCaseDataSet } from '#lib/server/db/schema.ts';
 import { eq, asc } from 'drizzle-orm';
@@ -17,7 +17,7 @@ export const GET = withProjectAccess(async ({ params, projectId }) => {
 		.where(eq(testCaseDataSet.testCaseId, testCaseId))
 		.orderBy(asc(testCaseDataSet.orderIndex));
 
-	return json(dataSets);
+	return Response.json(dataSets);
 });
 
 export const POST = withProjectRole(
@@ -52,6 +52,6 @@ export const POST = withProjectRole(
 			error(500, 'Failed to create data set');
 		}
 
-		return json(ds, { status: 201 });
+		return Response.json(ds, { status: 201 });
 	}
 );

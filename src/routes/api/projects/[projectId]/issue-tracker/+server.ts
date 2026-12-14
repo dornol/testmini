@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { badRequest } from '#lib/server/errors.ts';
 import { db } from '#lib/server/db/index.ts';
 import { issueTrackerConfig } from '#lib/server/db/schema.ts';
@@ -146,10 +146,10 @@ export const GET = withProjectAccess(async ({ projectId }) => {
 	});
 
 	if (!config) {
-		return json(null);
+		return Response.json(null);
 	}
 
-	return json({
+	return Response.json({
 		id: config.id,
 		provider: config.provider,
 		baseUrl: config.baseUrl,
@@ -168,7 +168,7 @@ export const DELETE = withProjectRole(['PROJECT_ADMIN'], async ({ projectId }) =
 		.where(eq(issueTrackerConfig.projectId, projectId))
 		.returning();
 	if (!deleted) error(404, 'Issue tracker config not found');
-	return json({ success: true });
+	return Response.json({ success: true });
 });
 
 export const POST = withProjectRole(['PROJECT_ADMIN'], async ({ request, user, projectId }) => {
@@ -226,7 +226,7 @@ export const POST = withProjectRole(['PROJECT_ADMIN'], async ({ request, user, p
 
 		if (!updated) error(404, 'Issue tracker config not found');
 
-		return json({
+		return Response.json({
 			id: updated.id,
 			provider: updated.provider,
 			baseUrl: updated.baseUrl,
@@ -257,7 +257,7 @@ export const POST = withProjectRole(['PROJECT_ADMIN'], async ({ request, user, p
 
 	if (!created) error(500, 'Failed to create issue tracker config');
 
-	return json(
+	return Response.json(
 		{
 			id: created.id,
 			provider: created.provider,

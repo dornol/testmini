@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { badRequest, validationError } from '#lib/server/errors.ts';
 import { db } from '#lib/server/db/index.ts';
 import {
@@ -38,7 +38,7 @@ export const GET = withProjectAccess(async ({ params, projectId }) => {
 		.where(and(eq(testSuiteItem.suiteId, suiteId), eq(testCase.projectId, projectId)))
 		.orderBy(testCase.key);
 
-	return json({ ...suite, items });
+	return Response.json({ ...suite, items });
 });
 
 export const PATCH = withProjectRole(
@@ -76,7 +76,7 @@ export const PATCH = withProjectRole(
 
 		if (!updated) error(404, 'Suite not found');
 
-		return json(updated);
+		return Response.json(updated);
 	}
 );
 
@@ -98,5 +98,5 @@ export const DELETE = withProjectRole(['PROJECT_ADMIN', 'QA'], async ({ params, 
 
 	if (!deleted) error(404, 'Suite not found');
 
-	return json({ success: true });
+	return Response.json({ success: true });
 });

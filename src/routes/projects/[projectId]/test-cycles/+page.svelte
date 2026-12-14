@@ -7,7 +7,7 @@
 	import StatusFilter from '#lib/components/patterns/StatusFilter.svelte';
 	import EmptyState from '#lib/components/patterns/EmptyState.svelte';
 	import { page } from '$app/state';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { goto, refreshAll } from '$app/navigation';
 	import * as m from '#lib/paraglide/messages.js';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
@@ -128,14 +128,14 @@
 		}
 		toast.success(m.cycle_created());
 		createOpen = false;
-		await invalidateAll();
+		await refreshAll();
 	}
 
 	async function updateStatus(id: number, status: string) {
 		try {
 			await apiPut(`${basePath}/${id}`, { status });
 			toast.success(m.cycle_updated());
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			// error toast handled by apiPut
 		}
@@ -148,7 +148,7 @@
 			await apiDelete(`${basePath}/${deleteTarget.id}`);
 			toast.success(m.cycle_deleted());
 			deleteTarget = null;
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			// error toast handled by apiDelete
 		} finally {

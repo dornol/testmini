@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db, col } from '#lib/server/db/index.ts';
 import { release, testPlan, testRun, testExecution, user } from '#lib/server/db/schema.ts';
 import { eq, and, sql, count } from 'drizzle-orm';
@@ -40,7 +40,7 @@ export const GET = withProjectAccess(async ({ projectId, url }) => {
 		.where(and(...conditions))
 		.orderBy(release.createdAt);
 
-	return json(releases);
+	return Response.json(releases);
 });
 
 export const POST = withProjectRole(
@@ -68,6 +68,6 @@ export const POST = withProjectRole(
 
 		if (!created) error(500, 'Failed to create release');
 
-		return json(created, { status: 201 });
+		return Response.json(created, { status: 201 });
 	}
 );

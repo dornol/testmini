@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { projectApiKey } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
@@ -25,5 +25,5 @@ export const DELETE = withProjectRole(['PROJECT_ADMIN'], async ({ params, projec
 		error(404, 'API key not found');
 	}
 
-	return json({ success: true });
+	return Response.json({ success: true });
 });

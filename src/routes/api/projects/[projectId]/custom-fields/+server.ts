@@ -1,4 +1,4 @@
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { customField } from '#lib/server/db/schema.ts';
 import { eq, asc } from 'drizzle-orm';
@@ -13,7 +13,7 @@ export const GET = withProjectAccess(async ({ projectId }) => {
 		.where(eq(customField.projectId, projectId))
 		.orderBy(asc(customField.sortOrder), asc(customField.id));
 
-	return json(fields);
+	return Response.json(fields);
 });
 
 export const POST = withProjectRole(['PROJECT_ADMIN'], async ({ request, user, projectId }) => {
@@ -40,5 +40,5 @@ export const POST = withProjectRole(['PROJECT_ADMIN'], async ({ request, user, p
 
 	if (!inserted) error(500, 'Failed to create custom field');
 
-	return json(inserted, { status: 201 });
+	return Response.json(inserted, { status: 201 });
 });

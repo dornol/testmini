@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { exploratoryElapsedSeconds } from '#lib/exploratory-time.ts';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { goto, refreshAll } from '$app/navigation';
 	import FormErrorSummary from '#lib/components/patterns/FormErrorSummary.svelte';
 	import WorkflowField from '#lib/components/patterns/WorkflowField.svelte';
 	import { feedbackFor, type FormFeedback } from '#lib/form-feedback.ts';
@@ -40,7 +40,7 @@
 	// Non-reactive timer handle (no need to track in $effect)
 	let _timerInterval: ReturnType<typeof setInterval> | null = null;
 
-	// Sync from server data when it changes (e.g., invalidateAll + initial load)
+	// Sync from server data when it changes (e.g., refreshAll + initial load)
 	$effect(() => {
 		const s = data.session;
 		const n = data.notes;
@@ -195,7 +195,7 @@
 		showCompleteDialog = false;
 		stopTimer();
 		toast.success(m.exploratory_completed());
-		await invalidateAll();
+		await refreshAll();
 	}
 
 	async function addNote(event: SubmitEvent) {

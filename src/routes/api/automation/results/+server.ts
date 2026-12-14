@@ -1,5 +1,5 @@
 import type { RequestHandler } from './$types';
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { unauthorized, badRequest, notFound, payloadTooLarge } from '#lib/server/errors.ts';
 import { db } from '#lib/server/db/index.ts';
 import {
@@ -287,7 +287,7 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 
 	cacheDeleteProjectAnalytics(projectId);
-	return json({
+	return Response.json({
 		runId,
 		matched,
 		unmatched,

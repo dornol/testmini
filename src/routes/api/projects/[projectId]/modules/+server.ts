@@ -1,4 +1,4 @@
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db, col } from '#lib/server/db/index.ts';
 import { module, moduleTestCase } from '#lib/server/db/schema.ts';
 import { eq, and, sql } from 'drizzle-orm';
@@ -38,7 +38,7 @@ export const GET = withProjectAccess(async ({ projectId }) => {
 		.where(eq(module.projectId, projectId))
 		.orderBy(module.sortOrder, module.name);
 
-	return json(modules);
+	return Response.json(modules);
 });
 
 export const POST = withProjectRole(
@@ -66,6 +66,6 @@ export const POST = withProjectRole(
 
 		if (!created) error(500, 'Failed to create module');
 
-		return json(created, { status: 201 });
+		return Response.json(created, { status: 201 });
 	}
 );

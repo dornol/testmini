@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { testCase, testRun, testExecution } from '#lib/server/db/schema.ts';
 import { eq, and, inArray } from 'drizzle-orm';
@@ -84,6 +84,6 @@ export const POST = withProjectRole(
 		});
 
 		cacheDeleteProjectAnalytics(projectId);
-		return json({ runId: result.id, executionCount: validCases.length }, { status: 201 });
+		return Response.json({ runId: result.id, executionCount: validCases.length }, { status: 201 });
 	}
 );

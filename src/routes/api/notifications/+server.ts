@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { notification } from '#lib/server/db/schema.ts';
 import { withAuth } from '#lib/server/api-handler.ts';
@@ -57,5 +56,5 @@ export const GET = withAuth(async ({ user, url }) => {
 	const items = hasMore ? rows.slice(0, limit) : rows;
 	const nextCursor = hasMore ? String(items[items.length - 1].id) : null;
 
-	return json({ items, nextCursor, hasMore });
+	return Response.json({ items, nextCursor, hasMore });
 });

@@ -4,7 +4,7 @@
 	import { isInteractiveTarget } from '#lib/utils.ts';
 	import PageHeader from '#lib/components/patterns/PageHeader.svelte';
 	import StatusFilter from '#lib/components/patterns/StatusFilter.svelte';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { goto, refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import { toast } from 'svelte-sonner';
 	import * as Table from '#lib/components/ui/table/index.js';
@@ -119,7 +119,7 @@
 			});
 			editDialogOpen = false;
 			toast.success(m.tr_updated());
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			// error toast handled by apiPatch
 		} finally {
@@ -170,7 +170,7 @@
 			await apiDelete(`/api/projects/${data.project.id}/test-runs/${deleteRunId}`);
 			deleteDialogOpen = false;
 			toast.success(m.tr_deleted());
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			// error toast handled by apiDelete
 		} finally {

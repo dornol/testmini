@@ -1,4 +1,4 @@
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { user, projectMember, teamMember } from '#lib/server/db/schema.ts';
 import { withAuth } from '#lib/server/api-handler.ts';
@@ -50,7 +50,7 @@ export const GET = withAuth(async ({ url, user: currentUser }) => {
 	}
 
 	if (!q || q.length < 2) {
-		return json({ data: [] });
+		return Response.json({ data: [] });
 	}
 
 	if (q.length > MAX_QUERY_LENGTH) {
@@ -102,5 +102,5 @@ export const GET = withAuth(async ({ url, user: currentUser }) => {
 		.limit(10)
 		.offset(offset);
 
-	return json({ data: users });
+	return Response.json({ data: users });
 });

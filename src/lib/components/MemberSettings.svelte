@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { enhance, type SubmitFunction } from '$app/forms';
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
 	import { Table } from '#lib/components/ui/table/index.ts';
 	import * as Dialog from '#lib/components/ui/dialog/index.ts';
@@ -153,7 +153,7 @@
 					if (result.type === 'redirect') {
 						await update();
 					} else if (result.type === 'success') {
-						await invalidateAll();
+						await refreshAll();
 						if (action === 'add') {
 							toast.success(m.members_added());
 							addOpen = false;

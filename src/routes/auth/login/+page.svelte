@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { authClient } from '#lib/auth-client.ts';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { goto, refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import EyeIcon from '@lucide/svelte/icons/eye';
 	import EyeOffIcon from '@lucide/svelte/icons/eye-off';
@@ -53,7 +53,7 @@
 			}
 
 			toast.success(m.auth_welcome_back());
-			await invalidateAll();
+			await refreshAll();
 			await goto('/projects');
 		} catch {
 			await fail(m.auth_login_error());

@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { issueLink, issueTrackerConfig, testCase } from '#lib/server/db/schema.ts';
 import { and, eq } from 'drizzle-orm';
@@ -100,6 +100,6 @@ export const POST = withProjectRole(
 			}
 		}
 
-		return json({ success: true, state });
+		return Response.json({ success: true, state });
 	}
 );

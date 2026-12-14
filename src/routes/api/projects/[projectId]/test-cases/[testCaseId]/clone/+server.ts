@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db, findTestCaseWithLatestVersion } from '#lib/server/db/index.ts';
 import { tag, testCase, testCaseVersion, testCaseTag } from '#lib/server/db/schema.ts';
 import { eq, and, sql } from 'drizzle-orm';
@@ -105,6 +105,6 @@ export const POST = withProjectRole(
 		});
 
 		cacheDeleteProjectAnalytics(projectId);
-		return json({ success: true, ...cloned });
+		return Response.json({ success: true, ...cloned });
 	}
 );

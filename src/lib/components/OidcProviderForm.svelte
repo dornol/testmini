@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { enhance, type SubmitFunction } from '$app/forms';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { goto, refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import { toast } from 'svelte-sonner';
 	import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
@@ -144,7 +144,7 @@
 				} else if (result.type === 'success') {
 					toast.success(m.oidc_provider_updated());
 					clientSecret = '';
-					await invalidateAll();
+					await refreshAll();
 				} else {
 					error = parseError(result.type === 'failure' ? result.data?.error : undefined);
 					await tick();
@@ -182,7 +182,7 @@
 				) {
 					// Not a failure: the server disabled the provider as promised in the dialog.
 					deleteOpen = false;
-					await invalidateAll();
+					await refreshAll();
 					toast.success(m.oidc_provider_disabled());
 				} else {
 					deleteError = parseError(

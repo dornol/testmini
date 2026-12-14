@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { issueLink, issueTrackerConfig, testCase } from '#lib/server/db/schema.ts';
 import { and, eq } from 'drizzle-orm';
@@ -62,7 +62,7 @@ export const POST = withProjectRole(
 
 				return updatedLink;
 			});
-			return json({ ...updated, statusCategory: result.statusCategory });
+			return Response.json({ ...updated, statusCategory: result.statusCategory });
 		}
 
 		const [updated] = await db
@@ -74,6 +74,6 @@ export const POST = withProjectRole(
 			error(404, 'Issue link not found');
 		}
 
-		return json({ ...updated, statusCategory: result.statusCategory });
+		return Response.json({ ...updated, statusCategory: result.statusCategory });
 	}
 );

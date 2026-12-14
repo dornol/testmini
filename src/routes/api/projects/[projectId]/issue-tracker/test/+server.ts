@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { issueTrackerConfig } from '#lib/server/db/schema.ts';
 import { eq } from 'drizzle-orm';
@@ -16,7 +15,7 @@ export const POST = withProjectRole(['PROJECT_ADMIN'], async ({ projectId }) => 
 	}
 
 	if (!config.enabled) {
-		return json({ ok: false, message: 'Issue tracker is disabled' });
+		return Response.json({ ok: false, message: 'Issue tracker is disabled' });
 	}
 
 	const result = await testConnection({
@@ -27,5 +26,5 @@ export const POST = withProjectRole(['PROJECT_ADMIN'], async ({ projectId }) => 
 		customTemplate: config.customTemplate as Record<string, unknown> | null
 	});
 
-	return json(result);
+	return Response.json(result);
 });

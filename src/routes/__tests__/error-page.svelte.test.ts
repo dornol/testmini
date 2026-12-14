@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { invalidateAll } from '$app/navigation';
+import { refreshAll } from '$app/navigation';
 import { overwriteGetLocale } from '#lib/paraglide/runtime.js';
 import ErrorPage from '../+error.svelte';
 
@@ -20,7 +20,7 @@ function show(status: number, message: string | null, locale: 'ko' | 'en' = 'ko'
 
 describe('error page', () => {
 	beforeEach(() => {
-		vi.mocked(invalidateAll).mockClear();
+		vi.mocked(refreshAll).mockClear();
 	});
 
 	it.each([
@@ -47,7 +47,7 @@ describe('error page', () => {
 		expect(screen.getByText('문제가 발생했습니다')).toBeTruthy();
 		expect(screen.queryByText(/ECONNREFUSED/)).toBeNull();
 		await userEvent.click(screen.getByRole('button', { name: '다시 시도' }));
-		expect(invalidateAll).toHaveBeenCalledTimes(1);
+		expect(refreshAll).toHaveBeenCalledTimes(1);
 	});
 
 	it('keeps the server text for other client errors and falls back when there is none', () => {

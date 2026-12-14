@@ -1,4 +1,4 @@
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { savedFilter } from '#lib/server/db/schema.ts';
 import { and, eq, asc } from 'drizzle-orm';
@@ -109,7 +109,7 @@ export const GET = withProjectAccess(async ({ user, projectId, url }) => {
 		)
 		.orderBy(asc(savedFilter.sortOrder), asc(savedFilter.name));
 
-	return json(filters);
+	return Response.json(filters);
 });
 
 export const POST = withProjectAccess(async ({ request, user, projectId }) => {
@@ -155,5 +155,5 @@ export const POST = withProjectAccess(async ({ request, user, projectId }) => {
 
 	if (!created) error(500, 'Failed to create saved filter');
 
-	return json(created, { status: 201 });
+	return Response.json(created, { status: 201 });
 });

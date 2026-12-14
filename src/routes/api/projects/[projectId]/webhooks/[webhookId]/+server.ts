@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { badRequest } from '#lib/server/errors.ts';
 import { db } from '#lib/server/db/index.ts';
 import { projectWebhook } from '#lib/server/db/schema.ts';
@@ -38,7 +38,7 @@ export const PATCH = withProjectRole(['PROJECT_ADMIN'], async ({ request, params
 		.returning();
 	if (!updated) error(404, 'Webhook not found');
 
-	return json({
+	return Response.json({
 		id: updated.id,
 		name: updated.name,
 		url: updated.url,
@@ -63,5 +63,5 @@ export const DELETE = withProjectRole(['PROJECT_ADMIN'], async ({ params, projec
 
 	if (!deleted) error(404, 'Webhook not found');
 
-	return json({ success: true });
+	return Response.json({ success: true });
 });

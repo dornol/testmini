@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { testRun } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
@@ -55,7 +55,7 @@ export const PATCH = withProjectRole(
 		if (!updated) error(404, 'Test run not found');
 
 		cacheDeleteProjectAnalytics(projectId);
-		return json({ success: true });
+		return Response.json({ success: true });
 	}
 );
 
@@ -79,5 +79,5 @@ export const DELETE = withProjectRole(['PROJECT_ADMIN'], async ({ params, projec
 	if (!deleted) error(404, 'Test run not found');
 
 	cacheDeleteProjectAnalytics(projectId);
-	return json({ success: true });
+	return Response.json({ success: true });
 });

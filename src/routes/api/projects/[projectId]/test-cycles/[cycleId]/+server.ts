@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { testCycle, testRun, testExecution, user } from '#lib/server/db/schema.ts';
 import { eq, and, sql } from 'drizzle-orm';
@@ -50,7 +49,7 @@ export const GET = withProjectAccess(async ({ params, projectId }) => {
 	const totalTests = runs.reduce((s, r) => s + r.total, 0);
 	const totalPassed = runs.reduce((s, r) => s + r.passed, 0);
 
-	return json({
+	return Response.json({
 		...cycle,
 		runs,
 		summary: {
@@ -92,7 +91,7 @@ export const PUT = withProjectRole(
 			.returning();
 
 		if (!updated) return notFound('Test cycle not found');
-		return json(updated);
+		return Response.json(updated);
 	}
 );
 
@@ -105,5 +104,5 @@ export const DELETE = withProjectRole(['PROJECT_ADMIN'], async ({ params, projec
 		.returning({ id: testCycle.id });
 
 	if (!deleted) return notFound('Test cycle not found');
-	return json({ success: true });
+	return Response.json({ success: true });
 });

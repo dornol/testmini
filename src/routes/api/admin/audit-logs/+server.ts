@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { badRequest, forbidden } from '#lib/server/errors.ts';
 import { db } from '#lib/server/db/index.ts';
@@ -111,7 +110,7 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 
 	const total = totalResult[0]?.total ?? 0;
 
-	return json({
+	return Response.json({
 		data: logs,
 		meta: {
 			page,

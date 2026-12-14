@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { testRun } from '#lib/server/db/schema.ts';
 import { eq, and, type Column } from 'drizzle-orm';
@@ -119,7 +119,7 @@ export async function deleteResource(
 	if (!deleted) {
 		error(404, `${label} not found`);
 	}
-	return json({ success: true });
+	return Response.json({ success: true });
 }
 
 /**

@@ -1,4 +1,4 @@
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db, col } from '#lib/server/db/index.ts';
 import {
 	project,
@@ -83,7 +83,7 @@ export const GET = withAuth(async ({ user, url }) => {
 
 	const total = totalResult[0]?.total ?? 0;
 
-	return json({
+	return Response.json({
 		data: projects,
 		meta: {
 			page,
@@ -234,5 +234,5 @@ export const POST = withAuth(async ({ user, request }) => {
 		metadata: { name: newProject.name }
 	});
 
-	return json({ data: newProject }, { status: 201 });
+	return Response.json({ data: newProject }, { status: 201 });
 });

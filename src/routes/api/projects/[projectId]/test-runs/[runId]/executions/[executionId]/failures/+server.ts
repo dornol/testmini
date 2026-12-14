@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import {
 	testFailureDetail,
@@ -71,7 +71,7 @@ export const GET = withProjectRole(
 			)
 			.orderBy(testFailureDetail.createdAt);
 
-		return json({ failures });
+		return Response.json({ failures });
 	}
 );
 
@@ -152,7 +152,7 @@ export const POST = withProjectRole(
 		}
 
 		cacheDeleteProjectAnalytics(projectId);
-		return json({ success: true });
+		return Response.json({ success: true });
 	}
 );
 

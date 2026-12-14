@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { badRequest, validationError } from '#lib/server/errors.ts';
 import { db } from '#lib/server/db/index.ts';
 import {
@@ -57,7 +57,7 @@ export const GET = withProjectAccess(async ({ params, projectId }) => {
 			.orderBy(testRun.createdAt)
 	]);
 
-	return json({
+	return Response.json({
 		...plan,
 		createdByName: creator?.name ?? '',
 		items,
@@ -131,7 +131,7 @@ export const PATCH = withProjectRole(
 
 		if (!updated) error(404, 'Plan not found');
 
-		return json(updated);
+		return Response.json(updated);
 	}
 );
 
@@ -153,5 +153,5 @@ export const DELETE = withProjectRole(['PROJECT_ADMIN'], async ({ params, projec
 
 	if (!deleted) error(404, 'Plan not found');
 
-	return json({ success: true });
+	return Response.json({ success: true });
 });

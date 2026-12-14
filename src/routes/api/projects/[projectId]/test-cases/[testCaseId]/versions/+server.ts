@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { testCaseVersion, user } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
@@ -68,5 +68,5 @@ export const GET = withProjectAccess(async ({ params, url, projectId }) => {
 		error(404, 'One or both versions not found');
 	}
 
-	return json({ v1: ver1Row, v2: ver2Row });
+	return Response.json({ v1: ver1Row, v2: ver2Row });
 });

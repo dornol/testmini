@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { withProjectRole } from '#lib/server/api-handler.ts';
 import { db } from '#lib/server/db/index.ts';
 import { sharedReport } from '#lib/server/db/schema.ts';
@@ -15,5 +15,5 @@ export const DELETE = withProjectRole(['PROJECT_ADMIN', 'QA'], async ({ params, 
 
 	if (!deleted) error(404, 'Shared report not found');
 
-	return json({ success: true });
+	return Response.json({ success: true });
 });

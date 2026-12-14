@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { enhance, type SubmitFunction } from '$app/forms';
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -63,7 +63,7 @@
 			try {
 				if (result.type === 'success') {
 					toast.success(m.profile_name_updated());
-					await invalidateAll();
+					await refreshAll();
 				} else {
 					const raw = result.type === 'failure' ? result.data?.error : undefined;
 					nameError =
@@ -133,7 +133,7 @@
 				if (result.type === 'success') {
 					toast.success(m.profile_password_updated());
 					currentPassword = newPassword = confirmPassword = '';
-					await invalidateAll();
+					await refreshAll();
 				} else {
 					const [field, message] = passwordFailure(
 						result.type === 'failure' ? result.data?.passwordError : undefined
@@ -166,7 +166,7 @@
 			if (prefLocale) setLocale(prefLocale as 'ko' | 'en');
 			if (prefTheme) setMode(prefTheme as 'light' | 'dark' | 'system');
 			toast.success(m.profile_preferences_saved());
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			// error toast handled by apiPut
 		} finally {

@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { validationError } from '#lib/server/errors.ts';
 import { db } from '#lib/server/db/index.ts';
 import {
@@ -148,6 +148,6 @@ export const POST = withProjectRole(
 		});
 
 		cacheDeleteProjectAnalytics(projectId);
-		return json({ runId: newRun.id }, { status: 201 });
+		return Response.json({ runId: newRun.id }, { status: 201 });
 	}
 );

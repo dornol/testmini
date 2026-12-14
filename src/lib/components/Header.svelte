@@ -6,7 +6,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import { authClient } from '#lib/auth-client.ts';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { goto, refreshAll } from '$app/navigation';
 
 	import logo from '#lib/assets/logo.svg';
 
@@ -26,7 +26,7 @@
 
 	async function handleLogout() {
 		await authClient.signOut();
-		await invalidateAll();
+		await refreshAll();
 		goto('/auth/login');
 	}
 

@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { customField } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
@@ -24,7 +24,7 @@ export const PATCH = withProjectRole(['PROJECT_ADMIN'], async ({ params, request
 	if (fieldOrError.sortOrder !== undefined) updates.sortOrder = fieldOrError.sortOrder;
 
 	if (Object.keys(updates).length === 0) {
-		return json(existing);
+		return Response.json(existing);
 	}
 
 	const [updated] = await db
@@ -35,7 +35,7 @@ export const PATCH = withProjectRole(['PROJECT_ADMIN'], async ({ params, request
 
 	if (!updated) error(404, 'Custom field not found');
 
-	return json(updated);
+	return Response.json(updated);
 });
 
 export const DELETE = withProjectRole(['PROJECT_ADMIN'], async ({ params, projectId }) => {
@@ -52,5 +52,5 @@ export const DELETE = withProjectRole(['PROJECT_ADMIN'], async ({ params, projec
 		.returning({ id: customField.id });
 	if (!deleted) error(404, 'Custom field not found');
 
-	return json({ success: true });
+	return Response.json({ success: true });
 });

@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { savedFilter } from '#lib/server/db/schema.ts';
 import { and, eq } from 'drizzle-orm';
@@ -134,7 +133,7 @@ export const PATCH = withProjectAccess(async ({ request, user, projectId, params
 		.returning();
 	if (!updated) return notFound('Saved filter not found');
 
-	return json(updated);
+	return Response.json(updated);
 });
 
 export const DELETE = withProjectAccess(async ({ user, projectId, params }) => {
@@ -155,5 +154,5 @@ export const DELETE = withProjectAccess(async ({ user, projectId, params }) => {
 		.returning();
 	if (!deleted) return notFound('Saved filter not found');
 
-	return json({ success: true });
+	return Response.json({ success: true });
 });

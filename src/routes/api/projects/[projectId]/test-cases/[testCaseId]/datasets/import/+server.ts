@@ -1,4 +1,4 @@
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { testCaseParameter, testCaseDataSet } from '#lib/server/db/schema.ts';
 import { eq, asc } from 'drizzle-orm';
@@ -141,6 +141,6 @@ export const POST = withProjectRole(
 			}
 		});
 
-		return json({ imported: dataSets.length });
+		return Response.json({ imported: dataSets.length });
 	}
 );

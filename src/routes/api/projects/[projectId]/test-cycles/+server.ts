@@ -1,4 +1,4 @@
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db, col } from '#lib/server/db/index.ts';
 import { testCycle, testRun, user } from '#lib/server/db/schema.ts';
 import { eq, and, sql } from 'drizzle-orm';
@@ -37,7 +37,7 @@ export const GET = withProjectAccess(async ({ projectId, url }) => {
 		.where(and(...conditions))
 		.orderBy(testCycle.cycleNumber);
 
-	return json(cycles);
+	return Response.json(cycles);
 });
 
 export const POST = withProjectRole(
@@ -77,6 +77,6 @@ export const POST = withProjectRole(
 
 		if (!created) error(500, 'Failed to create test cycle');
 
-		return json(created, { status: 201 });
+		return Response.json(created, { status: 201 });
 	}
 );

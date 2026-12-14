@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { withProjectRole } from '#lib/server/api-handler.ts';
 import { db } from '#lib/server/db/index.ts';
 import { reportSchedule } from '#lib/server/db/schema.ts';
@@ -52,7 +52,7 @@ export const PATCH = withProjectRole(['PROJECT_ADMIN'], async ({ request, params
 		removeJob(updated.id);
 	}
 
-	return json(updated);
+	return Response.json(updated);
 });
 
 export const DELETE = withProjectRole(['PROJECT_ADMIN'], async ({ params, projectId }) => {
@@ -67,5 +67,5 @@ export const DELETE = withProjectRole(['PROJECT_ADMIN'], async ({ params, projec
 
 	removeJob(scheduleId);
 
-	return json({ success: true });
+	return Response.json({ success: true });
 });

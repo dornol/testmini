@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { testCase, approvalHistory, projectMember } from '#lib/server/db/schema.ts';
 import { user as userTable } from '#lib/server/db/schema.ts';
@@ -39,7 +39,7 @@ export const GET = withProjectAccess(async ({ params, projectId }) => {
 		.where(eq(approvalHistory.testCaseId, testCaseId))
 		.orderBy(desc(approvalHistory.createdAt));
 
-	return json({
+	return Response.json({
 		approvalStatus: tc.approvalStatus,
 		history
 	});
@@ -131,7 +131,7 @@ export const POST = withProjectRole(
 		}
 
 		cacheDeleteProjectAnalytics(projectId);
-		return json({
+		return Response.json({
 			approvalStatus: transition.to,
 			fromStatus
 		});

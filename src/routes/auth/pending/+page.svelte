@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { authClient } from '#lib/auth-client.ts';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { goto, refreshAll } from '$app/navigation';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import * as m from '#lib/paraglide/messages.js';
@@ -16,7 +16,7 @@
 		notice = null;
 		try {
 			// An approved user is redirected by the load function.
-			await invalidateAll();
+			await refreshAll();
 			notice = { kind: 'status', text: m.pending_still() };
 		} catch {
 			notice = { kind: 'error', text: m.pending_check_failed() };
@@ -31,7 +31,7 @@
 		notice = null;
 		try {
 			await authClient.signOut();
-			await invalidateAll();
+			await refreshAll();
 			await goto('/auth/login');
 		} catch {
 			notice = { kind: 'error', text: m.pending_logout_failed() };

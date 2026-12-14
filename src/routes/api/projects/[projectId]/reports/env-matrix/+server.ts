@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { testRun, testExecution, testCase, testCaseVersion } from '#lib/server/db/schema.ts';
 import { eq, and, inArray } from 'drizzle-orm';
@@ -100,7 +99,7 @@ export const GET = withProjectAccess(async ({ projectId, url }) => {
 		return statuses.includes('FAIL') && statuses.includes('PASS');
 	});
 
-	return json({
+	return Response.json({
 		environments: runs.map((r) => r.environment),
 		runs: runs.map((r) => ({ id: r.id, name: r.name, environment: r.environment })),
 		matrix: Array.from(matrixMap.values()),

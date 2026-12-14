@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { testPlan, testPlanSignoff, user, projectMember } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
@@ -30,7 +30,7 @@ export const GET = withProjectAccess(async ({ params, projectId }) => {
 		.where(eq(testPlanSignoff.testPlanId, planId))
 		.orderBy(testPlanSignoff.createdAt);
 
-	return json(signoffs);
+	return Response.json(signoffs);
 });
 
 export const POST = withProjectRole(
@@ -92,6 +92,6 @@ export const POST = withProjectRole(
 			}
 		}
 
-		return json(signoff, { status: 201 });
+		return Response.json(signoff, { status: 201 });
 	}
 );

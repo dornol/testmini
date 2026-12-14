@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { withProjectAccess, withProjectRole } from '#lib/server/api-handler.ts';
 import { db } from '#lib/server/db/index.ts';
 import { sharedReport } from '#lib/server/db/schema.ts';
@@ -58,7 +58,7 @@ export const GET = withProjectAccess(async ({ projectId }) => {
 		.where(eq(sharedReport.projectId, projectId))
 		.orderBy(sharedReport.createdAt);
 
-	return json(reports);
+	return Response.json(reports);
 });
 
 export const POST = withProjectRole(
@@ -111,6 +111,6 @@ export const POST = withProjectRole(
 
 		if (!report) error(500, 'Failed to create shared report');
 
-		return json(report, { status: 201 });
+		return Response.json(report, { status: 201 });
 	}
 );

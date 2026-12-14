@@ -1,4 +1,4 @@
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { sharedDataSet } from '#lib/server/db/schema.ts';
 import { eq, asc } from 'drizzle-orm';
@@ -20,7 +20,7 @@ export const GET = withProjectAccess(async ({ projectId }) => {
 		.where(eq(sharedDataSet.projectId, projectId))
 		.orderBy(asc(sharedDataSet.name));
 
-	return json(dataSets);
+	return Response.json(dataSets);
 });
 
 export const POST = withProjectRole(
@@ -55,6 +55,6 @@ export const POST = withProjectRole(
 			error(500, 'Failed to create shared data set');
 		}
 
-		return json(ds, { status: 201 });
+		return Response.json(ds, { status: 201 });
 	}
 );

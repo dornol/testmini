@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db, findTestCaseWithLatestVersion } from '#lib/server/db/index.ts';
 import { testCase, testCaseVersion, user, customField } from '#lib/server/db/schema.ts';
 import { eq, and, desc } from 'drizzle-orm';
@@ -38,7 +38,7 @@ export const GET = withProjectAccess(async ({ params, projectId }) => {
 	const { assignedTags, projectTags, assignedAssignees, projectMembers } =
 		await loadTestCaseMetadata(testCaseId, projectId);
 
-	return json({
+	return Response.json({
 		testCase: {
 			id: tc.id,
 			key: tc.key,
@@ -172,7 +172,7 @@ export const PATCH = withProjectRole(
 		}
 
 		cacheDeleteProjectAnalytics(projectId);
-		return json({ success: true });
+		return Response.json({ success: true });
 	}
 );
 
@@ -232,7 +232,7 @@ export const PUT = withProjectRole(
 		});
 
 		cacheDeleteProjectAnalytics(projectId);
-		return json({ success: true });
+		return Response.json({ success: true });
 	}
 );
 
@@ -249,5 +249,5 @@ export const DELETE = withProjectRole(['PROJECT_ADMIN'], async ({ params, projec
 	}
 
 	cacheDeleteProjectAnalytics(projectId);
-	return json({ success: true });
+	return Response.json({ success: true });
 });

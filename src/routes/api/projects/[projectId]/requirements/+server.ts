@@ -1,4 +1,4 @@
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { requirement, requirementTestCase } from '#lib/server/db/schema.ts';
 import { eq, sql, desc, inArray } from 'drizzle-orm';
@@ -26,7 +26,7 @@ export const GET = withProjectAccess(async ({ projectId }) => {
 		.where(eq(requirement.projectId, projectId))
 		.orderBy(desc(requirement.createdAt));
 
-	if (reqs.length === 0) return json([]);
+	if (reqs.length === 0) return Response.json([]);
 
 	const reqIds = reqs.map((r) => r.id);
 
@@ -79,7 +79,7 @@ export const GET = withProjectAccess(async ({ projectId }) => {
 		};
 	});
 
-	return json(result);
+	return Response.json(result);
 });
 
 export const POST = withProjectRole(
@@ -103,6 +103,6 @@ export const POST = withProjectRole(
 
 		if (!created) error(500, 'Failed to create requirement');
 
-		return json(created, { status: 201 });
+		return Response.json(created, { status: 201 });
 	}
 );

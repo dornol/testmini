@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.ts';
 import { issueLink } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
@@ -26,7 +26,7 @@ export const PATCH = withProjectRole(
 			.returning();
 		if (!updated) error(404, 'Issue link not found');
 
-		return json({
+		return Response.json({
 			id: updated.id,
 			testCaseId: updated.testCaseId,
 			testExecutionId: updated.testExecutionId,
@@ -56,6 +56,6 @@ export const DELETE = withProjectRole(
 			.returning({ id: issueLink.id });
 		if (!deleted) error(404, 'Issue link not found');
 
-		return json({ success: true });
+		return Response.json({ success: true });
 	}
 );

@@ -1,4 +1,4 @@
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { validationError } from '#lib/server/errors.ts';
 import { db, col } from '#lib/server/db/index.ts';
 import { testPlan, testPlanTestCase, testRun, user } from '#lib/server/db/schema.ts';
@@ -82,7 +82,7 @@ export const GET = withProjectAccess(async ({ projectId, url }) => {
 		)
 		.orderBy(testPlan.createdAt);
 
-	return json(plans);
+	return Response.json(plans);
 });
 
 export const POST = withProjectRole(
@@ -137,6 +137,6 @@ export const POST = withProjectRole(
 			return created;
 		});
 
-		return json({ id: plan.id }, { status: 201 });
+		return Response.json({ id: plan.id }, { status: 201 });
 	}
 );

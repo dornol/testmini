@@ -38,6 +38,25 @@ const MODES = [
 		viewport: { width: 1440, height: 1500 },
 		colorScheme: 'dark' as const,
 		locale: 'en'
+	},
+	{
+		name: 'en-light-768',
+		viewport: { width: 768, height: 1500 },
+		colorScheme: 'light' as const,
+		locale: 'en'
+	},
+	{
+		name: 'en-light-1440',
+		viewport: { width: 1440, height: 1500 },
+		colorScheme: 'light' as const,
+		locale: 'en'
+	},
+	// With reduced motion, nothing may still be animating once the page has settled.
+	{
+		name: 'reduced-1440',
+		viewport: { width: 1440, height: 1500 },
+		colorScheme: 'light' as const,
+		reducedMotion: 'reduce' as const
 	}
 ];
 
@@ -354,6 +373,14 @@ test.describe.serial('Dark mode and 200% zoom sweep', () => {
 
 	async function check(page: Page, mode: string, path: string) {
 		progress(`${mode} ${path}`);
+		if (mode.startsWith('reduced-')) {
+			await page.emulateMedia({ reducedMotion: 'reduce' });
+			// Without this, a mode that silently is not reduced would pass every page.
+			expect(
+				await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches),
+				'reduced motion is on'
+			).toBe(true);
+		}
 		await page.goto(path, { waitUntil: 'load' });
 		// Some screens keep a live (SSE) connection open, so "networkidle" never arrives.
 		// Auth pages have no <main>, so wait for any heading instead.
@@ -430,6 +457,27 @@ test.describe.serial('Dark mode and 200% zoom sweep', () => {
 				path,
 				issue: `layout x${layout.length}: ${layout.slice(0, 3).join(' | ')}`
 			});
+		if (mode.startsWith('reduced-')) {
+			const running = await page.evaluate(() =>
+				document
+					.getAnimations()
+					.filter((a) => a.playState === 'running')
+					.map((a) => {
+						const effect = a.effect as KeyframeEffect | null;
+						const name =
+							(a as CSSAnimation).animationName ??
+							(a as CSSTransition).transitionProperty ??
+							'animation';
+						return `${name} on ${effect?.target?.tagName.toLowerCase() ?? '?'} ${effect?.getTiming().duration}ms`;
+					})
+			);
+			if (running.length)
+				findings.push({
+					mode,
+					path,
+					issue: `still animating under reduced motion x${running.length}: ${running.slice(0, 3).join(' | ')}`
+				});
+		}
 		if (mode.startsWith('en-')) {
 			const korean = await koreanTextIn(page, 'body');
 			if (korean.length)
@@ -458,7 +506,11 @@ test.describe.serial('Dark mode and 200% zoom sweep', () => {
 
 	for (const mode of MODES) {
 		test.describe(mode.name, () => {
-			test.use({ viewport: mode.viewport, colorScheme: mode.colorScheme });
+			test.use({
+				viewport: mode.viewport,
+				colorScheme: mode.colorScheme,
+				...('reducedMotion' in mode ? { reducedMotion: mode.reducedMotion } : {})
+			});
 			test.beforeEach(async ({ context, baseURL }) => {
 				if ('locale' in mode) await context.addCookies([localeCookie(mode.locale!, baseURL!)]);
 			});
@@ -722,11 +774,135 @@ test.describe.serial('Dark mode and 200% zoom sweep', () => {
 		});
 	}
 
+	// ── Keyboard only ─────────────────────────────────────────────────────────────────────────
+	// Tabs through a screen from the top and checks every stop: it is visible, not covered, shows
+	// a focus indicator, and the walk ends (focus leaves the page) instead of looping or trapping.
+	async function keyboardTraversal(page: Page, mode: string, path: string) {
+		progress(`keyboard ${mode} ${path}`);
+		await page.goto(path, { waitUntil: 'load' });
+		await page.getByRole('heading').first().waitFor({ timeout: 30_000 });
+		await page.waitForTimeout(600);
+		await page.evaluate(() => {
+			(document.activeElement as HTMLElement | null)?.blur();
+			window.scrollTo(0, 0);
+		});
+		const problems = new Map<string, string>();
+		const seen = new Set<number>();
+		let stops = 0;
+		let ended = false;
+		for (let i = 0; i < 200; i++) {
+			await page.keyboard.press('Tab');
+			const stop = await page.evaluate(() => {
+				const el = document.activeElement as HTMLElement | null;
+				if (!el || el === document.body || el === document.documentElement) return null;
+				const all = Array.from(document.querySelectorAll('*'));
+				const id = all.indexOf(el);
+				const label = (
+					el.getAttribute('aria-label') ||
+					el.textContent ||
+					el.getAttribute('placeholder') ||
+					el.getAttribute('name') ||
+					''
+				)
+					.replace(/\s+/g, ' ')
+					.trim()
+					.slice(0, 28);
+				const describe = `${el.tagName.toLowerCase()}${label ? ` "${label}"` : ''}${
+					typeof el.className === 'string' && el.className
+						? ` .${el.className.trim().split(/\s+/).slice(0, 3).join('.')}`
+						: ''
+				}${el.getAttribute('role') ? ` [role=${el.getAttribute('role')}]` : ''}`;
+				const box = el.getBoundingClientRect();
+				const cs = getComputedStyle(el);
+				// A control hidden on purpose (sr-only) with a visible stand-in next to it, such as a
+				// colour swatch for a radio button: the stand-in has to show the focus instead.
+				const tiny = box.width <= 1 && box.height <= 1;
+				const proxy = tiny
+					? (el.closest('label')?.querySelector(':scope > :not(input)') as HTMLElement | null)
+					: null;
+				const hidden =
+					(!proxy && (!box.width || !box.height)) ||
+					cs.visibility === 'hidden' ||
+					el.closest('[aria-hidden=true], [inert]') !== null;
+				// Whatever is on top at the centre of the element must be the element itself.
+				const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+				const covered =
+					!hidden && !proxy && !!top && top !== el && !el.contains(top) && !top.contains(el);
+				const style = (e: HTMLElement) => {
+					const c = getComputedStyle(e);
+					return [
+						c.outlineStyle,
+						c.outlineWidth,
+						c.outlineColor,
+						c.boxShadow,
+						c.borderTopColor,
+						c.backgroundColor,
+						c.color,
+						c.textDecorationLine
+					].join('|');
+				};
+				const shown = proxy ?? el;
+				const focused = style(shown);
+				el.blur();
+				const plain = style(shown);
+				el.focus({ preventScroll: true });
+				return { id, describe, hidden, covered, indicator: focused !== plain };
+			});
+			if (!stop) {
+				if (stops > 0) {
+					ended = true;
+					break;
+				}
+				continue;
+			}
+			if (seen.has(stop.id)) {
+				ended = true;
+				break;
+			}
+			seen.add(stop.id);
+			stops++;
+			if (stop.hidden)
+				problems.set(`hidden:${stop.id}`, `focus on a hidden element: ${stop.describe}`);
+			else if (stop.covered)
+				problems.set(`covered:${stop.id}`, `focused element is covered: ${stop.describe}`);
+			if (!stop.indicator && !stop.hidden)
+				problems.set(`indicator:${stop.id}`, `no visible focus indicator: ${stop.describe}`);
+		}
+		if (!stops) problems.set('none', 'no element can be reached with Tab');
+		else if (!ended) problems.set('trap', `Tab did not leave the page within ${stops} stops`);
+		if (problems.size)
+			findings.push({
+				mode,
+				path,
+				issue: `keyboard x${problems.size}: ${[...problems.values()].slice(0, 4).join(' | ')}`
+			});
+	}
+
+	for (const mode of [
+		{ name: 'kbd-1440', viewport: { width: 1440, height: 900 } },
+		{ name: 'kbd-375', viewport: { width: 375, height: 812 } }
+	]) {
+		test(`keyboard traversal ${mode.name}`, async ({ browser, baseURL }) => {
+			test.setTimeout(900_000);
+			const context = await browser.newContext({
+				baseURL,
+				viewport: mode.viewport,
+				storageState: 'e2e/.auth-storage.json'
+			});
+			const page = await context.newPage();
+			const only = process.env.SWEEP_ONLY ? new RegExp(process.env.SWEEP_ONLY) : null;
+			for (const path of paths)
+				if (!only || only.test(path)) await keyboardTraversal(page, mode.name, path);
+			await context.close();
+		});
+	}
+
 	test('the login page too (signed out)', async ({ browser, baseURL }) => {
 		for (const mode of MODES) {
 			const context = await browser.newContext({
 				viewport: mode.viewport,
 				colorScheme: mode.colorScheme,
+				...('reducedMotion' in mode ? { reducedMotion: mode.reducedMotion } : {}),
 				storageState: undefined
 			});
 			if ('locale' in mode) await context.addCookies([localeCookie(mode.locale!, baseURL!)]);

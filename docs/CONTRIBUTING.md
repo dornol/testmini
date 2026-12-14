@@ -502,6 +502,7 @@ CI runs `pnpm test:e2e:build` instead, against the production build: some transf
 - `e2e/global-setup.ts` — Registers a test user, saves auth state
 - `e2e/fixtures/auth.fixture.ts` — Reuses stored auth state
 - `e2e/tests/*.spec.ts` — Test suites (serial execution, shared project state)
+- `e2e/tests/sso-login.spec.ts` — Signs in through an OpenID Connect provider, end to end, against a local stand-in (`e2e/support/fake-idp.ts`). The app only accepts a provider on a public https host, so `e2e/support/sso-preload.mjs` is loaded into the production server (`node --import`, set in the config for `E2E_SERVER=build`) to make the made-up host `idp.test` look public and to send the app's server-side requests for it to the local provider. The spec is skipped against the dev server. It catches a framework upgrade that breaks the redirect, the cookies or the token exchange, but it does not replace one sign-in with a real provider.
 - `RATE_LIMIT_MULTIPLIER` — Set to `20` by `e2e/playwright.config.ts` for the E2E server only. The suite runs from a single IP and would otherwise hit the per-minute API limits (429). If you run your own dev server for E2E, start it with `RATE_LIMIT_MULTIPLIER=20`. Never set it in production.
 
 **Writing a new E2E test:**

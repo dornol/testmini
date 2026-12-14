@@ -8,7 +8,7 @@ const port = Number(new URL(baseURL).port || 5173);
 const useBuild = process.env.E2E_SERVER === 'build';
 // .env is only a local convenience; variables that are already set take precedence over it.
 const serverCommand = useBuild
-	? `PORT=${port} node --env-file-if-exists=.env build/index.js`
+	? `PORT=${port} node --import ./e2e/support/sso-preload.mjs --env-file-if-exists=.env build/index.js`
 	: 'pnpm dev';
 
 export default defineConfig({

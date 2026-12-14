@@ -112,6 +112,15 @@ const settings: Array<{ path: string; buttons: Array<[string, Role[]]> }> = [
 	{ path: '/issue-tracker', buttons: [['설정 저장', PA]] }
 ];
 
+import AxeBuilder from '@axe-core/playwright';
+
+/** Where the screens are looked at: a desktop, a phone, and a desktop zoomed to 200%. */
+const VIEWS = [
+	{ name: '1440px', width: 1440, height: 900 },
+	{ name: '375px', width: 375, height: 800 },
+	{ name: '200% zoom', width: 640, height: 450 }
+] as const;
+
 test.describe.serial('Role-dependent screens', () => {
 	const key = randomUUID().slice(0, 8);
 	const password = randomUUID();
@@ -199,87 +208,106 @@ test.describe.serial('Role-dependent screens', () => {
 			.filter({ visible: true })
 			.count()) > 0;
 
-	for (const role of roles)
-		test(`${role}: list and detail screens offer exactly the allowed actions`, async ({
-			browser,
-			baseURL
-		}) => {
-			test.setTimeout(120_000);
-			const context = await browser.newContext({
-				baseURL,
-				viewport: { width: 1440, height: 900 }
-			});
-			try {
-				const login = await context.request.post('/api/auth/sign-in/email', {
-					data: { email: users.get(role)!.email, password },
-					headers: { origin: baseURL! }
-				});
-				expect(login.ok()).toBe(true);
-				const page = await context.newPage();
-				const mismatches: string[] = [];
-				for (const { resource, create, buttons } of screens) {
-					const [createLabel, createRoles] = create;
-					await page.goto(`/projects/${projectId}/${resource}`);
-					await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible();
-					const createShown =
-						(await visible(page, createLabel, 'button')) ||
-						(await visible(page, createLabel, 'link'));
-					if (createShown !== createRoles.includes(role))
-						mismatches.push(
-							`${resource} list: "${createLabel}" is ${createShown ? 'shown' : 'hidden'} for ${role}`
-						);
+	/** Horizontal overflow and serious axe findings of the screen that is open. */
+	const layoutProblems = async (page: import('@playwright/test').Page, where: string) => {
+		const problems: string[] = [];
+		const overflow = await page.evaluate(
+			() => document.documentElement.scrollWidth - document.documentElement.clientWidth
+		);
+		if (overflow > 0) problems.push(`${where}: horizontal overflow ${overflow}px`);
+		const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+		for (const v of audit.violations)
+			if (['serious', 'critical'].includes(v.impact ?? ''))
+				problems.push(`${where}: axe ${v.id} ${v.nodes[0]?.target.join(' ')}`);
+		return problems;
+	};
 
-					await page.goto(`/projects/${projectId}/${resource}/${detailIds.get(resource)}`);
-					await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible();
-					for (const [name, allowed] of buttons) {
-						const shown = await visible(page, name, 'button');
-						if (shown !== allowed.includes(role))
-							mismatches.push(
-								`${resource} detail: "${name}" is ${shown ? 'shown' : 'hidden'} for ${role}`
-							);
-					}
-				}
-				expect(mismatches).toEqual([]);
-			} finally {
-				await context.close();
-			}
-		});
-
-	for (const role of roles)
-		test(`${role}: settings screens offer exactly the allowed actions`, async ({
-			browser,
-			baseURL
-		}) => {
-			test.setTimeout(120_000);
-			const context = await browser.newContext({
-				baseURL,
-				viewport: { width: 1440, height: 900 }
-			});
-			try {
-				const login = await context.request.post('/api/auth/sign-in/email', {
-					data: { email: users.get(role)!.email, password },
-					headers: { origin: baseURL! }
+	for (const view of VIEWS)
+		for (const role of roles)
+			test(`${view.name} ${role}: list and detail screens offer exactly the allowed actions`, async ({
+				browser,
+				baseURL
+			}) => {
+				test.setTimeout(180_000);
+				const context = await browser.newContext({
+					baseURL,
+					viewport: { width: view.width, height: view.height }
 				});
-				expect(login.ok()).toBe(true);
-				const page = await context.newPage();
-				const mismatches: string[] = [];
-				for (const { path, buttons } of settings) {
-					await page.goto(`/projects/${projectId}/settings${path}`);
-					await expect(
-						page.getByRole('main'),
-						`settings${path} as ${role}: ${page.url()}`
-					).toBeVisible();
-					for (const [name, allowed] of buttons) {
-						const shown = await visible(page, name, 'button');
-						if (shown !== allowed.includes(role))
+				try {
+					const login = await context.request.post('/api/auth/sign-in/email', {
+						data: { email: users.get(role)!.email, password },
+						headers: { origin: baseURL! }
+					});
+					expect(login.ok()).toBe(true);
+					const page = await context.newPage();
+					const mismatches: string[] = [];
+					for (const { resource, create, buttons } of screens) {
+						const [createLabel, createRoles] = create;
+						await page.goto(`/projects/${projectId}/${resource}`);
+						await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible();
+						const createShown =
+							(await visible(page, createLabel, 'button')) ||
+							(await visible(page, createLabel, 'link'));
+						if (createShown !== createRoles.includes(role))
 							mismatches.push(
-								`settings${path}: "${name}" is ${shown ? 'shown' : 'hidden'} for ${role}`
+								`${resource} list: "${createLabel}" is ${createShown ? 'shown' : 'hidden'} for ${role}`
 							);
+						mismatches.push(...(await layoutProblems(page, `${resource} list as ${role}`)));
+
+						await page.goto(`/projects/${projectId}/${resource}/${detailIds.get(resource)}`);
+						await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible();
+						for (const [name, allowed] of buttons) {
+							const shown = await visible(page, name, 'button');
+							if (shown !== allowed.includes(role))
+								mismatches.push(
+									`${resource} detail: "${name}" is ${shown ? 'shown' : 'hidden'} for ${role}`
+								);
+						}
+						mismatches.push(...(await layoutProblems(page, `${resource} detail as ${role}`)));
 					}
+					expect(mismatches).toEqual([]);
+				} finally {
+					await context.close();
 				}
-				expect(mismatches).toEqual([]);
-			} finally {
-				await context.close();
-			}
-		});
+			});
+
+	for (const view of VIEWS)
+		for (const role of roles)
+			test(`${view.name} ${role}: settings screens offer exactly the allowed actions`, async ({
+				browser,
+				baseURL
+			}) => {
+				test.setTimeout(180_000);
+				const context = await browser.newContext({
+					baseURL,
+					viewport: { width: view.width, height: view.height }
+				});
+				try {
+					const login = await context.request.post('/api/auth/sign-in/email', {
+						data: { email: users.get(role)!.email, password },
+						headers: { origin: baseURL! }
+					});
+					expect(login.ok()).toBe(true);
+					const page = await context.newPage();
+					const mismatches: string[] = [];
+					for (const { path, buttons } of settings) {
+						await page.goto(`/projects/${projectId}/settings${path}`);
+						await expect(
+							page.getByRole('main'),
+							`settings${path} as ${role}: ${page.url()}`
+						).toBeVisible();
+						for (const [name, allowed] of buttons) {
+							const shown = await visible(page, name, 'button');
+							if (shown !== allowed.includes(role))
+								mismatches.push(
+									`settings${path}: "${name}" is ${shown ? 'shown' : 'hidden'} for ${role}`
+								);
+						}
+						mismatches.push(...(await layoutProblems(page, `settings${path} as ${role}`)));
+					}
+					expect(mismatches).toEqual([]);
+				} finally {
+					await context.close();
+				}
+			});
 });

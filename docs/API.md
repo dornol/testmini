@@ -2022,6 +2022,33 @@ Submit test results from a CI run. The server:
 
 ---
 
+### Command-line upload
+
+`scripts/testmini-exec.mjs` posts a results file to `POST /api/automation/results`, so a CI job needs no `curl` and JSON building of its own. It needs Node 24 and nothing else.
+
+```bash
+export TESTMINI_URL=https://qa.example.com
+export TESTMINI_API_KEY=tmk_<your-api-key>   # prefer the variable: arguments show up in process lists
+
+node scripts/testmini-exec.mjs --file results.json --name "CI Build #42" --env QA
+some-test-runner --json | node scripts/testmini-exec.mjs --file -
+```
+
+`results.json` is an array of results, or `{ "results": [...] }`, in the shape of the request body above. The script checks the shape before it sends anything.
+
+| Option | Description |
+|---|---|
+| `--file <path or ->` | Results file; `-` reads stdin (required) |
+| `--url`, `--key` | Address and API key, instead of `TESTMINI_URL` and `TESTMINI_API_KEY` |
+| `--name`, `--env` | Run name and environment |
+| `--strict` | Exit `2` when a result matched no test case |
+
+Exit codes: `0` sent, `1` failed (arguments, file, network or a non-2xx answer; the key is never printed), `2` sent, but `--strict` found unmatched keys. The run is created even when keys are unmatched.
+
+It creates a new run each time. Adding results to an existing run needs a session: `PUT .../executions/:id/status` does not accept API keys.
+
+---
+
 ### `POST /api/automation/webhook`
 
 Receive CI/CD build pipeline notifications from GitHub or GitLab. The server parses platform-specific payloads, logs build metadata, and acknowledges the webhook.

@@ -154,4 +154,109 @@ test.describe.serial('Toasts', () => {
 				await context.close();
 			}
 		});
+
+	// Several failures in a row stack their toasts. Collapsed they overlap by design, so what has
+	// to hold is that the newest one is fully readable on top and every one stays on screen;
+	// expanded (pointer over the stack) they must not cover each other.
+	for (const [index, variant] of VARIANTS.entries())
+		if (variant.name.includes('375px') || variant.name.includes('en light 200%'))
+			test(`${variant.name}: toasts that pile up stay on screen, the newest one readable`, async ({
+				browser,
+				baseURL
+			}) => {
+				test.setTimeout(90_000);
+				const text = TEXT[variant.locale];
+				const context = await setup(browser, baseURL!, variant);
+				try {
+					const page = await context.newPage();
+					await page.route('**/approval', (route) =>
+						route.fulfill({
+							status: 500,
+							contentType: 'application/json',
+							body: '{"error":"boom"}'
+						})
+					);
+					await page.goto(`/projects/${projectId}/test-cases/${caseIds[VARIANTS.length + index]}`);
+					const button = page.getByRole('button', { name: text.submit });
+					const toasts = page.locator(TOAST);
+					await expect(async () => {
+						await button.click({ timeout: 2000 });
+						await expect(toasts.first()).toBeVisible({ timeout: 2500 });
+					}).toPass({ timeout: 20_000 });
+					for (let click = 0; click < 4; click++) {
+						await expect(button).toBeEnabled();
+						await button.click();
+					}
+					await expect.poll(() => toasts.count(), { timeout: 5000 }).toBeGreaterThan(2);
+					// The animation of the last arrival must finish before anything is measured.
+					await page.waitForTimeout(700);
+
+					const view = page.viewportSize()!;
+					const boxes = async () => {
+						const all = await toasts.all();
+						const result: { x: number; y: number; width: number; height: number }[] = [];
+						for (const toast of all) {
+							if ((await toast.getAttribute('data-visible')) === 'false') continue;
+							result.push((await toast.boundingBox())!);
+						}
+						return result;
+					};
+					const inside = (b: { x: number; y: number; width: number; height: number }) =>
+						b.x >= -1 &&
+						b.y >= -1 &&
+						b.x + b.width <= view.width + 1 &&
+						b.y + b.height <= view.height + 1;
+
+					const stack = await boxes();
+					expect(stack.length, `${variant.name}: some toasts are shown`).toBeGreaterThan(1);
+					expect(
+						stack.length,
+						`${variant.name}: no more than the visible limit`
+					).toBeLessThanOrEqual(3);
+					for (const box of stack)
+						expect(inside(box), `${variant.name}: ${JSON.stringify(box)}`).toBe(true);
+
+					// The newest toast is on top: the point at its centre belongs to it.
+					const front = page.locator(`${TOAST}[data-front="true"]`);
+					await expect(front).toHaveCount(1);
+					const frontBox = (await front.boundingBox())!;
+					const onTop = await page.evaluate(
+						([x, y]) =>
+							document
+								.elementFromPoint(x, y)
+								?.closest('[data-sonner-toast]')
+								?.getAttribute('data-front'),
+						[frontBox.x + frontBox.width / 2, frontBox.y + frontBox.height / 2]
+					);
+					expect(onTop, `${variant.name}: the front toast is not covered`).toBe('true');
+
+					// Pointer over the stack expands it: nothing overlaps then.
+					await page.mouse.move(frontBox.x + frontBox.width / 2, frontBox.y + frontBox.height / 2);
+					await expect(page.locator(`${TOAST}[data-front="true"]`)).toHaveAttribute(
+						'data-expanded',
+						'true',
+						{ timeout: 3000 }
+					);
+					await page.waitForTimeout(500);
+					const expanded = (await boxes()).sort((a, b) => a.y - b.y);
+					for (const box of expanded)
+						expect(inside(box), `${variant.name} expanded: ${JSON.stringify(box)}`).toBe(true);
+					for (let i = 1; i < expanded.length; i++)
+						expect(
+							expanded[i].y,
+							`${variant.name} expanded: toast ${i} starts below toast ${i - 1}`
+						).toBeGreaterThanOrEqual(expanded[i - 1].y + expanded[i - 1].height - 1);
+
+					const audit = await new AxeBuilder({ page })
+						.include(TOAST)
+						.withTags(['wcag2a', 'wcag2aa'])
+						.analyze();
+					expect(
+						audit.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? ''))
+					).toEqual([]);
+					await expect(button).toBeEnabled();
+				} finally {
+					await context.close();
+				}
+			});
 });

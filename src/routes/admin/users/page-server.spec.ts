@@ -445,6 +445,40 @@ describe('admin/users +page.server', () => {
 			expect(logAudit).not.toHaveBeenCalled();
 		});
 
+		it.each([
+			['directly', { code: '23503' }],
+			['wrapped by the query layer', { cause: { code: '23503' } }]
+		])('should answer 409 when related records block the delete (%s)', async (_, error) => {
+			mockDb.query.user.findFirst.mockResolvedValue({
+				id: 'user-2',
+				approved: false,
+				role: 'user'
+			});
+			const chain = mockDeleteReturning(mockDb, []);
+			vi.mocked(chain.returning as () => unknown).mockRejectedValue(error);
+
+			const event = createActionEvent(adminUser, { userId: 'user-2' });
+			const result = await actions.reject(event);
+
+			expect(result).toMatchObject({ status: 409, data: { error: 'User has related records' } });
+			expect(logAudit).not.toHaveBeenCalled();
+		});
+
+		it('should not hide other delete failures', async () => {
+			mockDb.query.user.findFirst.mockResolvedValue({
+				id: 'user-2',
+				approved: false,
+				role: 'user'
+			});
+			const failure = Object.assign(new Error('connection lost'), { code: '08006' });
+			const chain = mockDeleteReturning(mockDb, []);
+			vi.mocked(chain.returning as () => unknown).mockRejectedValue(failure);
+
+			const event = createActionEvent(adminUser, { userId: 'user-2' });
+			await expect(actions.reject(event)).rejects.toBe(failure);
+			expect(logAudit).not.toHaveBeenCalled();
+		});
+
 		it('should delete user and log audit on success', async () => {
 			mockDeleteReturning(mockDb, [{ id: 'user-2' }]);
 

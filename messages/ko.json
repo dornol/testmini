@@ -753,6 +753,7 @@
 	"pending_logout_failed": "로그아웃하지 못했습니다. 다시 시도해 주세요.",
 	"admin_pending": "대기",
 	"admin_approve": "승인",
+	"admin_user_has_records": "이 사용자는 연결된 기록이 있어 삭제할 수 없습니다.",
 	"admin_reject": "거절",
 	"admin_approve_title": "사용자 승인",
 	"admin_approve_confirm": "{name}을(를) 승인하시겠습니까? 시스템에 접근할 수 있게 됩니다.",

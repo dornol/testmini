@@ -120,6 +120,7 @@
 	function failureMessage(serverError: unknown) {
 		if (serverError === 'User not found') return m.admin_user_not_found();
 		if (staleErrors.has(serverError as string)) return m.admin_user_state_changed();
+		if (serverError === 'User has related records') return m.admin_user_has_records();
 		if (
 			serverError === 'Cannot change your own role' ||
 			serverError === 'Cannot ban yourself' ||

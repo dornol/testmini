@@ -93,6 +93,12 @@ export const load: PageServerLoad = async ({ url }) => {
 	};
 };
 
+/** Postgres 23503, directly or wrapped by the query layer. */
+function isForeignKeyViolation(err: unknown): boolean {
+	const code = (e: unknown) => (e as { code?: unknown } | null)?.code;
+	return code(err) === '23503' || code((err as { cause?: unknown } | null)?.cause) === '23503';
+}
+
 export const actions: Actions = {
 	updateRole: async ({ request, locals }) => {
 		const authUser = requireAuth(locals);
@@ -271,7 +277,16 @@ export const actions: Actions = {
 			return fail(400, { error: 'Only pending users can be rejected' });
 		}
 
-		const [deleted] = await db.delete(user).where(eq(user.id, userId)).returning();
+		let deleted;
+		try {
+			[deleted] = await db.delete(user).where(eq(user.id, userId)).returning();
+		} catch (err) {
+			// Rows elsewhere still point at this account (an approval history, for one).
+			if (isForeignKeyViolation(err)) {
+				return fail(409, { error: 'User has related records' });
+			}
+			throw err;
+		}
 
 		if (!deleted) {
 			return fail(404, { error: 'User not found' });

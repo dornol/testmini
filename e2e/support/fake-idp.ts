@@ -37,6 +37,9 @@ export async function startFakeIdp(account: {
 		string,
 		{ challenge: string | null; method: string | null; redirectUri: string; used: boolean }
 	>();
+	// The app caches a key set by its address. Every instance has keys of its own, so each also gets
+	// an address of its own, or a later instance would be checked against an earlier one's keys.
+	const jwksPath = `/jwks-${crypto.randomBytes(6).toString('hex')}`;
 	const tokenRequests: TokenRequest[] = [];
 	const b64 = (data: string | Buffer) => Buffer.from(data).toString('base64url');
 
@@ -66,7 +69,7 @@ export async function startFakeIdp(account: {
 		const url = new URL(req.url ?? '/', IDP_ORIGIN);
 		res.setHeader('content-type', 'application/json');
 
-		if (url.pathname === '/jwks') return res.end(JSON.stringify({ keys: [jwk] }));
+		if (url.pathname === jwksPath) return res.end(JSON.stringify({ keys: [jwk] }));
 
 		if (url.pathname === '/token' && req.method === 'POST') {
 			let body = '';
@@ -110,7 +113,7 @@ export async function startFakeIdp(account: {
 	await new Promise<void>((resolve) => server.listen(IDP_LOCAL_PORT, '127.0.0.1', resolve));
 
 	return {
-		jwksUri: `${IDP_ORIGIN}/jwks`,
+		jwksUri: `${IDP_ORIGIN}${jwksPath}`,
 		tokenUrl: `${IDP_ORIGIN}/token`,
 		authorizationUrl: `${IDP_ORIGIN}/authorize`,
 		issuerUrl: IDP_ORIGIN,

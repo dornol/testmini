@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { APIRequestContext, PlaywrightWorkerArgs } from '@playwright/test';
 import { test, expect } from '../fixtures/auth.fixture';
 import { IDP_ORIGIN, startFakeIdp, type FakeIdp } from '../support/fake-idp';
+import { createProvider, deleteProvider } from '../support/sso-provider';
 
 /**
  * Signing in through an OpenID Connect provider, from the login page to a session.
@@ -33,35 +34,16 @@ test.describe.serial('SSO login', () => {
 	let idp: FakeIdp;
 	let providerId: number | undefined;
 	let userId: string | undefined;
-	const form = { 'x-sveltekit-action': 'true', accept: 'application/json' };
 
 	test.beforeAll(async ({ request }) => {
 		idp = await startFakeIdp(account);
-		const created = await request.post('/admin/oidc-providers/new?/create', {
-			form: {
-				name: `SSO ${key}`,
-				slug,
-				providerType: 'OIDC',
-				clientId: account.clientId,
-				clientSecret: account.clientSecret,
-				issuerUrl: idp.issuerUrl,
-				jwksUri: idp.jwksUri,
-				authorizationUrl: idp.authorizationUrl,
-				tokenUrl: idp.tokenUrl,
-				scopes: 'openid profile email',
-				autoRegister: 'on'
-			},
-			headers: form
+		providerId = await createProvider(request, idp, {
+			name: `SSO ${key}`,
+			slug,
+			clientId: account.clientId,
+			clientSecret: account.clientSecret,
+			autoRegister: true
 		});
-		expect((await created.json()).type, 'the app accepts the provider').toBe('redirect');
-
-		const list = await (await request.get('/admin/oidc-providers')).text();
-		providerId = Number(
-			list
-				.split(`SSO ${key}`)[0]
-				.match(/\/admin\/oidc-providers\/(\d+)(?!.*\/admin\/oidc-providers\/\d+)/s)?.[1]
-		);
-		expect(providerId).toBeGreaterThan(0);
 	});
 
 	test.afterAll(async ({ request }) => {
@@ -71,11 +53,7 @@ test.describe.serial('SSO login', () => {
 				(await request.post('/api/auth/admin/remove-user', { data: { userId } })).ok(),
 				'the SSO user is removed'
 			).toBe(true);
-		if (providerId)
-			await request.post(`/admin/oidc-providers/${providerId}?/deleteProvider`, {
-				form: {},
-				headers: form
-			});
+		if (providerId) await deleteProvider(request, providerId);
 		await idp?.close();
 	});
 

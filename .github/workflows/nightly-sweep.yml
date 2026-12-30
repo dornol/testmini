@@ -1,0 +1,77 @@
+name: Nightly sweep
+
+# The slow every-screen check (e2e/tests/theme-zoom-sweep.spec.ts: dark, 200%, open overlays, English,
+# reduced motion, keyboard order on 48 screens). About 45 minutes, too long for every push, so it runs
+# once a night and on demand (Actions > Nightly sweep > Run workflow).
+on:
+  schedule:
+    - cron: "17 18 * * *"
+  workflow_dispatch:
+
+env:
+  DATABASE_URL: "postgres://ci:ci@localhost:5432/ci"
+  REDIS_URL: "redis://localhost:6379"
+  BETTER_AUTH_SECRET: "ci-test-secret-at-least-32-characters"
+  ORIGIN: "http://localhost:5173"
+  ADMIN_EMAIL: "admin@admin.local"
+  ADMIN_PASSWORD: "admin1234"
+  ADMIN_NAME: "admin"
+
+jobs:
+  sweep:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v5
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
+      - name: Install Playwright browser
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Sweep
+        run: E2E_SWEEP=1 pnpm test:e2e:build e2e/tests/theme-zoom-sweep.spec.ts
+
+      - name: Upload Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: sweep-report
+          path: playwright-report/
+          retention-days: 14
+          if-no-files-found: ignore

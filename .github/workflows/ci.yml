@@ -109,8 +109,15 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
 
       # Runs against the production build from the Build step, not the dev server.
+      # The shards are cut by how long each spec took, not by how many tests it has
+      # (scripts/e2e-shards.mjs, times in config/e2e-durations.json).
       - name: E2E tests (shard ${{ matrix.shard }} of ${{ strategy.job-total }})
-        run: pnpm test:e2e:build --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+        run: |
+          # A failing script must stop the step here, not leave an empty list that runs everything.
+          list=$(node scripts/e2e-shards.mjs ${{ matrix.shard }} ${{ strategy.job-total }})
+          read -ra specs <<< "$list"
+          echo "${#specs[@]} spec files in this shard"
+          pnpm test:e2e:build "${specs[@]}"
 
       # Also kept when the job passes, so the trace of a flaky test (it failed, then passed on the
       # retry) can be opened. A report with no failures is small.

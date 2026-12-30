@@ -17,7 +17,9 @@ export default defineConfig({
 	forbidOnly: !!process.env.CI,
 	retries: process.env.CI ? 1 : 0,
 	workers: 1,
-	reporter: 'html',
+	// The JSON report goes into the same folder the CI uploads, so the time each spec took can be read
+	// back later: scripts/e2e-shards.mjs --update turns it into config/e2e-durations.json.
+	reporter: [['html'], ['json', { outputFile: '../playwright-report/results.json' }]],
 	// Keep one reviewed baseline per scenario. The ratio tolerance in each test
 	// absorbs minor font rasterization differences across developer and CI hosts.
 	snapshotPathTemplate: '{testDir}/{testFilePath}-snapshots/{arg}{ext}',

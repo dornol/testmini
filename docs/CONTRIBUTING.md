@@ -498,7 +498,12 @@ E2E tests live in `e2e/tests/` and use Playwright with a custom auth fixture. Ru
 
 CI runs `pnpm test:e2e:build` instead, against the production build: some transforms only happen there. To reproduce CI, run `pnpm build` first; the command starts its own server on the port of `PLAYWRIGHT_BASE_URL` (default 5173, which must be free) and never reuses a running one. CI also starts from an empty database, so a spec must create the data it relies on.
 
-CI splits the suite into 4 shards that run side by side, each with its own server, database and Redis, so specs must not depend on one another. To run one shard locally: `pnpm test:e2e:build --shard=2/4`.
+CI splits the suite into 4 shards that run side by side, each with its own server, database and Redis, so specs must not depend on one another.
+
+The shards are cut by how long each spec file took, not by how many tests it has: Playwright's own `--shard` cuts the file list into runs of equal test count, which put the slow specs together and made one shard take twice as long as another. `scripts/e2e-shards.mjs` reads the spec files from `e2e/tests`, the times from `config/e2e-durations.json`, and gives each shard the same amount of work. A new spec needs no entry (until it has a time it counts as the median spec); a removed one drops out.
+
+- To run one shard locally: `pnpm test:e2e:build $(node scripts/e2e-shards.mjs 2 4)`.
+- To refresh the times, download the `playwright-report-*` artifacts of a recent CI run (each holds `results.json`) and run `node scripts/e2e-shards.mjs --update <results.json>...`. Reports of only some shards are fine: files they do not cover keep their old time. Refresh now and then; a stale time only makes the shards a little less even, it never skips a spec.
 
 **Structure:**
 - `e2e/global-setup.ts` — Registers a test user, saves auth state

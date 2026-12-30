@@ -2034,7 +2034,7 @@ node scripts/testmini-exec.mjs --file results.json --name "CI Build #42" --env Q
 some-test-runner --json | node scripts/testmini-exec.mjs --file -
 ```
 
-`results.json` is an array of results, or `{ "results": [...] }`, in the shape of the request body above. The script checks the shape before it sends anything.
+`results.json` is an array of results, or `{ "results": [...] }`, in the shape of the request body above. The script checks the shape before it sends anything. It also measures the request: the server refuses a body over 1 MiB (`413`) whatever the entry count (up to 10,000), and a result with a long `errorMessage` gets there fast, so the script stops with a message to split the file instead of sending it. Each upload creates its own run.
 
 | Option | Description |
 |---|---|

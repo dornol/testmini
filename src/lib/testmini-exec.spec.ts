@@ -112,6 +112,12 @@ describe('describeFailure', () => {
 		);
 	});
 
+	it('hints at splitting the file on 413', () => {
+		expect(describeFailure(413, JSON.stringify({ error: 'Request body too large' }))).toContain(
+			'several smaller files'
+		);
+	});
+
 	it('falls back to the text and cuts it short', () => {
 		expect(describeFailure(502, '<html>bad gateway</html>')).toContain('<html>bad gateway</html>');
 		expect(describeFailure(500, 'x'.repeat(1000)).length).toBeLessThan(400);
@@ -155,6 +161,31 @@ describe('main', () => {
 		expect(await main(['--file', 'r.json'], env, deps)).toBe(1);
 		expect(errors[0]).toContain('non-empty array');
 		expect(fetchImpl).not.toHaveBeenCalled();
+	});
+
+	it('refuses a request over 1 MiB before calling the server and says to split it', async () => {
+		const big = Array.from({ length: 30 }, (_, i) => ({
+			automationKey: `k${i}`,
+			status: 'FAIL' as const,
+			errorMessage: 'x'.repeat(40_000)
+		}));
+		const { deps, errors, fetchImpl } = io({ input: JSON.stringify(big) });
+		expect(await main(['--file', 'r.json'], env, deps)).toBe(1);
+		expect(errors[0]).toMatch(/over the server's 1 MiB limit.*30 entries/);
+		expect(fetchImpl).not.toHaveBeenCalled();
+	});
+
+	it('counts bytes, not characters, against the limit', async () => {
+		// 300k three-byte characters are 900 KB as bytes but 300k as characters: stays under.
+		// 400k of them are 1.2 MB as bytes, over the limit although under 1M characters.
+		const entry = (n: number) => [
+			{ automationKey: 'k', status: 'FAIL' as const, errorMessage: '한'.repeat(n) }
+		];
+		const small = io({ input: JSON.stringify(entry(300_000)) });
+		expect(await main(['--file', 'r.json'], env, small.deps)).toBe(0);
+		const big = io({ input: JSON.stringify(entry(400_000)) });
+		expect(await main(['--file', 'r.json'], env, big.deps)).toBe(1);
+		expect(big.fetchImpl).not.toHaveBeenCalled();
 	});
 
 	it('exits 1 on a server error and hides the key if the server echoes it', async () => {

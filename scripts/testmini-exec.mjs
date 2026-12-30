@@ -122,6 +122,9 @@ export function summarize(response, strict) {
 	return { lines, exitCode: strict && unmatched.length > 0 ? 2 : 0 };
 }
 
+/** The server refuses a request body over 1 MiB (docs/API.md), so the CLI checks before sending. */
+export const MAX_BODY_BYTES = 1024 * 1024;
+
 /** @param {number} status @param {string} text */
 export function describeFailure(status, text) {
 	let detail = text.slice(0, 300);
@@ -131,7 +134,12 @@ export function describeFailure(status, text) {
 	} catch {
 		// not JSON: keep the text
 	}
-	const hint = status === 401 ? ' (check the API key and that it belongs to the project)' : '';
+	const hint =
+		status === 401
+			? ' (check the API key and that it belongs to the project)'
+			: status === 413
+				? ' (the request is over 1 MiB: upload the results in several smaller files)'
+				: '';
 	return `The server answered ${status}: ${detail}${hint}`;
 }
 
@@ -167,6 +175,12 @@ export async function main(
 		if (!options.key) throw new Error('The API key is missing (TESTMINI_API_KEY or --key)');
 		const results = parseResults(readInput(options.file === '-' ? 0 : options.file, 'utf8'));
 		const { url, init } = buildRequest(options, results);
+		const bytes = Buffer.byteLength(String(init.body));
+		if (bytes > MAX_BODY_BYTES)
+			throw new Error(
+				`The request is ${(bytes / 1024 / 1024).toFixed(1)} MiB, over the server's 1 MiB limit. ` +
+					`Split the results (${results.length} entries) into several files and upload each.`
+			);
 		const response = await fetchImpl(url, init);
 		const text = await response.text();
 		if (!response.ok) throw new Error(describeFailure(response.status, text));

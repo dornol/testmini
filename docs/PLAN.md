@@ -449,6 +449,7 @@ Allows admins to add/edit/delete external IdPs (Keycloak, Google, GitHub, etc.) 
   - `scopes` (default: `openid profile email`)
   - `enabled` (active/inactive)
   - `auto_register` (auto-create account on authentication)
+  - `trust_unverified_email` (default off: link by email even when the provider does not report `email_verified`; only for providers that control their own addresses)
   - `icon_url` (login button icon)
   - `display_order` (login page display order)
   - `created_at`, `updated_at`
@@ -485,7 +486,7 @@ Allows admins to add/edit/delete external IdPs (Keycloak, Google, GitHub, etc.) 
   - Authorization code -> token exchange (PKCE)
   - ID token decode (JWT payload base64 parsing)
   - Profile query from userinfo endpoint
-  - Account matching: oidcAccount -> email matching (verified emails only) -> auto_register
+  - Account matching: oidcAccount -> email matching (verified emails only, unless `trust_unverified_email`) -> auto_register
   - Insert directly into better-auth session table + set cookie
   - Block banned users
   - Link mode support (link account to existing session)

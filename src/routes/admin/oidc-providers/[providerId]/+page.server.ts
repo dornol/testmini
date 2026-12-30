@@ -45,6 +45,7 @@ export const load: PageServerLoad = async ({ params }) => {
 			scopes: oidcProvider.scopes,
 			enabled: oidcProvider.enabled,
 			autoRegister: oidcProvider.autoRegister,
+			trustUnverifiedEmail: oidcProvider.trustUnverifiedEmail,
 			iconUrl: oidcProvider.iconUrl,
 			displayOrder: oidcProvider.displayOrder
 		})
@@ -87,6 +88,7 @@ export const actions: Actions = {
 		const userinfoUrl = parseTrimmedText(formData.get('userinfoUrl'));
 		const scopes = parseTrimmedText(formData.get('scopes')) ?? 'openid profile email';
 		const autoRegister = formData.get('autoRegister') === 'on';
+		const trustUnverifiedEmail = formData.get('trustUnverifiedEmail') === 'on';
 		const iconUrl = parseTrimmedText(formData.get('iconUrl'));
 		const displayOrder = parseDisplayOrder(formData.get('displayOrder'));
 
@@ -148,6 +150,7 @@ export const actions: Actions = {
 			userinfoUrl,
 			scopes: fields.scopes,
 			autoRegister,
+			trustUnverifiedEmail,
 			iconUrl: fields.iconUrl,
 			displayOrder
 		};

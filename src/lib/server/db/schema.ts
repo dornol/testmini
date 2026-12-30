@@ -652,6 +652,8 @@ export const oidcProvider = pgTable(
 		scopes: text('scopes').notNull().default('openid profile email'),
 		enabled: boolean('enabled').notNull().default(true),
 		autoRegister: boolean('auto_register').notNull().default(true),
+		// Link by email even when the provider does not say the email is verified.
+		trustUnverifiedEmail: boolean('trust_unverified_email').notNull().default(false),
 		iconUrl: text('icon_url'),
 		displayOrder: integer('display_order').notNull().default(0),
 		createdAt: timestamp('created_at').defaultNow().notNull(),

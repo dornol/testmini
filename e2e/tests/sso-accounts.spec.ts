@@ -241,5 +241,28 @@ test.describe('SSO accounts', () => {
 			expect((await sessionUser(verified)).id).toBe(userId);
 			await verified.dispose();
 		});
+
+		test('a provider the admin chose to trust opens the account without the verified claim', async ({
+			request,
+			playwright,
+			baseURL
+		}) => {
+			// A new provider entry (so no link to this account exists yet) with the trust setting on.
+			const trusting = `sso-trust-${key}`;
+			providerIds.push(
+				await createProvider(request, otherIdp, {
+					name: `SSO trust ${key}`,
+					slug: trusting,
+					...other,
+					autoRegister: true,
+					trustUnverifiedEmail: true
+				})
+			);
+			other.emailVerified = false;
+			const api = await newBrowser(playwright, baseURL!);
+			expect((await signIn(api, otherIdp, trusting)).headers()['location']).toBe('/projects');
+			expect((await sessionUser(api)).id, 'the same account').toBe(userId);
+			await api.dispose();
+		});
 	});
 });

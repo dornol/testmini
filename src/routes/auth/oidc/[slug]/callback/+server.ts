@@ -198,9 +198,16 @@ async function matchOrCreateUser(
 	email: string | undefined,
 	emailVerified: boolean,
 	name: string | undefined,
-	provider: { id: number; slug: string; autoRegister: boolean | null },
+	provider: {
+		id: number;
+		slug: string;
+		autoRegister: boolean | null;
+		trustUnverifiedEmail: boolean | null;
+	},
 	callbackLog: typeof log
 ): Promise<{ userId: string; isNewUser: boolean; isPendingApproval: boolean }> {
+	// What the provider says, unless the admin chose to trust this provider's emails regardless.
+	const emailTrusted = emailVerified || !!provider.trustUnverifiedEmail;
 	let userId: string | undefined;
 	let isNewUser = false;
 	let isPendingApproval = false;
@@ -221,7 +228,7 @@ async function matchOrCreateUser(
 	if (!userId && email) {
 		const [existingUser] = await db.select({ id: user.id }).from(user).where(eq(user.email, email));
 
-		if (existingUser && !emailVerified) {
+		if (existingUser && !emailTrusted) {
 			callbackLog.warn('Email matches an account but the provider did not verify it; refusing');
 			redirect(302, '/auth/login?error=oidc_email_unverified');
 		}
@@ -251,7 +258,7 @@ async function matchOrCreateUser(
 				id: newUserId,
 				name: name || email || sub,
 				email: email || `${sub}@oidc.local`,
-				emailVerified: !!email && emailVerified,
+				emailVerified: !!email && emailTrusted,
 				approved
 			});
 

@@ -390,6 +390,8 @@
 	"oidc_token_url": "Token URL",
 	"oidc_userinfo_url": "Userinfo URL",
 	"oidc_scopes": "스코프",
+	"oidc_trust_unverified_email": "제공자가 확인하지 않은 이메일도 신뢰",
+	"oidc_trust_unverified_email_hint": "기본은 꺼짐. 켜면 이메일이 기존 계정과 같을 때, 제공자가 이메일을 확인했다고 알리지 않아도 그 계정에 연결한다. 사내 디렉터리처럼 제공자가 주소를 직접 관리하는 경우에만 켜세요. 그 밖의 제공자에서는 남의 이메일로 가입해 그 계정을 가로챌 수 있다.",
 	"oidc_auto_register": "신규 사용자 자동 등록",
 	"oidc_icon_url": "아이콘 URL",
 	"oidc_display_order": "표시 순서",

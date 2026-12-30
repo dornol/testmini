@@ -25,6 +25,7 @@ vi.mock('#lib/server/db/schema.ts', () => ({
 		scopes: 'scopes',
 		enabled: 'enabled',
 		autoRegister: 'auto_register',
+		trustUnverifiedEmail: 'trust_unverified_email',
 		iconUrl: 'icon_url',
 		displayOrder: 'display_order'
 	},
@@ -356,6 +357,23 @@ describe('admin/oidc-providers/[providerId] +page.server', () => {
 			const result = await actions.update(event);
 
 			expect(result).toMatchObject({ status: 404, data: { error: 'Provider not found' } });
+		});
+
+		it.each([
+			['on', true],
+			[undefined, false]
+		])('should store the email trust setting from the form (%s)', async (value, expected) => {
+			mockSelectSequence([[{ id: 1 }], []]);
+			const updateChain = mockUpdateReturning(mockDb, [{ id: 1 }]);
+
+			const data = { ...validUpdateData } as Record<string, string>;
+			if (value) data.trustUnverifiedEmail = value;
+			const result = await actions.update(createActionEvent(adminUser, data));
+
+			expect(result).toMatchObject({ success: true });
+			expect(updateChain.set).toHaveBeenCalledWith(
+				expect.objectContaining({ trustUnverifiedEmail: expected })
+			);
 		});
 
 		it.each(['-1', '1.5', 'Infinity', '9007199254740992'])(

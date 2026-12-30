@@ -130,6 +130,7 @@ const baseProvider = {
 	issuerUrl: null,
 	userinfoUrl: 'https://idp.example.com/userinfo',
 	autoRegister: true,
+	trustUnverifiedEmail: false,
 	enabled: true
 };
 
@@ -484,6 +485,27 @@ describe('OIDC callback - approval queue', () => {
 				expect(mockLogAudit).not.toHaveBeenCalled();
 			}
 		);
+
+		it('links an unverified email when the admin chose to trust this provider', async () => {
+			const trusting = existingByEmail();
+			trusting[0] = [{ ...baseProvider, autoRegister: true, trustUnverifiedEmail: true }];
+			for (const claim of [{ email_verified: false }, {}]) {
+				mockDb.insert.mockClear();
+				mockFetch.mockReset();
+				const result = await runCallback(trusting, withClaim(claim));
+				expect(result.location).toBe('/projects');
+				expect(mockLogAudit).toHaveBeenLastCalledWith(
+					expect.objectContaining({ userId: 'existing-user-1', action: 'LOGIN' })
+				);
+			}
+		});
+
+		it('does not trust when the setting is explicitly off', async () => {
+			const off = existingByEmail();
+			off[0] = [{ ...baseProvider, autoRegister: true, trustUnverifiedEmail: false }];
+			const result = await runCallback(off, withClaim({ email_verified: false }));
+			expect(result.location).toBe('/auth/login?error=oidc_email_unverified');
+		});
 
 		it('still signs in by the provider account when the email is unverified', async () => {
 			const result = await runCallback(

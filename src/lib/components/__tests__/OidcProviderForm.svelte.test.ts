@@ -34,6 +34,7 @@ const provider = {
 	userinfoUrl: null,
 	scopes: 'openid profile email',
 	autoRegister: false,
+	trustUnverifiedEmail: true,
 	iconUrl: null,
 	displayOrder: 2
 };
@@ -148,6 +149,21 @@ describe('OidcProviderForm (edit)', () => {
 		const jwks = input(/^JWKS URI/);
 		expect(jwks.value).toBe('https://idp.example.com/jwks');
 		expect(jwks.name).toBe('jwksUri');
+	});
+
+	it('shows the email trust setting as stored, off by default for a new provider, with its warning', () => {
+		const { unmount } = render(OidcProviderForm, { props: { provider, accountCount: 0 } });
+		const stored = input(/Trust the email/);
+		expect(stored.name).toBe('trustUnverifiedEmail');
+		expect(stored.checked).toBe(true);
+		expect(stored.getAttribute('aria-describedby')).toBeTruthy();
+		expect(document.getElementById(stored.getAttribute('aria-describedby')!)?.textContent).toMatch(
+			/take over that account/
+		);
+		unmount();
+
+		render(OidcProviderForm, { props: { accountCount: 0 } });
+		expect(input(/Trust the email/).checked).toBe(false);
 	});
 
 	it('keeps the current secret when left empty', () => {

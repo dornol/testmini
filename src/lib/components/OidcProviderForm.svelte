@@ -26,6 +26,7 @@
 		userinfoUrl: string | null;
 		scopes: string;
 		autoRegister: boolean;
+		trustUnverifiedEmail: boolean;
 		iconUrl: string | null;
 		displayOrder: number;
 	};
@@ -47,6 +48,7 @@
 	let userinfoUrl = $derived(provider?.userinfoUrl ?? '');
 	let scopes = $derived(provider?.scopes ?? 'openid profile email');
 	let autoRegister = $derived(provider?.autoRegister ?? true);
+	let trustUnverifiedEmail = $derived(provider?.trustUnverifiedEmail ?? false);
 	let iconUrl = $derived(provider?.iconUrl ?? '');
 	let displayOrder = $derived(provider?.displayOrder ?? 0);
 
@@ -455,6 +457,23 @@
 						class="size-5 rounded border border-muted-foreground"
 					/>
 					<Label for="autoRegister">{m.oidc_auto_register()}</Label>
+				</div>
+
+				<div class="space-y-1">
+					<div class="flex items-center gap-2">
+						<input
+							id="trustUnverifiedEmail"
+							name="trustUnverifiedEmail"
+							type="checkbox"
+							bind:checked={trustUnverifiedEmail}
+							aria-describedby="trustUnverifiedEmail-hint"
+							class="size-5 rounded border border-muted-foreground"
+						/>
+						<Label for="trustUnverifiedEmail">{m.oidc_trust_unverified_email()}</Label>
+					</div>
+					<p id="trustUnverifiedEmail-hint" class="text-muted-foreground text-xs">
+						{m.oidc_trust_unverified_email_hint()}
+					</p>
 				</div>
 
 				<div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

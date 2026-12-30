@@ -13,6 +13,7 @@ export async function createProvider(
 		clientId: string;
 		clientSecret: string;
 		autoRegister: boolean;
+		trustUnverifiedEmail?: boolean;
 	}
 ): Promise<number> {
 	const created = await request.post('/admin/oidc-providers/new?/create', {
@@ -27,7 +28,8 @@ export async function createProvider(
 			authorizationUrl: idp.authorizationUrl,
 			tokenUrl: idp.tokenUrl,
 			scopes: 'openid profile email',
-			...(options.autoRegister ? { autoRegister: 'on' } : {})
+			...(options.autoRegister ? { autoRegister: 'on' } : {}),
+			...(options.trustUnverifiedEmail ? { trustUnverifiedEmail: 'on' } : {})
 		},
 		headers: form
 	});

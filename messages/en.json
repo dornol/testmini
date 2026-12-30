@@ -481,6 +481,8 @@
 	"oidc_userinfo_url": "Userinfo URL",
 	"oidc_scopes": "Scopes",
 	"oidc_auto_register": "Auto-register new users",
+	"oidc_trust_unverified_email": "Trust the email even when the provider does not verify it",
+	"oidc_trust_unverified_email_hint": "Off by default. When on, a sign-in whose email matches an existing account is linked to it even if the provider does not report the email as verified. Turn it on only for a provider that controls its own addresses (a company directory): at any other provider, anyone could register with someone else's email and take over that account.",
 	"oidc_icon_url": "Icon URL",
 	"oidc_display_order": "Display Order",
 	"oidc_discover": "Auto-discover",

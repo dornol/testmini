@@ -242,6 +242,31 @@ describe('/api/automation/results POST', () => {
 			expect(mockDb.transaction).not.toHaveBeenCalled();
 		});
 
+		it.each([
+			['a string', '7'],
+			['zero', 0],
+			['negative', -1],
+			['fractional', 1.5],
+			['an object', {}]
+		])('should return 400 when runId is %s', async (_label, runId) => {
+			const request = makeRequest({ runId, results: [{ automationKey: 'k', status: 'PASS' }] });
+			const response = await POST({ request } as never);
+			expect(response.status).toBe(400);
+			expect((await response.json()).error).toContain('runId must be a positive integer');
+			expect(mockDb.transaction).not.toHaveBeenCalled();
+		});
+
+		it('should return 400 when runName is sent together with runId', async () => {
+			const request = makeRequest({
+				runId: 3,
+				runName: 'New name',
+				results: [{ automationKey: 'k', status: 'PASS' }]
+			});
+			const response = await POST({ request } as never);
+			expect(response.status).toBe(400);
+			expect((await response.json()).error).toContain('runName cannot be combined with runId');
+		});
+
 		it('should return 400 when results is missing', async () => {
 			const request = makeRequest({});
 			const response = await POST({ request } as never);

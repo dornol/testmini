@@ -48,6 +48,13 @@ describe('parseArgs', () => {
 		});
 	});
 
+	it('takes a run number and refuses anything else, or a name beside it', () => {
+		expect(parseArgs(['--run', '123'], env).run).toBe('123');
+		for (const bad of ['0', '-1', '1.5', 'abc', '12x'])
+			expect(() => parseArgs(['--run', bad], env)).toThrow('--run needs a run number');
+		expect(() => parseArgs(['--run', '5', '--name', 'x'], env)).toThrow('--name cannot be used');
+	});
+
 	it('rejects unknown options and flags without a value', () => {
 		expect(() => parseArgs(['--nope'], env)).toThrow('Unknown option: --nope');
 		expect(() => parseArgs(['--file'], env)).toThrow('--file needs a value');
@@ -85,6 +92,11 @@ describe('buildRequest', () => {
 		expect(JSON.parse(init.body)).toEqual({ results: [ok], runName: 'CI #1', environment: 'QA' });
 	});
 
+	it('sends the run number as a number', () => {
+		const { init } = buildRequest({ url: 'https://h.example', key: 'k', run: '42' }, [ok]);
+		expect(JSON.parse(init.body)).toEqual({ results: [ok], runId: 42 });
+	});
+
 	it('leaves out the optional fields and keeps a path prefix', () => {
 		const { url, init } = buildRequest({ url: 'https://h.example/testmini', key: 'k' }, [ok]);
 		expect(url).toBe('https://h.example/testmini/api/automation/results');
@@ -102,6 +114,22 @@ describe('summarize', () => {
 		});
 		expect(summarize(response, true).exitCode).toBe(2);
 		expect(summarize({ ...response, unmatched: [] }, true).exitCode).toBe(0);
+	});
+});
+
+describe('summarize for an existing run', () => {
+	const response = { runId: 7, matched: 1, unmatched: [], notInRun: ['not-added'] };
+
+	it('names the cases the run does not contain, and --strict counts them', () => {
+		expect(summarize(response, false)).toEqual({
+			lines: [
+				'Run 7: 1 matched, 0 unmatched, 1 not in the run',
+				'  test case is not in the run: not-added'
+			],
+			exitCode: 0
+		});
+		expect(summarize(response, true).exitCode).toBe(2);
+		expect(summarize({ ...response, notInRun: [] }, true).exitCode).toBe(0);
 	});
 });
 

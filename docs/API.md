@@ -2003,7 +2003,8 @@ Submit test results from a CI run. The server:
 | `results[].errorMessage` | string | No | Stored in failure detail for FAIL results |
 | `results[].duration` | integer | No | Duration in ms; stored in failure comment |
 | `environment` | enum | No | `DEV \| QA \| STAGE \| PROD` (default `QA`) |
-| `runName` | string | No | Defaults to `CI Run YYYY-MM-DD HH:MM` |
+| `runName` | string | No | Defaults to `CI Run YYYY-MM-DD HH:MM`. Not allowed together with `runId` |
+| `runId` | integer | No | Record into this existing run of the project instead of creating one (see below) |
 
 **Response 200**
 ```json
@@ -2019,6 +2020,22 @@ Submit test results from a CI run. The server:
 ```
 
 `unmatched` contains automation keys for which no test case was found in the project.
+
+#### Recording into an existing run
+
+With `runId`, no run is created. Each result updates the executions the run already has for that test case (one per data set, when the case has data sets): status, time, and the failure detail of a `FAIL` with an `errorMessage`. The run is not completed and the project is not notified, since people are still working in it; the first result moves a run that was only `CREATED` to `IN_PROGRESS`, and open run pages update live.
+
+```json
+{ "runId": 55, "results": [{ "automationKey": "login_happy_path", "status": "PASS" }] }
+```
+
+The response has the same shape, plus `notInRun`: automation keys whose test case exists in the project but is not part of the run. They change nothing (add the case to the run first). `results` lists only the results that were recorded.
+
+| Status | When |
+|---|---|
+| `404` | The run does not exist in the key's project |
+| `409` | The run is `COMPLETED` |
+| `400` | `runId` is not a positive integer, or `runName` is sent with it |
 
 ---
 
@@ -2041,11 +2058,12 @@ some-test-runner --json | node scripts/testmini-exec.mjs --file -
 | `--file <path or ->` | Results file; `-` reads stdin (required) |
 | `--url`, `--key` | Address and API key, instead of `TESTMINI_URL` and `TESTMINI_API_KEY` |
 | `--name`, `--env` | Run name and environment |
+| `--run <id>` | Record into this existing run instead of creating one |
 | `--strict` | Exit `2` when a result matched no test case |
 
 Exit codes: `0` sent, `1` failed (arguments, file, network or a non-2xx answer; the key is never printed), `2` sent, but `--strict` found unmatched keys. The run is created even when keys are unmatched.
 
-It creates a new run each time. Adding results to an existing run needs a session: `PUT .../executions/:id/status` does not accept API keys.
+Without `--run` it creates a new run each time. With `--run 55` the results go into that existing, still open run instead (see "Recording into an existing run" above); `--name` cannot be combined with it, and `--strict` also exits `2` when a case is not part of the run.
 
 ---
 

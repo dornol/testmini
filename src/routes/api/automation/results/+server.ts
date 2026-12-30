@@ -16,6 +16,7 @@ import { createNotification } from '#lib/server/notifications.ts';
 import { parseJsonObjectBody } from '#lib/server/auth-utils.ts';
 import { isPlainRecord } from '#lib/server/object-validation.ts';
 import { cacheDeleteProjectAnalytics } from '#lib/server/cache.ts';
+import { recordIntoExistingRun } from '#lib/server/automation-existing-run.ts';
 
 interface AutomationResult {
 	automationKey: string;
@@ -25,6 +26,8 @@ interface AutomationResult {
 }
 
 interface AutomationResultsRequest {
+	/** Record into this run of the project instead of creating one. */
+	runId?: number;
 	environment?: string;
 	runName?: string;
 	results: AutomationResult[];
@@ -80,6 +83,16 @@ export const POST: RequestHandler = async ({ request }) => {
 	if (environmentInput instanceof Response) return environmentInput;
 	if (environmentInput && !/^[A-Za-z0-9 _.-]+$/.test(environmentInput)) {
 		return badRequest('environment contains unsupported characters');
+	}
+
+	if (
+		body.runId != null &&
+		(typeof body.runId !== 'number' || !Number.isSafeInteger(body.runId) || body.runId < 1)
+	) {
+		return badRequest('runId must be a positive integer');
+	}
+	if (body.runId != null && runNameInput) {
+		return badRequest('runName cannot be combined with runId: the run already has a name');
 	}
 
 	const { results } = body;
@@ -177,6 +190,17 @@ export const POST: RequestHandler = async ({ request }) => {
 
 	const caseByKey = new Map(matchedCases.map((tc) => [tc.automationKey!, tc]));
 	const unmatched: string[] = automationKeys.filter((k) => !caseByKey.has(k));
+
+	if (body.runId != null) {
+		return recordIntoExistingRun({
+			projectId,
+			runId: body.runId,
+			createdBy,
+			environment,
+			results: normalizedResults,
+			caseIdByKey: new Map(matchedCases.map((tc) => [tc.automationKey!, tc.id]))
+		});
+	}
 
 	const finalResults: { automationKey: string; status: string; testCaseId: number | null }[] = [];
 

@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 /**
- * @typedef {{ file?: string, url?: string, key?: string, name?: string, environment?: string, strict?: boolean, help?: boolean }} Options
+ * @typedef {{ file?: string, url?: string, key?: string, name?: string, environment?: string, run?: string, strict?: boolean, help?: boolean }} Options
  * @typedef {{ automationKey: string, status: 'PASS' | 'FAIL' | 'SKIP', errorMessage?: string, duration?: number }} Result
  */
 
@@ -24,6 +24,7 @@ export const USAGE = `Usage: testmini-exec --file <results.json | -> [options]
   --key <api key>   project API key (or TESTMINI_API_KEY, preferred)
   --name <text>     run name
   --env <name>      environment name
+  --run <id>        record into this existing run (still open) instead of creating one
   --strict          exit 2 when a result matched no test case
   --help            show this text
 
@@ -40,16 +41,18 @@ export function parseArgs(argv, env) {
 		key: env.TESTMINI_API_KEY,
 		name: undefined,
 		environment: undefined,
+		run: undefined,
 		strict: false,
 		help: false
 	};
-	/** @type {Record<string, 'file' | 'url' | 'key' | 'name' | 'environment'>} */
+	/** @type {Record<string, 'file' | 'url' | 'key' | 'name' | 'environment' | 'run'>} */
 	const valueFlags = {
 		'--file': 'file',
 		'--url': 'url',
 		'--key': 'key',
 		'--name': 'name',
-		'--env': 'environment'
+		'--env': 'environment',
+		'--run': 'run'
 	};
 	for (let i = 0; i < argv.length; i++) {
 		const arg = argv[i];
@@ -61,6 +64,10 @@ export function parseArgs(argv, env) {
 			options[valueFlags[arg]] = value;
 		} else throw new Error(`Unknown option: ${arg}`);
 	}
+	if (options.run !== undefined && !/^[1-9]\d*$/.test(options.run))
+		throw new Error('--run needs a run number, such as 123');
+	if (options.run !== undefined && options.name)
+		throw new Error('--name cannot be used with --run: the run already has a name');
 	return options;
 }
 
@@ -94,10 +101,11 @@ export function buildRequest(options, results) {
 	// Keep a path prefix (a reverse proxy under /testmini) instead of replacing it.
 	const address = String(options.url);
 	const base = new URL(address.endsWith('/') ? address : `${address}/`);
-	/** @type {{ results: Result[], runName?: string, environment?: string }} */
+	/** @type {{ results: Result[], runName?: string, environment?: string, runId?: number }} */
 	const body = { results };
 	if (options.name) body.runName = options.name;
 	if (options.environment) body.environment = options.environment;
+	if (options.run) body.runId = Number(options.run);
 	return {
 		url: new URL('api/automation/results', base).toString(),
 		init: {
@@ -109,17 +117,22 @@ export function buildRequest(options, results) {
 }
 
 /**
- * @param {{ runId: number, matched: number, unmatched?: string[] }} response
+ * @param {{ runId: number, matched: number, unmatched?: string[], notInRun?: string[] }} response
  * @param {boolean} [strict]
  * @returns {{ lines: string[], exitCode: number }}
  */
 export function summarize(response, strict) {
 	const unmatched = Array.isArray(response.unmatched) ? response.unmatched : [];
 	const lines = [
-		`Run ${response.runId}: ${response.matched} matched, ${unmatched.length} unmatched`
+		`Run ${response.runId}: ${response.matched} matched, ${unmatched.length} unmatched${
+			response.notInRun ? `, ${response.notInRun.length} not in the run` : ''
+		}`
 	];
 	for (const key of unmatched) lines.push(`  no test case for automation key: ${key}`);
-	return { lines, exitCode: strict && unmatched.length > 0 ? 2 : 0 };
+	// Only when recording into an existing run: the case exists but the run does not contain it.
+	const notInRun = Array.isArray(response.notInRun) ? response.notInRun : [];
+	for (const key of notInRun) lines.push(`  test case is not in the run: ${key}`);
+	return { lines, exitCode: strict && unmatched.length + notInRun.length > 0 ? 2 : 0 };
 }
 
 /** The server refuses a request body over 1 MiB (docs/API.md), so the CLI checks before sending. */

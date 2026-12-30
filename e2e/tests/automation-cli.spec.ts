@@ -84,4 +84,99 @@ test.describe.serial('Result upload script', () => {
 		expect(result.out + result.err).not.toContain(wrong);
 		expect(result.out + result.err).not.toContain(apiKey);
 	});
+	test.describe.serial('recording into an existing run (--run)', () => {
+		const inRun = `${automationKey}-in`;
+		const outside = `${automationKey}-out`;
+		const runName = `Existing run ${automationKey}`;
+		let runPath: string;
+
+		const newCase = async (page: import('@playwright/test').Page, title: string, key: string) => {
+			await page.goto(`/projects/${projectId}/test-cases/new`);
+			await page.waitForLoadState('networkidle');
+			await page.locator('#title').fill(title);
+			await page.locator('#automationKey').fill(key);
+			await page.locator('form button[type=submit]').click();
+			await expect(page).toHaveURL(/\/test-cases\/\d+$/);
+		};
+		const runNumber = () => runPath.split('/').pop()!;
+
+		test('a run is set up with one of two cases', async ({ page }) => {
+			await newCase(page, `In the run ${automationKey}`, inRun);
+			await page.goto(`/projects/${projectId}/test-runs/new`);
+			await page.waitForLoadState('networkidle');
+			await page.locator('#name').fill(runName);
+			await page
+				.locator('#run-cases')
+				.getByRole('checkbox', { name: new RegExp(`In the run ${automationKey}`) })
+				.check();
+			await page.locator('form button[type=submit]').click();
+			await expect(page).toHaveURL(/\/test-runs\/\d+$/);
+			runPath = new URL(page.url()).pathname;
+			// Created after the run, so it is not part of it.
+			await newCase(page, `Outside the run ${automationKey}`, outside);
+		});
+
+		test('results land in the run: its case changes, the other case is named, nothing is created', async ({
+			page
+		}) => {
+			const runCount = async () =>
+				new Set(
+					(await (await page.request.get(`/projects/${projectId}/test-runs`)).text()).match(
+						/test-runs\/\d+(?=")/g
+					)
+				).size;
+			const before = await runCount();
+			const result = exec(
+				['--run', runNumber()],
+				[
+					{ automationKey: inRun, status: 'FAIL', errorMessage: 'broke in the run' },
+					{ automationKey: outside, status: 'PASS' },
+					{ automationKey: `${automationKey}-ghost`, status: 'PASS' }
+				]
+			);
+			expect(result.err).toBe('');
+			expect(result.code).toBe(0);
+			expect(result.out).toContain(`Run ${runNumber()}: 1 matched, 1 unmatched, 1 not in the run`);
+			expect(result.out).toContain(`test case is not in the run: ${outside}`);
+
+			// The run holds its one case, now failed, and did not gain the other.
+			const csv = await (
+				await page.request.get(`/api/projects/${projectId}/test-runs/${runNumber()}/export`)
+			).text();
+			const rows = csv.split('\n').filter((l) => l.includes('"') || l.includes(','));
+			expect(csv).toContain(`In the run ${automationKey}`);
+			expect(csv).not.toContain(`Outside the run ${automationKey}`);
+			expect(csv).toMatch(new RegExp(`In the run ${automationKey}.*FAIL`));
+			expect(rows.length).toBe(2); // header + one execution
+			// No other run was made.
+			expect(await runCount()).toBe(before);
+		});
+
+		test('--strict counts a case that is not in the run, and a completed run is refused', async ({
+			page
+		}) => {
+			const strict = exec(
+				['--run', runNumber(), '--strict'],
+				[{ automationKey: outside, status: 'PASS' }]
+			);
+			expect(strict.code).toBe(2);
+
+			const done = await page.request.post(
+				`/projects/${projectId}/test-runs/${runNumber()}?/updateRunStatus`,
+				{
+					form: { status: 'COMPLETED' },
+					headers: { 'x-sveltekit-action': 'true', accept: 'application/json' }
+				}
+			);
+			expect((await done.json()).type, 'the run is completed').toBe('success');
+			const refused = exec(['--run', runNumber()], [{ automationKey: inRun, status: 'PASS' }]);
+			expect(refused.code).toBe(1);
+			expect(refused.err).toContain('409');
+			expect(refused.err).toContain('completed');
+
+			const missing = exec(['--run', '99999999'], [{ automationKey: inRun, status: 'PASS' }]);
+			expect(missing.code).toBe(1);
+			expect(missing.err).toContain('404');
+		});
+	});
 });

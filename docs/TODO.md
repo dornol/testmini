@@ -827,4 +827,3 @@ Link test results to external issue trackers for end-to-end traceability.
 
 | Feature                                     | Priority | Notes                                                                                                                                                                                  |
 | ------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Record into an existing run with an API key | Low      | `scripts/testmini-exec.mjs` uploads a results file as a new run. Writing into an existing run (`--run 123`) needs the execution status endpoint to accept API keys, which it does not. |

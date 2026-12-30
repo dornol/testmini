@@ -133,7 +133,7 @@ export const load: PageServerLoad = async ({ params, url, parent, cookies, local
 			.innerJoin(testCaseVersion, eq(testCase.latestVersionId, testCaseVersion.id))
 			.innerJoin(user, eq(testCaseVersion.updatedBy, user.id))
 			.where(where)
-			.orderBy(asc(testCase.sortOrder));
+			.orderBy(asc(testCase.sortOrder), asc(testCase.id));
 
 	const needsPostFilterPagination = Boolean(execStatus && selectedRunIds.length > 0);
 	const testCases = needsPostFilterPagination

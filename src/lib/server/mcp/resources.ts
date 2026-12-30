@@ -34,7 +34,7 @@ export function registerResources(server: McpServer, projectId: number) {
 			.from(testCase)
 			.leftJoin(testCaseVersion, eq(testCase.latestVersionId, testCaseVersion.id))
 			.where(eq(testCase.projectId, projectId))
-			.orderBy(testCase.sortOrder)
+			.orderBy(testCase.sortOrder, testCase.id)
 			.limit(RESOURCE_LIST_LIMIT);
 
 		return {

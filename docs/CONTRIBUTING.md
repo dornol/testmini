@@ -74,6 +74,7 @@ pnpm dev               # http://localhost:5173
 | `pnpm test:coverage` | Run tests with coverage report |
 | `pnpm test:e2e` | Run Playwright end-to-end tests |
 | `pnpm test:e2e:build` | Run end-to-end tests against the output of `pnpm build` (what CI does) |
+| `pnpm test:e2e:clean` | Delete what e2e runs left in a development database (dry run unless `--yes`) |
 | `pnpm lint` | ESLint |
 | `pnpm format` | Prettier (write) |
 | `pnpm format:check` | Prettier (check) |
@@ -497,6 +498,8 @@ describe('POST /api/projects/:projectId/test-cases/bulk', () => {
 E2E tests live in `e2e/tests/` and use Playwright with a custom auth fixture. Run with `pnpm test:e2e`, which starts the dev server (no build needed).
 
 CI runs `pnpm test:e2e:build` instead, against the production build: some transforms only happen there. To reproduce CI, run `pnpm build` first; the command starts its own server on the port of `PLAYWRIGHT_BASE_URL` (default 5173, which must be free) and never reuses a running one. CI also starts from an empty database, so a spec must create the data it relies on.
+
+Specs create their own projects and teams and clean up only some of them, so a development database that `pnpm test:e2e` ran against for a while fills up (over a thousand projects after a few weeks, which slows every list). `pnpm test:e2e:clean -- --since 2026-11-01` shows how many projects and teams were created on or after that day; add `--yes` to delete them (their cases, runs and results go with them). Give the day the database was last used for real work. To avoid the buildup, run the suite against a throwaway database (`DATABASE_URL`), as CI does.
 
 CI splits the suite into 4 shards that run side by side, each with its own server, database and Redis, so specs must not depend on one another.
 

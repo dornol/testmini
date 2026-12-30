@@ -29,6 +29,8 @@ export async function startFakeIdp(account: {
 	clientSecret: string;
 	sub: string;
 	email: string;
+	/** What the provider says about the email; read at every sign-in, so a spec may change it. Default true. */
+	emailVerified?: boolean;
 	name: string;
 }) {
 	const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
@@ -54,7 +56,7 @@ export async function startFakeIdp(account: {
 				iat: now,
 				exp: now + 300,
 				email: account.email,
-				email_verified: true,
+				email_verified: account.emailVerified ?? true,
 				name: account.name
 			})
 		);

@@ -82,6 +82,7 @@
 	"auth_login_failed": "이메일 또는 비밀번호가 올바르지 않습니다. 다시 확인해 주세요.",
 	"auth_login_error": "로그인하지 못했습니다. 잠시 후 다시 시도해 주세요.",
 	"auth_oidc_failed": "SSO 로그인에 실패했습니다. 다시 시도하거나 이메일과 비밀번호로 로그인해 주세요.",
+	"auth_oidc_email_unverified": "이 이메일은 SSO 제공자가 확인하지 않은 주소라, 같은 이메일의 기존 계정에 연결할 수 없습니다. 기존 계정으로 로그인한 뒤 계정 설정에서 SSO를 연결하세요.",
 	"auth_show_password": "비밀번호 표시",
 	"auth_hide_password": "비밀번호 숨기기",
 	"auth_account_back": "프로젝트로 돌아가기",

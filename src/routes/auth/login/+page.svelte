@@ -21,7 +21,13 @@
 	let showPassword = $state(false);
 	let loading = $state(false);
 	// The OIDC callback redirects here with ?error= when SSO fails.
-	let error = $state(page.url.searchParams.has('error') ? m.auth_oidc_failed() : '');
+	let error = $state(
+		page.url.searchParams.get('error') === 'oidc_email_unverified'
+			? m.auth_oidc_email_unverified()
+			: page.url.searchParams.has('error')
+				? m.auth_oidc_failed()
+				: ''
+	);
 	let errorEl = $state<HTMLElement | null>(null);
 	let failedIconUrls = new SvelteSet<string>();
 

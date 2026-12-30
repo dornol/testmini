@@ -169,4 +169,77 @@ test.describe('SSO accounts', () => {
 			await api.dispose();
 		});
 	});
+	test.describe.serial('signing in with an email an existing account already has', () => {
+		const key = randomUUID().slice(0, 8);
+		const email = `shared-${key}@example.com`;
+		const slugs = { owner: `sso-own-${key}`, other: `sso-oth-${key}` };
+		const clientId = `client-${key}`;
+		const clientSecret = randomUUID();
+		// One provider says who the person is, a second one sends the same email with another subject.
+		const owner = { clientId, clientSecret, sub: `owner-${key}`, email, name: `Owner ${key}` };
+		const other = { ...owner, sub: `other-${key}`, name: `Other ${key}`, emailVerified: false };
+		let ownerIdp: FakeIdp;
+		let otherIdp: FakeIdp;
+		const providerIds: number[] = [];
+		let userId: string | undefined;
+
+		test.beforeAll(async ({ request }) => {
+			ownerIdp = await startFakeIdp(owner);
+			providerIds.push(
+				await createProvider(request, ownerIdp, {
+					name: `SSO own ${key}`,
+					slug: slugs.owner,
+					...owner,
+					autoRegister: true
+				})
+			);
+		});
+
+		test.afterAll(async ({ request }) => {
+			if (userId) await request.post('/api/auth/admin/remove-user', { data: { userId } });
+			for (const id of providerIds) await deleteProvider(request, id);
+			await ownerIdp?.close();
+			await otherIdp?.close();
+		});
+
+		test('an email the provider did not verify does not open the account; a verified one does', async ({
+			request,
+			playwright,
+			baseURL
+		}) => {
+			// The account exists because its owner signed in once.
+			const first = await newBrowser(playwright, baseURL!);
+			expect((await signIn(first, ownerIdp, slugs.owner)).headers()['location']).toBe('/projects');
+			userId = (await sessionUser(first)).id;
+			await first.dispose();
+
+			// A second provider (same email, other subject) is told apart only by what it vouches for.
+			// It needs its own port, so the first provider has to step aside while it runs.
+			await ownerIdp.close();
+			otherIdp = await startFakeIdp(other);
+			providerIds.push(
+				await createProvider(request, otherIdp, {
+					name: `SSO oth ${key}`,
+					slug: slugs.other,
+					...other,
+					autoRegister: true
+				})
+			);
+
+			const stranger = await newBrowser(playwright, baseURL!);
+			const refused = await signIn(stranger, otherIdp, slugs.other);
+			expect(refused.headers()['location']).toBe('/auth/login?error=oidc_email_unverified');
+			expect(await sessionUser(stranger), 'no session was started').toBeNull();
+			await stranger.dispose();
+
+			// The provider now vouches for the email: the same sign-in reaches the same account.
+			other.emailVerified = true;
+			const verified = await newBrowser(playwright, baseURL!);
+			expect((await signIn(verified, otherIdp, slugs.other)).headers()['location']).toBe(
+				'/projects'
+			);
+			expect((await sessionUser(verified)).id).toBe(userId);
+			await verified.dispose();
+		});
+	});
 });

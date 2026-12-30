@@ -485,7 +485,7 @@ Allows admins to add/edit/delete external IdPs (Keycloak, Google, GitHub, etc.) 
   - Authorization code -> token exchange (PKCE)
   - ID token decode (JWT payload base64 parsing)
   - Profile query from userinfo endpoint
-  - Account matching: oidcAccount -> email matching -> auto_register
+  - Account matching: oidcAccount -> email matching (verified emails only) -> auto_register
   - Insert directly into better-auth session table + set cookie
   - Block banned users
   - Link mode support (link account to existing session)
@@ -501,7 +501,7 @@ Allows admins to add/edit/delete external IdPs (Keycloak, Google, GitHub, etc.) 
 
 - [x] `src/routes/auth/account/+page.server.ts` -- Load linked accounts list + unlink action
 - [x] `src/routes/auth/account/+page.svelte` -- Linked account management UI
-- [x] Email-based automatic account matching (link to existing account if same email)
+- [x] Email-based automatic account matching (link to an existing account with the same email, only when the provider reports `email_verified: true`; otherwise the sign-in is refused)
 - [x] Minimum 1 authentication method retention validation
 
 #### 11.6 i18n

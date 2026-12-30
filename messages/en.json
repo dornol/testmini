@@ -91,6 +91,7 @@
 	"auth_login_failed": "Invalid email or password. Check them and try again.",
 	"auth_login_error": "Could not sign in. Try again in a moment.",
 	"auth_oidc_failed": "SSO sign-in failed. Try again, or sign in with your email and password.",
+	"auth_oidc_email_unverified": "The SSO provider has not verified this email address, so it cannot be linked to the existing account with the same email. Sign in to that account and link SSO from the account settings.",
 	"auth_show_password": "Show password",
 	"auth_hide_password": "Hide password",
 	"auth_account_back": "Back to projects",

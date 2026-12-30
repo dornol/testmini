@@ -47,6 +47,11 @@ function readStringClaim(value: unknown): string | undefined {
 	return typeof value === 'string' && value.length > 0 ? value : undefined;
 }
 
+/** `email_verified` is a boolean, but some providers send the string "true". Anything else is unverified. */
+function readVerifiedClaim(value: unknown): boolean {
+	return value === true || value === 'true';
+}
+
 /** Sign a cookie value using HMAC-SHA256, matching better-auth's format: `value.base64signature` */
 function signSessionCookie(value: string, secret: string): string {
 	const signature = createHmac('sha256', secret).update(value).digest('base64');
@@ -110,9 +115,11 @@ async function resolveUserInfo(
 	},
 	accessToken: string,
 	callbackLog: typeof log
-): Promise<{ sub?: string; email?: string; name?: string }> {
+): Promise<{ sub?: string; email?: string; emailVerified: boolean; name?: string }> {
 	let sub: string | undefined;
 	let email: string | undefined;
+	// Whether the provider vouches for the email: only then may it identify an existing account.
+	let emailVerified = false;
 	let name: string | undefined;
 
 	const idToken = readStringClaim(tokenData.id_token);
@@ -132,6 +139,7 @@ async function resolveUserInfo(
 				callbackLog.info('ID token signature and claims verified');
 				sub = readStringClaim(result.claims.sub);
 				email = readStringClaim(result.claims.email);
+				emailVerified = !!email && readVerifiedClaim(result.claims.email_verified);
 				name = readStringClaim(result.claims.name);
 			} else {
 				callbackLog.warn({ warning: result.warning }, 'ID token verification failed');
@@ -150,7 +158,7 @@ async function resolveUserInfo(
 			const validation = await validatePublicHttpsUrl(provider.userinfoUrl);
 			if (!validation.ok) {
 				callbackLog.warn({ warning: validation.error }, 'Unsafe userinfo URL');
-				return { sub, email, name };
+				return { sub, email, emailVerified, name };
 			}
 
 			const controller = new AbortController();
@@ -164,7 +172,11 @@ async function resolveUserInfo(
 				const userinfo = asRecord(await userinfoRes.json());
 				if (userinfo) {
 					sub = sub || readStringClaim(userinfo.sub);
-					email = email || readStringClaim(userinfo.email);
+					// The verified flag belongs to the email it came with.
+					if (!email) {
+						email = readStringClaim(userinfo.email);
+						emailVerified = !!email && readVerifiedClaim(userinfo.email_verified);
+					}
 					name = name || readStringClaim(userinfo.name);
 				}
 			}
@@ -173,14 +185,18 @@ async function resolveUserInfo(
 		}
 	}
 
-	callbackLog.info({ hasSub: !!sub, hasEmail: !!email, hasName: !!name }, 'User info resolved');
-	return { sub, email, name };
+	callbackLog.info(
+		{ hasSub: !!sub, hasEmail: !!email, emailVerified, hasName: !!name },
+		'User info resolved'
+	);
+	return { sub, email, emailVerified, name };
 }
 
 /** Match an existing account or create a new user, returning the userId and registration status */
 async function matchOrCreateUser(
 	sub: string,
 	email: string | undefined,
+	emailVerified: boolean,
 	name: string | undefined,
 	provider: { id: number; slug: string; autoRegister: boolean | null },
 	callbackLog: typeof log
@@ -199,9 +215,16 @@ async function matchOrCreateUser(
 		userId = existingAccount.userId;
 	}
 
-	// 2. Try email matching if no existing link
+	// 2. Try email matching if no existing link. An email the provider has not verified proves
+	// nothing: anyone who can register at the provider with someone else's address would take over
+	// that account.
 	if (!userId && email) {
 		const [existingUser] = await db.select({ id: user.id }).from(user).where(eq(user.email, email));
+
+		if (existingUser && !emailVerified) {
+			callbackLog.warn('Email matches an account but the provider did not verify it; refusing');
+			redirect(302, '/auth/login?error=oidc_email_unverified');
+		}
 
 		if (existingUser) {
 			userId = existingUser.id;
@@ -228,7 +251,7 @@ async function matchOrCreateUser(
 				id: newUserId,
 				name: name || email || sub,
 				email: email || `${sub}@oidc.local`,
-				emailVerified: !!email,
+				emailVerified: !!email && emailVerified,
 				approved
 			});
 
@@ -364,7 +387,12 @@ export const GET: RequestHandler = async ({ params, url, cookies, locals }) => {
 	callbackLog.info({ hasIdToken: !!tokenData.id_token }, 'Token exchange succeeded');
 
 	// Resolve user identity
-	const { sub, email, name } = await resolveUserInfo(tokenData, provider, accessToken, callbackLog);
+	const { sub, email, emailVerified, name } = await resolveUserInfo(
+		tokenData,
+		provider,
+		accessToken,
+		callbackLog
+	);
 
 	if (!sub) {
 		callbackLog.warn('No sub claim found in token or userinfo response');
@@ -391,6 +419,7 @@ export const GET: RequestHandler = async ({ params, url, cookies, locals }) => {
 	const { userId, isNewUser, isPendingApproval } = await matchOrCreateUser(
 		sub,
 		email,
+		emailVerified,
 		name,
 		provider,
 		callbackLog

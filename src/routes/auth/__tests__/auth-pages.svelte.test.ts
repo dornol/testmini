@@ -51,6 +51,14 @@ describe('login page', () => {
 		expect(screen.getByRole('alert').textContent).toContain('SSO sign-in failed');
 	});
 
+	it('says why SSO sign-in was refused when the provider did not verify the email', () => {
+		mocks.pageState.url = new URL('http://localhost/auth/login?error=oidc_email_unverified');
+		render(LoginPage, props);
+		const text = screen.getByRole('alert').textContent;
+		expect(text).toContain('has not verified this email');
+		expect(text).not.toContain('SSO sign-in failed');
+	});
+
 	it('shows an inline error, keeps the email and moves focus to it on bad credentials', async () => {
 		mocks.signIn.mockResolvedValue({ error: { status: 401, message: 'Invalid' } });
 		render(LoginPage, props);

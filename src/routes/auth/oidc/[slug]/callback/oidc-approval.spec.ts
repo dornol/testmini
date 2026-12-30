@@ -154,7 +154,12 @@ function createCallbackEvent() {
 
 function setupMocks(
 	selectResults: unknown[][],
-	userinfoBody: unknown = { sub: 'oidc-sub-123', email: 'new@example.com', name: 'New User' }
+	userinfoBody: unknown = {
+		sub: 'oidc-sub-123',
+		email: 'new@example.com',
+		email_verified: true,
+		name: 'New User'
+	}
 ) {
 	let selectIdx = 0;
 	mockDb.select.mockImplementation(() => resolveChain(selectResults[selectIdx++] ?? []) as never);
@@ -178,8 +183,8 @@ function setupMocks(
 		);
 }
 
-async function runCallback(selectResults: unknown[][]) {
-	setupMocks(selectResults);
+async function runCallback(selectResults: unknown[][], userinfoBody?: unknown) {
+	setupMocks(selectResults, userinfoBody);
 	const event = createCallbackEvent();
 	try {
 		await GET(event);
@@ -434,5 +439,86 @@ describe('OIDC callback - approval queue', () => {
 		]);
 
 		expect(mockCreateNotification).not.toHaveBeenCalled();
+	});
+	describe('linking an existing account by email', () => {
+		const withClaim = (claim: Record<string, unknown>) => ({
+			sub: 'oidc-sub-123',
+			email: 'taken@example.com',
+			name: 'Someone',
+			...claim
+		});
+		const existingByEmail = () => [
+			[{ ...baseProvider, autoRegister: true }], // 0: provider
+			[], // 1: no oidcAccount
+			[{ id: 'existing-user-1' }], // 2: an account has this email
+			[{ banned: false, approved: true }] // 3: banned/approved check
+		];
+
+		it('links the account when the provider verified the email', async () => {
+			const result = await runCallback(existingByEmail(), withClaim({ email_verified: true }));
+
+			expect(result.location).toBe('/projects');
+			expect(mockDb.insert).toHaveBeenCalledTimes(2); // account link + session
+			expect(mockLogAudit).toHaveBeenCalledWith(
+				expect.objectContaining({ userId: 'existing-user-1', action: 'LOGIN' })
+			);
+		});
+
+		it('accepts the string "true", which some providers send', async () => {
+			const result = await runCallback(existingByEmail(), withClaim({ email_verified: 'true' }));
+			expect(result.location).toBe('/projects');
+		});
+
+		it.each([
+			['false', { email_verified: false }],
+			['missing', {}],
+			['the string "false"', { email_verified: 'false' }],
+			['a truthy non-boolean', { email_verified: 1 }]
+		])(
+			'refuses to link when email_verified is %s: no link, no session, no login',
+			async (_label, claim) => {
+				const result = await runCallback(existingByEmail(), withClaim(claim));
+
+				expect(result.location).toBe('/auth/login?error=oidc_email_unverified');
+				expect(mockDb.insert).not.toHaveBeenCalled();
+				expect(mockLogAudit).not.toHaveBeenCalled();
+			}
+		);
+
+		it('still signs in by the provider account when the email is unverified', async () => {
+			const result = await runCallback(
+				[
+					[{ ...baseProvider, autoRegister: true }],
+					[{ userId: 'existing-user-1' }], // already linked by (provider, sub)
+					[{ banned: false, approved: true }]
+				],
+				withClaim({ email_verified: false })
+			);
+			expect(result.location).toBe('/projects');
+		});
+
+		it('registers a new user with an unverified email as not verified', async () => {
+			const userValues = vi.fn().mockResolvedValue(undefined);
+			const txInsert = vi
+				.fn()
+				.mockReturnValueOnce({ values: userValues })
+				.mockReturnValueOnce({ values: vi.fn().mockResolvedValue(undefined) });
+			mockDb.transaction.mockImplementationOnce(async (fn) => fn({ insert: txInsert }));
+
+			const result = await runCallback(
+				[
+					[{ ...baseProvider, autoRegister: true }],
+					[],
+					[], // nobody has this email
+					[{ banned: false, approved: true }]
+				],
+				withClaim({ email_verified: false })
+			);
+
+			expect(result.location).toBe('/projects');
+			expect(userValues).toHaveBeenCalledWith(
+				expect.objectContaining({ email: 'taken@example.com', emailVerified: false })
+			);
+		});
 	});
 });
